@@ -855,7 +855,15 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'kho-cu-sen-3buoc';
-    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    const firebaseConfig = {
+  apiKey: "AIzaSyCUWTqYO1P1VXhdqdEG7LbCmWrecAtLYDQ",
+  authDomain: "kho-cu-sen-1.firebaseapp.com",
+  databaseURL: "https://kho-cu-sen-1-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "kho-cu-sen-1",
+  storageBucket: "kho-cu-sen-1.firebasestorage.app",
+  messagingSenderId: "122122307136",
+  appId: "1:122122307136:web:8d4b3c7f4fca9f04bf41a5"
+};
     const LOCAL_KEY = 'kho_cu_sen_shared_local_v3';
 
     let db = null;
