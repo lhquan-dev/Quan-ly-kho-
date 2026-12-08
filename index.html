@@ -181,6 +181,9 @@
         <div id="batch-pay-buttons" class="flex flex-wrap gap-2"></div>
       </div>
 
+      <!-- Live Stage Summary Bar -->
+      <div id="op-summary-bar" class="hidden bg-slate-900 text-white rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm"></div>
+
       <!-- Slips List -->
       <div id="slips-container" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
     </section>
@@ -494,7 +497,7 @@
                 <label class="text-[11px] font-bold text-slate-600">Cân thô cả vỏ (kg)</label>
                 <button type="button" onclick="appendPlus('w-cu-gross')" class="text-[11px] font-extrabold text-emerald-700 hover:underline">+ Cộng mã</button>
               </div>
-              <input type="text" inputmode="decimal" id="w-cu-gross" oninput="updateWeighingPreview()" placeholder="VD: 35+42.5 hoặc 60" class="w-full px-3 py-2.5 rounded-xl border border-emerald-300 bg-white font-extrabold text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input type="text" inputmode="decimal" id="w-cu-gross" oninput="updateWeighingPreview()" placeholder="VD: 35+42.5 hoặc 35 42.5" class="w-full px-3 py-2.5 rounded-xl border border-emerald-300 bg-white font-extrabold text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Đơn giá Củ Sen (đ/kg)</label>
@@ -522,7 +525,7 @@
                 <label class="text-[11px] font-bold text-slate-600">Cân thô cả vỏ (kg)</label>
                 <button type="button" onclick="appendPlus('w-giong-gross')" class="text-[11px] font-extrabold text-teal-700 hover:underline">+ Cộng mã</button>
               </div>
-              <input type="text" inputmode="decimal" id="w-giong-gross" oninput="updateWeighingPreview()" placeholder="VD: 15+20 hoặc bỏ trống" class="w-full px-3 py-2.5 rounded-xl border border-teal-300 bg-white font-extrabold text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <input type="text" inputmode="decimal" id="w-giong-gross" oninput="updateWeighingPreview()" placeholder="VD: 15+20 hoặc 15 20" class="w-full px-3 py-2.5 rounded-xl border border-teal-300 bg-white font-extrabold text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Đơn giá Sen Giống (đ/kg)</label>
@@ -578,10 +581,10 @@
               <label class="text-xs font-bold text-slate-600">Trọng lượng bì / vỏ (kg)</label>
               <button type="button" onclick="appendPlus('tare-cu-input')" class="text-xs font-extrabold text-emerald-700 hover:underline">+ Cộng sọt/bao</button>
             </div>
-            <input type="text" inputmode="decimal" id="tare-cu-input" oninput="updateTarePreview()" placeholder="VD: 2.5+2 hoặc 0" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-white font-extrabold text-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input type="text" inputmode="decimal" id="tare-cu-input" oninput="updateTarePreview()" placeholder="VD: 2.5+2 hoặc 2.5 2 (0 nếu không bì)" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-white font-extrabold text-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div class="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-emerald-200">
-            <span class="text-xs font-bold text-slate-600">Số ký thực tế:</span>
+            <span id="tare-cu-label" class="text-xs font-bold text-slate-600">Số ký thực tế:</span>
             <span id="tare-cu-net" class="text-lg font-black text-emerald-700">0 kg</span>
           </div>
         </div>
@@ -597,10 +600,10 @@
               <label class="text-xs font-bold text-slate-600">Trọng lượng bì / vỏ (kg)</label>
               <button type="button" onclick="appendPlus('tare-giong-input')" class="text-xs font-extrabold text-teal-700 hover:underline">+ Cộng sọt/bao</button>
             </div>
-            <input type="text" inputmode="decimal" id="tare-giong-input" oninput="updateTarePreview()" placeholder="VD: 1.5+1.5 hoặc 0" class="w-full px-3.5 py-2.5 rounded-xl border border-teal-300 bg-white font-extrabold text-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <input type="text" inputmode="decimal" id="tare-giong-input" oninput="updateTarePreview()" placeholder="VD: 1.5+1.5 hoặc 1.5 1.5 (0 nếu không bì)" class="w-full px-3.5 py-2.5 rounded-xl border border-teal-300 bg-white font-extrabold text-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
           <div class="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-teal-200">
-            <span class="text-xs font-bold text-slate-600">Số ký thực tế:</span>
+            <span id="tare-giong-label" class="text-xs font-bold text-slate-600">Số ký thực tế:</span>
             <span id="tare-giong-net" class="text-lg font-black text-teal-700">0 kg</span>
           </div>
         </div>
@@ -659,8 +662,14 @@
         <!-- Debt Deduction Controls per Worker -->
         <div id="pay-debt-section" class="space-y-3"></div>
 
+        <!-- Over-deduction Warning Banner -->
+        <div id="pay-over-warning" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 text-xs font-extrabold flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+          <span id="pay-over-warning-text"></span>
+        </div>
+
         <!-- Final Payment Summary -->
-        <div class="p-4 rounded-2xl bg-emerald-900 text-white space-y-1.5">
+        <div id="pay-summary-card" class="p-4 rounded-2xl bg-emerald-900 text-white space-y-1.5">
           <div class="flex justify-between text-xs text-emerald-200">
             <span>Tổng tiền công (Sen + Xăng):</span>
             <span id="pay-sum-gross" class="font-bold text-white">0đ</span>
@@ -809,9 +818,12 @@
   <div id="modal-receipt" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
       <div id="print-area" class="p-5 space-y-3 text-slate-900"></div>
-      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-        <button onclick="closeModal('modal-receipt')" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 font-bold text-sm">Đóng</button>
-        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-bold text-sm flex items-center gap-1.5">
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-end gap-2">
+        <button onclick="closeModal('modal-receipt')" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">Đóng</button>
+        <button onclick="copyReceiptText()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center gap-1.5">
+          <i data-lucide="copy" class="w-4 h-4"></i> Chép gửi Zalo
+        </button>
+        <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-bold text-sm flex items-center gap-1.5">
           <i data-lucide="printer" class="w-4 h-4"></i> In Phiếu
         </button>
       </div>
@@ -894,6 +906,7 @@
       tareSlip: null,
       paySlips: [],
       payDeductions: {},
+      receiptSlipId: null,
       reportRange: 'today',
       charts: { daily: null, ponds: null }
     };
@@ -968,17 +981,25 @@
       return val.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
     }
 
-    function parseWeightExpr(raw) {
-      if (raw === null || raw === undefined) return 0;
+    function parseWeightDetails(raw) {
+      if (raw === null || raw === undefined) return { total: 0, count: 0 };
       const cleaned = String(raw).replace(/,/g, '.').trim();
-      if (!cleaned) return 0;
-      const parts = cleaned.split('+');
+      if (!cleaned) return { total: 0, count: 0 };
+      const parts = cleaned.split(/[\s+;/]+/).filter(Boolean);
       let total = 0;
+      let count = 0;
       for (const p of parts) {
-        const num = parseFloat(p.trim());
-        if (!isNaN(num) && num > 0) total += num;
+        const num = parseFloat(p);
+        if (!isNaN(num) && num > 0) {
+          total += num;
+          count++;
+        }
       }
-      return Math.round(total * 100) / 100;
+      return { total: Math.round(total * 100) / 100, count };
+    }
+
+    function parseWeightExpr(raw) {
+      return parseWeightDetails(raw).total;
     }
 
     function escapeHtml(s) {
@@ -1146,6 +1167,20 @@
       }
       if (!currentUser) return;
       await deleteDoc(docRef(colName, id));
+    }
+
+    async function runChunkedBatch(ops) {
+      const CHUNK = 400;
+      for (let i = 0; i < ops.length; i += CHUNK) {
+        const batch = writeBatch(db);
+        const slice = ops.slice(i, i + CHUNK);
+        for (const op of slice) {
+          if (op.type === 'delete') batch.delete(op.ref);
+          else if (op.type === 'set') batch.set(op.ref, op.data, op.opts || {});
+          else if (op.type === 'update') batch.update(op.ref, op.data);
+        }
+        await batch.commit();
+      }
     }
 
     function updateSync(text, dotClass) {
@@ -1621,6 +1656,46 @@
         }
       }
 
+      const summaryBar = document.getElementById('op-summary-bar');
+      if (summaryBar) {
+        if (filtered.length > 0) {
+          summaryBar.classList.remove('hidden');
+          if (state.opStage === 'cho_can_bi') {
+            const totalGrossKg = filtered.reduce((sum, s) => sum + (Number(s.cuSenGross) || 0) + (Number(s.senGiongGross) || 0), 0);
+            summaryBar.innerHTML = `
+              <div class="flex items-center gap-2 font-bold">
+                <span class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 font-extrabold">${filtered.length} phiếu chờ bì</span>
+                <span class="text-slate-300">Tổng cân thô: <b class="text-white">${fmtKg(totalGrossKg)} kg</b></span>
+              </div>
+              <span class="text-[11px] text-slate-400">Bấm "Nhập Bì" khi xe đổ xong vỏ</span>`;
+          } else if (state.opStage === 'cho_tra_tien') {
+            const totalNetKg = filtered.reduce((sum, s) => sum + (Number(s.cuSenNet) || 0) + (Number(s.senGiongNet) || 0), 0);
+            const totalNeedPay = filtered.reduce((sum, s) => sum + (Number(s.totalPay) || 0), 0);
+            summaryBar.innerHTML = `
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-bold">
+                <span class="px-2 py-0.5 rounded-lg bg-sky-500/20 text-sky-300 font-extrabold">${filtered.length} phiếu chờ trả</span>
+                <span class="text-slate-300">Thực tế: <b class="text-white">${fmtKg(totalNetKg)} kg</b></span>
+              </div>
+              <div class="font-extrabold text-amber-300">Cần chuẩn bị: <span class="text-base sm:text-lg font-black text-white">${fmtMoney(totalNeedPay)}</span></div>`;
+          } else {
+            const totalNetKg = filtered.reduce((sum, s) => sum + (Number(s.cuSenNet) || 0) + (Number(s.senGiongNet) || 0), 0);
+            const totalCash = filtered.reduce((sum, s) => sum + (Number(s.finalCashPaid) || 0), 0);
+            const totalDeduct = filtered.reduce((sum, s) => sum + (Number(s.totalDeducted) || 0), 0);
+            summaryBar.innerHTML = `
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-bold">
+                <span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 font-extrabold">${filtered.length} phiếu đã trả</span>
+                <span class="text-slate-300">Thực tế: <b class="text-white">${fmtKg(totalNetKg)} kg</b></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-bold">
+                <span class="text-emerald-300">Thực chi: <b class="text-white">${fmtMoney(totalCash)}</b></span>
+                ${totalDeduct > 0 ? `<span class="text-amber-300">Trừ nợ: <b>${fmtMoney(totalDeduct)}</b></span>` : ''}
+              </div>`;
+          }
+        } else {
+          summaryBar.classList.add('hidden');
+        }
+      }
+
       const container = document.getElementById('slips-container');
       if (filtered.length === 0) {
         const emptyText = state.opStage === 'cho_can_bi'
@@ -1848,10 +1923,14 @@
     };
 
     window.updateWeighingPreview = function() {
-      const cuGross = parseWeightExpr(document.getElementById('w-cu-gross').value);
-      const giongGross = parseWeightExpr(document.getElementById('w-giong-gross').value);
-      document.getElementById('w-cu-sum-badge').textContent = `= ${fmtKg(cuGross)} kg`;
-      document.getElementById('w-giong-sum-badge').textContent = `= ${fmtKg(giongGross)} kg`;
+      const cuInfo = parseWeightDetails(document.getElementById('w-cu-gross').value);
+      const giongInfo = parseWeightDetails(document.getElementById('w-giong-gross').value);
+      document.getElementById('w-cu-sum-badge').textContent = cuInfo.count > 1
+        ? `= ${fmtKg(cuInfo.total)} kg (${cuInfo.count} mã)`
+        : `= ${fmtKg(cuInfo.total)} kg`;
+      document.getElementById('w-giong-sum-badge').textContent = giongInfo.count > 1
+        ? `= ${fmtKg(giongInfo.total)} kg (${giongInfo.count} mã)`
+        : `= ${fmtKg(giongInfo.total)} kg`;
 
       const fuelPer = Math.max(0, Number(document.getElementById('w-fuel-per-person').value) || 0);
       const count = state.digMode === 'group' ? Math.max(1, state.selectedGroupWorkerIds.length) : 1;
@@ -1983,20 +2062,48 @@
       updateTarePreview();
       document.getElementById('modal-tare').classList.remove('hidden');
       lucide.createIcons();
+      setTimeout(() => {
+        const focusEl = slip.cuSenGross > 0
+          ? document.getElementById('tare-cu-input')
+          : document.getElementById('tare-giong-input');
+        if (focusEl) focusEl.focus();
+      }, 60);
     };
 
     window.updateTarePreview = function() {
       const s = state.tareSlip;
       if (!s) return;
 
-      const cuTare = s.cuSenGross > 0 ? parseWeightExpr(document.getElementById('tare-cu-input').value) : 0;
-      const giongTare = s.senGiongGross > 0 ? parseWeightExpr(document.getElementById('tare-giong-input').value) : 0;
+      const cuTareInfo = s.cuSenGross > 0 ? parseWeightDetails(document.getElementById('tare-cu-input').value) : { total: 0, count: 0 };
+      const giongTareInfo = s.senGiongGross > 0 ? parseWeightDetails(document.getElementById('tare-giong-input').value) : { total: 0, count: 0 };
+      const cuTare = cuTareInfo.total;
+      const giongTare = giongTareInfo.total;
+
+      const cuOver = s.cuSenGross > 0 && cuTare > s.cuSenGross;
+      const giongOver = s.senGiongGross > 0 && giongTare > s.senGiongGross;
 
       const cuNet = Math.max(0, Math.round((s.cuSenGross - cuTare) * 100) / 100);
       const giongNet = Math.max(0, Math.round((s.senGiongGross - giongTare) * 100) / 100);
 
-      document.getElementById('tare-cu-net').textContent = `${fmtKg(cuNet)} kg`;
-      document.getElementById('tare-giong-net').textContent = `${fmtKg(giongNet)} kg`;
+      const cuLabel = document.getElementById('tare-cu-label');
+      const cuNetEl = document.getElementById('tare-cu-net');
+      if (cuLabel && cuNetEl) {
+        cuLabel.textContent = cuTareInfo.count > 0
+          ? `Số ký thực tế (Bì ${fmtKg(cuTare)} kg${cuTareInfo.count > 1 ? ` / ${cuTareInfo.count} vỏ` : ''}):`
+          : 'Số ký thực tế:';
+        cuNetEl.textContent = cuOver ? 'Bì lớn hơn cân thô!' : `${fmtKg(cuNet)} kg`;
+        cuNetEl.className = cuOver ? 'text-sm font-black text-rose-600' : 'text-lg font-black text-emerald-700';
+      }
+
+      const giongLabel = document.getElementById('tare-giong-label');
+      const giongNetEl = document.getElementById('tare-giong-net');
+      if (giongLabel && giongNetEl) {
+        giongLabel.textContent = giongTareInfo.count > 0
+          ? `Số ký thực tế (Bì ${fmtKg(giongTare)} kg${giongTareInfo.count > 1 ? ` / ${giongTareInfo.count} vỏ` : ''}):`
+          : 'Số ký thực tế:';
+        giongNetEl.textContent = giongOver ? 'Bì lớn hơn cân thô!' : `${fmtKg(giongNet)} kg`;
+        giongNetEl.className = giongOver ? 'text-sm font-black text-rose-600' : 'text-lg font-black text-teal-700';
+      }
 
       const senTotal = Math.round(cuNet * (s.cuSenPrice || 0) + giongNet * (s.senGiongPrice || 0));
       const totalPay = senTotal + (s.fuelTotal || 0);
@@ -2004,6 +2111,16 @@
       document.getElementById('tare-preview-sen').textContent = fmtMoney(senTotal);
       document.getElementById('tare-preview-fuel').textContent = fmtMoney(s.fuelTotal || 0);
       document.getElementById('tare-preview-total').textContent = fmtMoney(totalPay);
+
+      const hasErr = cuOver || giongOver;
+      ['btn-tare-wait', 'btn-tare-pay'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) {
+          b.disabled = hasErr;
+          b.classList.toggle('opacity-50', hasErr);
+          b.classList.toggle('cursor-not-allowed', hasErr);
+        }
+      });
     };
 
     window.saveTare = async function(payImmediately) {
@@ -2143,11 +2260,15 @@
               ${rem10 > 0 ? `<button type="button" onclick="setPayDeduction('${wid}', ${rem10})" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-xs font-bold text-amber-900 hover:bg-amber-100">Lẻ 10k (${fmtMoney(rem10)})</button>` : ''}
               ${rem50 > 0 ? `<button type="button" onclick="setPayDeduction('${wid}', ${rem50})" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-xs font-bold text-amber-900 hover:bg-amber-100">Lẻ 50k (${fmtMoney(rem50)})</button>` : ''}
               ${rem100 > 0 ? `<button type="button" onclick="setPayDeduction('${wid}', ${rem100})" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-xs font-bold text-amber-900 hover:bg-amber-100">Lẻ 100k (${fmtMoney(rem100)})</button>` : ''}
-              <button type="button" onclick="setPayDeduction('${wid}', ${allDebt})" class="px-2.5 py-1.5 rounded-lg bg-rose-100 border border-rose-300 text-xs font-bold text-rose-800 hover:bg-rose-200">Hết nợ (${fmtMoney(allDebt)})</button>
+              <button type="button" onclick="setPayMaxForWorker('${wid}')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 border border-rose-300 text-xs font-bold text-rose-800 hover:bg-rose-200">Hết nợ (${fmtMoney(allDebt)})</button>
             </div>
             <div class="flex items-center gap-2">
               <label class="text-xs font-bold text-slate-600 shrink-0">Trừ nợ tay:</label>
               <input type="number" id="pay-deduct-${wid}" value="0" min="0" max="${debt}" step="1000" oninput="onPayDeductionInput('${wid}')" class="flex-1 px-3 py-2 rounded-xl border border-amber-300 bg-white font-extrabold text-sm text-rose-700" />
+            </div>
+            <div class="flex items-center justify-between text-[11px] font-bold text-slate-600 pt-0.5">
+              <span>Nợ còn lại sau phiếu này:</span>
+              <span id="pay-remain-${wid}" class="text-rose-700 font-extrabold">${fmtMoney(debt)}</span>
             </div>
           </div>`;
       }).join('');
@@ -2163,6 +2284,17 @@
       onPayDeductionInput(wid);
     };
 
+    window.setPayMaxForWorker = function(wid) {
+      const w = state.workers.find(x => x.id === wid);
+      const maxDebt = Math.max(0, Number(w?.debt) || 0);
+      const totalGross = state.paySlips.reduce((sum, s) => sum + (s.totalPay || 0), 0);
+      const othersDeduct = Object.entries(state.payDeductions)
+        .filter(([id]) => id !== wid)
+        .reduce((sum, [, v]) => sum + (Number(v) || 0), 0);
+      const remainingCap = Math.max(0, totalGross - othersDeduct);
+      setPayDeduction(wid, Math.min(maxDebt, remainingCap));
+    };
+
     window.onPayDeductionInput = function(wid) {
       const w = state.workers.find(x => x.id === wid);
       const maxDebt = Math.max(0, Number(w?.debt) || 0);
@@ -2173,17 +2305,49 @@
         if (input) input.value = val;
       }
       state.payDeductions[wid] = val;
+      const remainEl = document.getElementById(`pay-remain-${wid}`);
+      if (remainEl) {
+        const remain = Math.max(0, maxDebt - val);
+        remainEl.textContent = remain === 0 ? '0đ (Hết nợ)' : fmtMoney(remain);
+        remainEl.className = remain === 0 ? 'text-emerald-700 font-extrabold' : 'text-rose-700 font-extrabold';
+      }
       updatePaySummary();
     };
 
     function updatePaySummary() {
       const totalGross = state.paySlips.reduce((sum, s) => sum + (s.totalPay || 0), 0);
       const totalDeduct = Object.values(state.payDeductions).reduce((sum, v) => sum + (Number(v) || 0), 0);
+      const isOver = totalDeduct > totalGross;
       const finalCash = Math.max(0, totalGross - totalDeduct);
 
       document.getElementById('pay-sum-gross').textContent = fmtMoney(totalGross);
       document.getElementById('pay-sum-deduct').textContent = `- ${fmtMoney(totalDeduct)}`;
-      document.getElementById('pay-sum-final').textContent = fmtMoney(finalCash);
+      document.getElementById('pay-sum-final').textContent = isOver ? 'Vượt tiền công!' : fmtMoney(finalCash);
+
+      const warnBox = document.getElementById('pay-over-warning');
+      const warnText = document.getElementById('pay-over-warning-text');
+      const sumCard = document.getElementById('pay-summary-card');
+      const confirmBtn = document.getElementById('btn-confirm-pay');
+
+      if (warnBox && warnText) {
+        if (isOver) {
+          warnText.textContent = `Tổng trừ nợ đang vượt quá tiền công ${fmtMoney(totalDeduct - totalGross)}. Vui lòng giảm bớt số tiền trừ nợ!`;
+          warnBox.classList.remove('hidden');
+        } else {
+          warnBox.classList.add('hidden');
+        }
+      }
+      if (sumCard) {
+        sumCard.className = isOver
+          ? 'p-4 rounded-2xl bg-rose-900 text-white space-y-1.5'
+          : 'p-4 rounded-2xl bg-emerald-900 text-white space-y-1.5';
+      }
+      if (confirmBtn && !actionLocks.has('confirm_payment')) {
+        confirmBtn.disabled = isOver;
+        confirmBtn.classList.toggle('opacity-50', isOver);
+        confirmBtn.classList.toggle('cursor-not-allowed', isOver);
+      }
+      lucide.createIcons();
     }
 
     window.confirmPayment = async function() {
@@ -2374,10 +2538,11 @@
       });
     };
 
-    // ==================== RECEIPT PRINT ====================
+    // ==================== RECEIPT PRINT & ZALO COPY ====================
     window.openReceiptModal = function(slipId) {
       const s = state.weighings.find(x => x.id === slipId);
       if (!s) return;
+      state.receiptSlipId = s.id;
 
       const deductLines = (s.deductions || []).map(d =>
         `<div class="flex justify-between text-xs text-rose-700"><span>Trừ nợ (${escapeHtml(d.workerName)}):</span><span>- ${fmtMoney(d.amount)}</span></div>`
@@ -2405,6 +2570,55 @@
         </div>`;
       document.getElementById('modal-receipt').classList.remove('hidden');
       lucide.createIcons();
+    };
+
+    window.copyReceiptText = async function() {
+      const s = state.weighings.find(x => x.id === state.receiptSlipId);
+      if (!s) return;
+
+      const lines = [
+        'PHIẾU THANH TOÁN CÔNG ĐÀO SEN',
+        `Ngày đào: ${fmtDateVN(s.date)} | Ngày trả: ${fmtDateVN(s.paidDate || s.date)}`,
+        `Người đào: ${(s.workerNames || []).join(' + ')}`,
+        `Hầm sen: ${s.pondName}`,
+        '------------------------'
+      ];
+      if (s.cuSenGross > 0) {
+        lines.push(`• Củ sen: Thô ${fmtKg(s.cuSenGross)} - Bì ${fmtKg(s.cuSenTare)} = ${fmtKg(s.cuSenNet)} kg × ${fmtMoney(s.cuSenPrice)} = ${fmtMoney(s.cuSenNet * s.cuSenPrice)}`);
+      }
+      if (s.senGiongGross > 0) {
+        lines.push(`• Sen giống: Thô ${fmtKg(s.senGiongGross)} - Bì ${fmtKg(s.senGiongTare)} = ${fmtKg(s.senGiongNet)} kg × ${fmtMoney(s.senGiongPrice)} = ${fmtMoney(s.senGiongNet * s.senGiongPrice)}`);
+      }
+      lines.push(`• Tiền xăng (${(s.workerIds || []).length} người): ${fmtMoney(s.fuelTotal)}`);
+      lines.push(`Tổng công: ${fmtMoney(s.totalPay)}`);
+      if ((s.deductions || []).length > 0) {
+        for (const d of s.deductions) {
+          const w = state.workers.find(x => x.id === d.workerId);
+          const remainStr = w ? ` (Nợ còn: ${fmtMoney(w.debt)})` : '';
+          lines.push(`Trừ nợ (${d.workerName}): -${fmtMoney(d.amount)}${remainStr}`);
+        }
+      }
+      lines.push(`=> THỰC NHẬN: ${fmtMoney(s.finalCashPaid)}`);
+
+      const text = lines.join('\n');
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        showToast('Đã sao chép phiếu! Dán thẳng vào Zalo để gửi.');
+      } catch (err) {
+        console.error('Copy error:', err);
+        showToast('Không thể sao chép tự động trên trình duyệt này.', 'error');
+      }
     };
 
     // ==================== TAB 2: WORKERS & DEBT LEDGER ====================
@@ -2749,22 +2963,39 @@
         if (!ok) return;
 
         await withActionLock('restore_json', 'btn-restore-json', async () => {
-          for (const w of [...state.weighings]) await dbDelete('weighings', w.id);
-          for (const l of [...state.debtLogs]) await dbDelete('debtLogs', l.id);
-          for (const w of [...state.workers]) await dbDelete('workers', w.id);
-          for (const p of [...state.ponds]) await dbDelete('ponds', p.id);
+          const settingsData = {
+            cuSenPrice: Number(data.settings?.cuSenPrice) || 4000,
+            senGiongPrice: Number(data.settings?.senGiongPrice) || 5000,
+            initialized: true
+          };
 
-          if (data.settings) {
-            await dbSet('settings', 'prices', {
-              cuSenPrice: Number(data.settings.cuSenPrice) || 4000,
-              senGiongPrice: Number(data.settings.senGiongPrice) || 5000,
-              initialized: true
-            });
+          if (useLocalFallback) {
+            state.weighings = data.weighings.map(x => ({ ...x, id: x.id || ('wg_' + Math.random().toString(36).slice(2, 9)) }));
+            state.debtLogs = (data.debtLogs || []).map(x => ({ ...x, id: x.id || ('l_' + Math.random().toString(36).slice(2, 9)) }));
+            state.workers = data.workers.map(x => ({ ...x, id: x.id || ('w_' + Math.random().toString(36).slice(2, 9)) }));
+            state.ponds = data.ponds.map(x => ({ ...x, id: x.id || ('p_' + Math.random().toString(36).slice(2, 9)) }));
+            state.settings = settingsData;
+            saveLocalStore();
+            refreshAllUI();
+          } else {
+            if (!currentUser) return;
+            const deleteOps = [
+              ...state.weighings.map(x => ({ type: 'delete', ref: docRef('weighings', x.id) })),
+              ...state.debtLogs.map(x => ({ type: 'delete', ref: docRef('debtLogs', x.id) })),
+              ...state.workers.map(x => ({ type: 'delete', ref: docRef('workers', x.id) })),
+              ...state.ponds.map(x => ({ type: 'delete', ref: docRef('ponds', x.id) }))
+            ];
+            await runChunkedBatch(deleteOps);
+
+            const writeOps = [
+              { type: 'set', ref: docRef('settings', 'prices'), data: settingsData, opts: { merge: true } },
+              ...data.ponds.map(p => { const { id, ...rest } = p; return { type: 'set', ref: docRef('ponds', id || ('p_' + Math.random().toString(36).slice(2, 9))), data: rest }; }),
+              ...data.workers.map(w => { const { id, ...rest } = w; return { type: 'set', ref: docRef('workers', id || ('w_' + Math.random().toString(36).slice(2, 9))), data: rest }; }),
+              ...data.weighings.map(wg => { const { id, ...rest } = wg; return { type: 'set', ref: docRef('weighings', id || ('wg_' + Math.random().toString(36).slice(2, 9))), data: rest }; }),
+              ...(data.debtLogs || []).map(l => { const { id, ...rest } = l; return { type: 'set', ref: docRef('debtLogs', id || ('l_' + Math.random().toString(36).slice(2, 9))), data: rest }; })
+            ];
+            await runChunkedBatch(writeOps);
           }
-          for (const p of data.ponds) { const { id, ...rest } = p; await dbSet('ponds', id || ('p_' + Math.random().toString(36).slice(2, 9)), rest); }
-          for (const w of data.workers) { const { id, ...rest } = w; await dbSet('workers', id || ('w_' + Math.random().toString(36).slice(2, 9)), rest); }
-          for (const wg of data.weighings) { const { id, ...rest } = wg; await dbSet('weighings', id || ('wg_' + Math.random().toString(36).slice(2, 9)), rest); }
-          for (const l of (data.debtLogs || [])) { const { id, ...rest } = l; await dbSet('debtLogs', id || ('l_' + Math.random().toString(36).slice(2, 9)), rest); }
 
           showToast('Đã khôi phục dữ liệu thành công!');
         });
@@ -2782,15 +3013,30 @@
       if (!ok) return;
 
       await withActionLock('clear_all', 'btn-clear-all', async () => {
-        for (const s of [...state.weighings]) await dbDelete('weighings', s.id);
-        for (const l of [...state.debtLogs]) await dbDelete('debtLogs', l.id);
-        for (const w of [...state.workers]) await dbDelete('workers', w.id);
-        for (const p of [...state.ponds]) await dbDelete('ponds', p.id);
-        await dbSet('settings', 'prices', {
+        const keepSettings = {
           cuSenPrice: state.settings.cuSenPrice || 4000,
           senGiongPrice: state.settings.senGiongPrice || 5000,
           initialized: true
-        });
+        };
+        if (useLocalFallback) {
+          state.weighings = [];
+          state.debtLogs = [];
+          state.workers = [];
+          state.ponds = [];
+          state.settings = keepSettings;
+          saveLocalStore();
+          refreshAllUI();
+        } else {
+          if (!currentUser) return;
+          const ops = [
+            ...state.weighings.map(s => ({ type: 'delete', ref: docRef('weighings', s.id) })),
+            ...state.debtLogs.map(l => ({ type: 'delete', ref: docRef('debtLogs', l.id) })),
+            ...state.workers.map(w => ({ type: 'delete', ref: docRef('workers', w.id) })),
+            ...state.ponds.map(p => ({ type: 'delete', ref: docRef('ponds', p.id) })),
+            { type: 'set', ref: docRef('settings', 'prices'), data: keepSettings, opts: { merge: true } }
+          ];
+          await runChunkedBatch(ops);
+        }
         showToast('Đã xóa trắng kho thành công!', 'info');
       });
     };
@@ -2985,21 +3231,27 @@
     }
 
     window.exportExcelCSV = function() {
-      const slips = getFilteredReportSlips();
-      if (slips.length === 0) {
+      const digSlips = getFilteredReportSlips();
+      const paidSlips = getFilteredPaidReportSlips();
+      const digIdSet = new Set(digSlips.map(s => s.id));
+      const oldPaidSlips = paidSlips.filter(s => !digIdSet.has(s.id));
+      const allSlips = [...digSlips, ...oldPaidSlips];
+
+      if (allSlips.length === 0) {
         showToast('Không có dữ liệu để xuất Excel!', 'error');
         return;
       }
 
       const headers = [
-        'Ngày đào', 'Hầm sen', 'Hình thức', 'Số người', 'Người đào',
+        'Phân loại kỳ', 'Ngày đào', 'Hầm sen', 'Hình thức', 'Số người', 'Người đào',
         'Củ sen thô (kg)', 'Bì củ sen (kg)', 'Củ sen thực tế (kg)', 'Giá củ sen',
         'Sen giống thô (kg)', 'Bì sen giống (kg)', 'Sen giống thực tế (kg)', 'Giá sen giống',
         'Tiền sen', 'Tiền xăng', 'Tổng tiền công', 'Trừ nợ', 'Thực trả', 'Trạng thái', 'Ngày trả', 'Ghi chú'
       ];
 
       const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const rows = slips.map(s => [
+      const rows = allSlips.map(s => [
+        digIdSet.has(s.id) ? 'Đào trong kỳ' : 'Tồn cũ - trả trong kỳ',
         fmtDateVN(s.date),
         s.pondName,
         s.digMode === 'group' ? 'Đào chung' : '1 người',
@@ -3031,13 +3283,42 @@
       a.download = `BaoCao_KhoCuSen_${getDateStr(0)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Đã xuất file Excel (.csv) thành công!');
+      showToast(oldPaidSlips.length > 0
+        ? `Đã xuất Excel (${allSlips.length} phiếu, gồm ${oldPaidSlips.length} phiếu tồn cũ trả trong kỳ)!`
+        : `Đã xuất Excel (${allSlips.length} phiếu) thành công!`);
     };
 
     // Expose render helpers to global window for inline HTML handlers inside type="module"
     window.renderOperationsTab = renderOperationsTab;
     window.renderWorkersTab = renderWorkersTab;
     window.renderReportsTab = renderReportsTab;
+
+    // Đóng modal nhanh bằng phím Esc hoặc chạm ra ngoài nền tối
+    const dismissibleModals = [
+      'modal-weighing', 'modal-tare', 'modal-pay', 'modal-worker',
+      'modal-debt-tx', 'modal-debt-history', 'modal-pond', 'modal-receipt'
+    ];
+    dismissibleModals.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('click', (ev) => {
+          if (ev.target === el) closeModal(id);
+        });
+      }
+    });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        const confirmEl = document.getElementById('modal-confirm');
+        if (confirmEl && !confirmEl.classList.contains('hidden')) {
+          document.getElementById('confirm-cancel')?.click();
+          return;
+        }
+        dismissibleModals.forEach(id => {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) closeModal(id);
+        });
+      }
+    });
 
     // Start app reliably regardless of script load timing
     if (document.readyState === 'loading') {
@@ -3048,4 +3329,3 @@
   </script>
 </body>
 </html>
-v
