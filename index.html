@@ -126,6 +126,158 @@
     .pdf-export-host table {
       border-collapse: collapse !important;
     }
+    /* ==================== CHUẨN IN GIẤY A4 TRẮNG ĐEN (HIGH-CONTRAST) ==================== */
+    .bw-doc {
+      color: #000000 !important;
+      background: #ffffff !important;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .bw-doc .bw-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 10px;
+    }
+    .bw-doc .bw-meta-box {
+      border: 1px solid #000000;
+      border-radius: 6px;
+      padding: 8px 10px;
+      background: #ffffff;
+    }
+    .bw-doc .bw-sec-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #000000;
+      margin-bottom: 5px;
+      padding-left: 6px;
+      border-left: 3px solid #000000;
+    }
+    .bw-doc table.bw-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    .bw-doc table.bw-table th,
+    .bw-doc table.bw-table td {
+      border: 1px solid #334155;
+      padding: 5px 6px;
+      vertical-align: top;
+      color: #000000;
+    }
+    .bw-doc table.bw-table thead th {
+      background: #f1f5f9;
+      color: #000000;
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 10px;
+      border-bottom: 1.5px solid #000000;
+      border-top: 1.5px solid #000000;
+    }
+    .bw-doc table.bw-table tr.bw-trip-sub td {
+      background: #f8fafc;
+      font-weight: 700;
+      border-top: 1px dashed #334155;
+    }
+    .bw-doc table.bw-table tr.bw-total-row td {
+      background: #f1f5f9;
+      font-weight: 900;
+      border-top: 2px solid #000000;
+      border-bottom: 2px solid #000000;
+      color: #000000;
+    }
+    .bw-doc .bw-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    @media (max-width: 640px) {
+      .bw-doc .bw-header {
+        flex-direction: column;
+      }
+      .bw-doc .bw-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .pdf-export-host .bw-doc .bw-header {
+      flex-direction: row !important;
+    }
+    .pdf-export-host .bw-doc .bw-kpi-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    }
+    .bw-doc .bw-kpi-card {
+      border: 1px solid #000000;
+      border-radius: 6px;
+      padding: 6px 8px;
+      background: #ffffff;
+    }
+    .bw-doc .bw-summary-box {
+      border: 1.5px solid #000000;
+      border-radius: 6px;
+      padding: 10px 12px;
+      background: #ffffff;
+    }
+    .bw-doc .bw-grand-total {
+      border-top: 2px solid #000000;
+      border-bottom: 2px double #000000;
+      padding: 6px 0;
+      margin-top: 6px;
+      font-weight: 900;
+      font-size: 15px;
+      color: #000000;
+    }
+    .bw-doc .bw-words {
+      font-size: 11.5px;
+      font-style: italic;
+      font-weight: 600;
+      color: #000000;
+      padding-top: 5px;
+    }
+    .bw-doc .bw-bank-box {
+      border: 1px dashed #000000;
+      border-radius: 6px;
+      padding: 7px 10px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #000000;
+      background: #ffffff;
+    }
+    .bw-doc .bw-sig-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      padding-top: 10px;
+      text-align: center;
+      font-size: 11.5px;
+      color: #000000;
+    }
+    @media print {
+      #print-mount,
+      #print-mount * {
+        color: #000000 !important;
+        box-shadow: none !important;
+      }
+      #print-mount .bw-doc .bw-header {
+        flex-direction: row !important;
+      }
+      #print-mount .bw-doc .bw-kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      }
+      #print-mount .bw-doc table.bw-table thead th,
+      #print-mount .bw-doc table.bw-table tr.bw-total-row td {
+        background: #ededed !important;
+      }
+      #print-mount .bw-doc table.bw-table td,
+      #print-mount .bw-doc table.bw-table th {
+        border-color: #000000 !important;
+        padding: 4px 5px !important;
+      }
+    }
     @media print {
       /* Đặt margin trang = 0 để trình duyệt ẨN hoàn toàn URL trang web, ngày giờ và tiêu đề mặc định */
       @page {
@@ -638,13 +790,19 @@
           <button onclick="setSalesDateFilter('yesterday')" data-sdf="yesterday" class="so-df-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition">Hôm qua</button>
           <input type="date" id="so-date-custom" onchange="setSalesDateFilter('custom')" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-lotus-500" />
         </div>
-        <div class="flex flex-col sm:flex-row gap-2 flex-1 lg:max-w-lg">
+        <div class="flex flex-col sm:flex-row gap-2 flex-1 lg:max-w-2xl">
+          <select id="so-filter-referrer" onchange="renderSalesOrdersTab()" class="px-3 py-2 rounded-xl border border-violet-200 text-xs sm:text-sm font-bold text-violet-900 bg-violet-50/50 focus:outline-none focus:ring-2 focus:ring-violet-500">
+            <option value="all">Tất cả nguồn GT</option>
+            <option value="direct">Kho tự bán</option>
+            <option value="any_ref">Có người giới thiệu</option>
+            <option value="Chú Công">GT: Chú Công</option>
+          </select>
           <select id="so-filter-customer" onchange="renderSalesOrdersTab()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-lotus-500">
             <option value="all">Tất cả mối mua</option>
           </select>
           <div class="relative flex-1">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input type="search" id="so-search" oninput="debouncedSearchRender('sales_orders')" placeholder="Tìm khách, nhà xe, loại sen..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-lotus-500" />
+            <input type="search" id="so-search" oninput="debouncedSearchRender('sales_orders')" placeholder="Tìm khách, xe, Chú Công, loại hàng..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-lotus-500" />
           </div>
         </div>
       </div>
@@ -707,7 +865,9 @@
             <input type="search" id="cust-search" oninput="debouncedSearchRender('sales_customers')" placeholder="Tìm tên khách, SĐT, tên xe..." class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-lotus-500" />
           </div>
           <select id="cust-filter-cycle" onchange="renderSalesCustomersTab()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold bg-white">
-            <option value="all">Tất cả hình thức trả</option>
+            <option value="all">Tất cả khách hàng</option>
+            <option value="ref_only">Khách qua người giới thiệu (Chú Công)</option>
+            <option value="direct_only">Khách kho tự bán</option>
             <option value="ngay">Khách trả theo ngày</option>
             <option value="vai_don">Khách vài đơn trả 1 lần</option>
             <option value="thang">Khách trả theo tháng</option>
@@ -821,7 +981,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
           <div>
             <label class="block text-[11px] font-bold text-slate-500 mb-1">Từ ngày</label>
             <input type="date" id="srep-from" onchange="onDateRangeChange('srep', 'from')" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
@@ -831,15 +991,24 @@
             <input type="date" id="srep-to" onchange="onDateRangeChange('srep', 'to')" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
           </div>
           <div>
+            <label class="block text-[11px] font-bold text-violet-700 mb-1">Người giới thiệu</label>
+            <select id="srep-referrer" onchange="renderSalesReportsTab()" class="w-full px-3 py-2 rounded-xl border border-violet-200 text-xs font-bold text-violet-900 bg-violet-50/50">
+              <option value="all">Tất cả nguồn GT</option>
+              <option value="direct">Kho tự bán</option>
+              <option value="any_ref">Có người giới thiệu</option>
+              <option value="Chú Công">GT: Chú Công</option>
+            </select>
+          </div>
+          <div>
             <label class="block text-[11px] font-bold text-slate-500 mb-1">Khách hàng</label>
             <select id="srep-customer" onchange="renderSalesReportsTab()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
               <option value="all">Tất cả khách hàng</option>
             </select>
           </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-500 mb-1">Loại sen</label>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Mặt hàng</label>
             <select id="srep-product" onchange="renderSalesReportsTab()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
-              <option value="all">Tất cả 7 loại sen</option>
+              <option value="all">Tất cả 12 mặt hàng</option>
             </select>
           </div>
         </div>
@@ -911,7 +1080,7 @@
       <!-- Sales Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 class="text-sm font-extrabold text-slate-800 mb-3">Sản Lượng Bán Theo 7 Loại Sen (kg)</h3>
+          <h3 class="text-sm font-extrabold text-slate-800 mb-3">Sản Lượng Bán Theo 12 Mặt Hàng (kg)</h3>
           <div class="h-64 relative">
             <canvas id="chart-sales-products"></canvas>
           </div>
@@ -927,7 +1096,7 @@
       <!-- Product Summary Table -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-slate-100">
-          <h3 class="text-sm font-extrabold text-slate-800">Tổng Hợp Bán Hàng Theo Từng Loại Sen</h3>
+          <h3 class="text-sm font-extrabold text-slate-800">Tổng Hợp Bán Hàng Theo Từng Mặt Hàng (12 Loại)</h3>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs sm:text-sm">
@@ -943,6 +1112,39 @@
             <tbody id="srep-product-table" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
+      </div>
+
+      <!-- Referrer Summary Table (Thống kê phân loại đơn Người Giới Thiệu - Chú Công) -->
+      <div class="bg-white rounded-2xl border border-violet-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-violet-100 bg-violet-50/50 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-violet-950 flex items-center gap-2">
+              <i data-lucide="user-check" class="w-4 h-4 text-violet-600"></i> Thống Kê Phân Loại Đơn Hàng Theo Người Giới Thiệu (Kho Tự Bán ↔ Chú Công)
+            </h3>
+            <p class="text-[11px] text-violet-800 mt-0.5">Tách bạch rõ <b>Số ký thực giao</b> và <b>Tiền hàng (không gồm tiền xe)</b> để bạn tự tính chia hoa hồng ở ngoài chính xác</p>
+          </div>
+          <button type="button" onclick="openReferrerStatement('Chú Công')" class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5 shrink-0">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> In Bảng Kê Chú Công
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] font-bold">
+              <tr>
+                <th class="px-3 sm:px-4 py-3">Nguồn / Người Giới Thiệu</th>
+                <th class="px-3 sm:px-4 py-3 text-right">Đơn / Khách</th>
+                <th class="px-3 sm:px-4 py-3 text-right">Số Bọc</th>
+                <th class="px-3 sm:px-4 py-3 text-right">Tổng Ký Thực Giao</th>
+                <th class="px-3 sm:px-4 py-3 text-right">Tiền Hàng (ko gồm xe)</th>
+                <th class="px-3 sm:px-4 py-3 text-right">Tiền Xe</th>
+                <th class="px-3 sm:px-4 py-3 text-right">Tổng HĐ / Đã Thu</th>
+                <th class="px-3 sm:px-4 py-3 text-right">Báo Cáo</th>
+              </tr>
+            </thead>
+            <tbody id="srep-referrer-table" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div id="srep-referrer-prod-detail" class="hidden p-3.5 bg-violet-50/40 border-t border-violet-100 space-y-2"></div>
       </div>
 
       <!-- Customer Summary Table -->
@@ -1554,6 +1756,23 @@
           </div>
         </div>
 
+        <!-- Referrer Classification Block (Nội bộ - không in lên hóa đơn khách) -->
+        <div class="bg-violet-50/70 p-3 rounded-2xl border border-violet-200 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-violet-950 uppercase flex items-center gap-1.5">
+              <i data-lucide="user-check" class="w-4 h-4 text-violet-600"></i> Phân loại Người Giới Thiệu (tự thống kê hoa hồng • ẩn khỏi HĐ khách)
+            </span>
+            <div class="inline-flex bg-white p-0.5 rounded-xl border border-violet-200">
+              <button type="button" id="so-ref-btn-direct" onclick="setSalesOrderReferrer('')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">Kho tự bán</button>
+              <button type="button" id="so-ref-btn-chucong" onclick="setSalesOrderReferrer('Chú Công')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">Chú Công</button>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+            <input type="text" id="so-referrer" oninput="syncSalesOrderReferrerUI()" placeholder="Để trống = Kho tự bán, hoặc nhập tên người giới thiệu khác..." class="flex-1 px-3 py-1.5 rounded-xl border border-violet-200 bg-white font-bold text-xs sm:text-sm text-violet-950 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            <span id="so-ref-status-pill" class="text-[11px] font-bold text-slate-600 shrink-0">Nguồn: Kho tự bán</span>
+          </div>
+        </div>
+
         <!-- Quick-add Product Chips -->
         <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1713,6 +1932,17 @@
             <option value="">-- Chưa chọn / Tự giao --</option>
           </select>
           <input type="text" id="cust-vehicle" oninput="onCustVehicleInput()" placeholder="Hoặc gõ tên xe khác..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 font-semibold text-sm" />
+        </div>
+        <div class="p-3 rounded-xl bg-violet-50/70 border border-violet-200 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="block text-xs font-extrabold text-violet-900">Người giới thiệu mặc định</label>
+            <div class="inline-flex bg-white p-0.5 rounded-lg border border-violet-200">
+              <button type="button" id="cust-ref-btn-direct" onclick="setCustomerReferrer('')" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition">Kho tự bán</button>
+              <button type="button" id="cust-ref-btn-chucong" onclick="setCustomerReferrer('Chú Công')" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition">Chú Công</button>
+            </div>
+          </div>
+          <input type="text" id="cust-referrer" oninput="syncCustomerReferrerUI()" placeholder="Để trống = Kho tự bán, hoặc gõ tên người giới thiệu..." class="w-full px-3 py-2 rounded-xl border border-violet-200 bg-white font-bold text-xs sm:text-sm text-violet-950" />
+          <p class="text-[10.5px] text-violet-800">Tự điền sẵn cho các đơn hàng mới tạo (không tự thay đổi các đơn cũ đã chốt).</p>
         </div>
         <div id="cust-opening-debt-box">
           <label class="block text-xs font-bold text-slate-600 mb-1">Nợ cũ gối đầu trước khi dùng web (nếu có)</label>
@@ -2288,7 +2518,7 @@
 
       <div class="modal-scroll p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
         <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-3 no-print">
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
             <div>
               <label class="block text-[11px] font-bold text-slate-500 mb-1">Từ ngày</label>
               <input type="date" id="ssum-from" onchange="onDateRangeChange('ssum', 'from')" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white" />
@@ -2304,6 +2534,15 @@
                 <option value="delivered">Tất cả đã giao (Chờ thu + Đã thu)</option>
                 <option value="da_thu">3. Đã thu xong</option>
                 <option value="dat_hang">1. Đặt / Chờ đóng</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-violet-700 mb-1">Lọc người giới thiệu</label>
+              <select id="ssum-referrer" onchange="onSalesSummaryFilterChange()" class="w-full px-3 py-2 rounded-xl border border-violet-200 text-xs font-bold text-violet-900 bg-violet-50/50">
+                <option value="all">Tất cả nguồn GT</option>
+                <option value="direct">Kho tự bán</option>
+                <option value="any_ref">Có người giới thiệu</option>
+                <option value="Chú Công">GT: Chú Công</option>
               </select>
             </div>
             <div>
@@ -2331,7 +2570,11 @@
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 border-t border-slate-200 text-xs font-bold text-slate-700">
             <label class="flex items-center gap-1.5 cursor-pointer">
               <input type="checkbox" id="ssum-opt-prods" checked onchange="renderSalesSummaryPreview()" class="rounded text-sky-600" />
-              <span>Kèm bảng tổng hợp 7 loại sen</span>
+              <span>Kèm bảng tổng hợp 12 mặt hàng</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="ssum-opt-referrers" checked onchange="renderSalesSummaryPreview()" class="rounded text-violet-600" />
+              <span>Kèm thống kê Người giới thiệu (Chú Công)</span>
             </label>
             <label class="flex items-center gap-1.5 cursor-pointer">
               <input type="checkbox" id="ssum-opt-vehicles" checked onchange="renderSalesSummaryPreview()" class="rounded text-sky-600" />
@@ -2697,12 +2940,19 @@
       return Boolean(db) && !useLocalFallback && (Boolean(currentUser) || hasServerSync || (cloudAuthOptional && hasAnySnapshot));
     }
 
+    const DEFAULT_REFERRER_NAME = 'Chú Công';
+
     const SALES_PRODUCTS = [
       { key: 'sen_coi', name: 'Sen cơi', defaultPack: '30', color: '#059669' },
       { key: 'sen_loai_1', name: 'Sen loại 1', defaultPack: '30', color: '#10b981' },
       { key: 'sen_loai_2', name: 'Sen loại 2', defaultPack: '30', color: '#14b8a6' },
       { key: 'sen_loai_3', name: 'Sen loại 3', defaultPack: '30', color: '#06b6d4' },
       { key: 'sen_bao', name: 'Sen bào', defaultPack: '20', color: '#0ea5e9' },
+      { key: 'sen_long', name: 'Sen lóng', defaultPack: '30', color: '#16a34a' },
+      { key: 'sen_long_bao', name: 'Sen lóng bào', defaultPack: '20', color: '#0284c7' },
+      { key: 'sen_lat', name: 'Sen lát', defaultPack: '20', color: '#ea580c' },
+      { key: 'ngo_sen', name: 'Ngó sen', defaultPack: 'le', color: '#84cc16' },
+      { key: 'tra_sen', name: 'Trà', defaultPack: 'le', color: '#d97706' },
       { key: 'bot_sen', name: 'Bột sen', defaultPack: 'le', color: '#f59e0b' },
       { key: 'sen_giong', name: 'Sen giống', defaultPack: '30', color: '#8b5cf6' }
     ];
@@ -2713,6 +2963,11 @@
       sen_loai_2: 28000,
       sen_loai_3: 20000,
       sen_bao: 40000,
+      sen_long: 35000,
+      sen_long_bao: 42000,
+      sen_lat: 45000,
+      ngo_sen: 35000,
+      tra_sen: 150000,
       bot_sen: 120000,
       sen_giong: 25000
     };
@@ -2866,6 +3121,58 @@
     function fmtMoney(n) {
       const val = Math.round(Number(n) || 0);
       return val.toLocaleString('vi-VN') + 'đ';
+    }
+
+    function moneyToVietnameseWords(amount) {
+      const raw = Math.round(Number(amount) || 0);
+      if (raw === 0) return 'Không đồng';
+      const isNeg = raw < 0;
+      let n = Math.abs(raw);
+      const digits = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
+      const scales = ['', ' nghìn', ' triệu', ' tỷ', ' nghìn tỷ', ' triệu tỷ'];
+
+      const readTriple = (num, showFullHundred) => {
+        const h = Math.floor(num / 100);
+        const t = Math.floor((num % 100) / 10);
+        const u = num % 10;
+        const parts = [];
+        if (h > 0 || showFullHundred) {
+          parts.push(digits[h] + ' trăm');
+        }
+        if (t > 1) {
+          parts.push(digits[t] + ' mươi');
+          if (u === 1) parts.push('mốt');
+          else if (u === 4) parts.push('tư');
+          else if (u === 5) parts.push('lăm');
+          else if (u > 0) parts.push(digits[u]);
+        } else if (t === 1) {
+          parts.push('mười');
+          if (u === 5) parts.push('lăm');
+          else if (u > 0) parts.push(digits[u]);
+        } else if (u > 0) {
+          if (h > 0 || showFullHundred) parts.push('lẻ');
+          parts.push(digits[u]);
+        }
+        return parts.join(' ');
+      };
+
+      const groups = [];
+      while (n > 0) {
+        groups.push(n % 1000);
+        n = Math.floor(n / 1000);
+      }
+
+      const words = [];
+      for (let i = groups.length - 1; i >= 0; i--) {
+        const g = groups[i];
+        if (g > 0) {
+          const hasHigher = i < groups.length - 1;
+          words.push(readTriple(g, hasHigher) + (scales[i] || ''));
+        }
+      }
+      let out = (isNeg ? 'Âm ' : '') + words.join(' ').trim();
+      out = out.charAt(0).toUpperCase() + out.slice(1) + ' đồng chẵn';
+      return out;
     }
 
     // Chuẩn hóa làm tròn số ký (2 chữ số thập phân) chống sai số dấu phẩy động IEEE-754
@@ -3142,7 +3449,11 @@
       if (elId === 'sales-summary-print') {
         const f = document.getElementById('ssum-from')?.value || '';
         const t = document.getElementById('ssum-to')?.value || '';
+        const r = document.getElementById('ssum-referrer')?.value || 'all';
         const span = f && t ? (f === t ? f : `${f}_den_${t}`) : (f || t || today);
+        if (r && r !== 'all' && r !== 'direct' && r !== 'any_ref') {
+          return `BangKe_GT_${sanitizeFilenamePart(r)}_${span}`;
+        }
         return `SoBanHang_${span}`;
       }
       if (elId === 'harvest-summary-print') {
@@ -3435,20 +3746,22 @@
           if (bottomDom > topDom + 1) rawBlocks.push({ topDom, bottomDom });
         };
 
-        host.querySelectorAll('tr, thead, h2, h3, h4, .print-avoid-break').forEach(el => {
+        host.querySelectorAll('tr, thead, h2, h3, h4, .bw-sec-title, .bw-header, .bw-meta-box, .bw-kpi-card, .print-avoid-break').forEach(el => {
           const r = el.getBoundingClientRect();
           addBlock(r.top - hostRect.top, r.bottom - hostRect.top);
         });
-        // Giữ tiêu đề mục (h4) dính liền với đầu bảng (thead) ngay bên dưới để không bị mồ côi cuối trang
-        host.querySelectorAll('h4').forEach(h4 => {
-          const parent = h4.parentElement;
+        // Giữ tiêu đề mục (h4 / .bw-sec-title) dính liền với đầu bảng (thead + dòng đầu tiên) ngay bên dưới để không bị mồ côi cuối trang
+        host.querySelectorAll('h4, .bw-sec-title').forEach(hdr => {
+          const parent = hdr.parentElement;
           const tbl = parent ? parent.querySelector('table') : null;
           const thead = tbl ? (tbl.querySelector('thead') || tbl.querySelector('tr')) : null;
-          if (thead) {
-            const rh = h4.getBoundingClientRect();
-            const rt = thead.getBoundingClientRect();
-            if (rt.bottom > rh.top) {
-              addBlock(rh.top - hostRect.top, rt.bottom - hostRect.top);
+          const firstBodyRow = tbl ? tbl.querySelector('tbody tr') : null;
+          const anchor = firstBodyRow || thead;
+          if (anchor) {
+            const rh = hdr.getBoundingClientRect();
+            const ra = anchor.getBoundingClientRect();
+            if (ra.bottom > rh.top) {
+              addBlock(rh.top - hostRect.top, ra.bottom - hostRect.top);
             }
           }
         });
@@ -6666,9 +6979,9 @@
 
       const customNote = document.getElementById('rec-custom-note')?.value || '';
 
-      area.innerHTML = `
-        <div class="text-center border-b border-dashed border-slate-300 pb-3">
-          <h3 class="text-lg font-black uppercase">PHIẾU THANH TOÁN CÔNG ĐÀO SEN</h3>
+      area.innerHTML = `<div class="bw-doc space-y-2.5">
+        <div class="text-center border-b-2 border-black pb-2.5">
+          <h3 class="text-base font-black uppercase">PHIẾU THANH TOÁN CÔNG ĐÀO SEN</h3>
           <p class="text-xs text-slate-500">Ngày đào: ${fmtDateVN(s.date)} &bull; Ngày trả: ${fmtDateVN(s.paidDate || s.date)}</p>
         </div>
         <div class="space-y-1 text-xs">
@@ -6688,8 +7001,9 @@
             <span class="text-xl font-black">${fmtMoney(s.finalCashPaid)}</span>
           </div>
           ${balLines ? `<div class="pt-1.5 border-t border-dashed border-slate-200 space-y-0.5">${balLines}</div>` : ''}
+          <div class="bw-words">Bằng chữ: ${escapeHtml(moneyToVietnameseWords(s.finalCashPaid))}.</div>
           ${renderDocFooterNoteHtml(customNote)}
-        </div>`;
+        </div></div>`;
     }
 
     window.fillReceiptSlipNote = function() {
@@ -7516,7 +7830,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v30_prod',
+        version: 'v32_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -7646,6 +7960,7 @@
             phone: String(x.phone || ''),
             payCycle: x.payCycle || 'ngay',
             defaultVehicle: String(x.defaultVehicle || ''),
+            referrerName: getCanonicalReferrerName(x.referrerName),
             openingDebt: toNonNegInt(x.openingDebt),
             openingDebtPaid: toNonNegInt(x.openingDebtPaid),
             lastInvoiceToDate: String(x.lastInvoiceToDate || ''),
@@ -7680,6 +7995,7 @@
             });
             return {
               ...x,
+              referrerName: getCanonicalReferrerName(x.referrerName),
               items: normItems,
               totalBags: normItems.length > 0 ? normItems.reduce((s, it) => s + it.totalBagCount, 0) : toNonNegInt(x.totalBags),
               totalKg: roundKg(x.totalKg),
@@ -8640,6 +8956,75 @@
       return state.customers.find(x => x.id === order.customerId)?.name || order.customerName || 'Khách lẻ';
     }
 
+    function normalizeReferrerKey(name) {
+      return normalizeVN(name || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function getOrderReferrerName(order) {
+      return String(order?.referrerName || '').trim();
+    }
+
+    function getCanonicalReferrerName(name) {
+      const clean = String(name || '').trim();
+      if (!clean) return '';
+      if (normalizeReferrerKey(clean) === normalizeReferrerKey(DEFAULT_REFERRER_NAME)) {
+        return DEFAULT_REFERRER_NAME;
+      }
+      return clean;
+    }
+
+    function matchesReferrerFilter(refName, filterVal) {
+      const val = String(filterVal || 'all');
+      if (val === 'all') return true;
+      const k = normalizeReferrerKey(refName);
+      if (val === 'direct') return !k;
+      if (val === 'any_ref') return Boolean(k);
+      return k === normalizeReferrerKey(val);
+    }
+
+    function getAllReferrerNames() {
+      const map = new Map();
+      map.set(normalizeReferrerKey(DEFAULT_REFERRER_NAME), DEFAULT_REFERRER_NAME);
+      for (const c of state.customers) {
+        const nm = getCanonicalReferrerName(c.referrerName);
+        if (nm) {
+          const k = normalizeReferrerKey(nm);
+          if (!map.has(k)) map.set(k, nm);
+        }
+      }
+      for (const o of state.salesOrders) {
+        const nm = getCanonicalReferrerName(o.referrerName);
+        if (nm) {
+          const k = normalizeReferrerKey(nm);
+          if (!map.has(k)) map.set(k, nm);
+        }
+      }
+      const list = Array.from(map.values());
+      const defKey = normalizeReferrerKey(DEFAULT_REFERRER_NAME);
+      list.sort((a, b) => {
+        if (normalizeReferrerKey(a) === defKey) return -1;
+        if (normalizeReferrerKey(b) === defKey) return 1;
+        return viCollator.compare(a, b);
+      });
+      return list;
+    }
+
+    function populateReferrerSelects() {
+      const refs = getAllReferrerNames();
+      const optsHtml = '<option value="all">Tất cả nguồn GT</option>' +
+        '<option value="direct">Kho tự bán</option>' +
+        '<option value="any_ref">Có người giới thiệu</option>' +
+        refs.map(r => `<option value="${escapeHtml(r)}">GT: ${escapeHtml(r)}</option>`).join('');
+      ['so-filter-referrer', 'srep-referrer', 'ssum-referrer'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value || 'all';
+        el.innerHTML = optsHtml;
+        if (Array.from(el.options).some(o => o.value === prev)) el.value = prev;
+        else el.value = 'all';
+      });
+    }
+
     function getLastCustomerProductPrice(customerId, productKey) {
       if (!customerId || !productKey) return null;
       for (const o of state.salesOrders) {
@@ -8858,12 +9243,13 @@
       const srepProd = document.getElementById('srep-product');
       if (srepProd) {
         const prev = srepProd.value;
-        srepProd.innerHTML = '<option value="all">Tất cả 7 loại sen</option>' +
+        srepProd.innerHTML = `<option value="all">Tất cả ${SALES_PRODUCTS.length} mặt hàng</option>` +
           SALES_PRODUCTS.map(p => `<option value="${p.key}">${escapeHtml(p.name)}</option>`).join('');
-        if (prev) srepProd.value = prev;
+        if (prev && Array.from(srepProd.options).some(o => o.value === prev)) srepProd.value = prev;
       }
 
       populateVehicleSelects();
+      populateReferrerSelects();
     }
 
     function formatVehicleOptionLabel(v) {
@@ -9080,6 +9466,7 @@
     function renderSalesOrdersTab() {
       const q = normalizeVN(document.getElementById('so-search')?.value || '');
       const custFilter = document.getElementById('so-filter-customer')?.value || 'all';
+      const refFilter = document.getElementById('so-filter-referrer')?.value || 'all';
       const today = getDateStr(0);
 
       const cntDraft = state.salesOrders.filter(o => o.status === 'dat_hang').length;
@@ -9140,9 +9527,10 @@
         if (o.status !== state.salesStage) return false;
         if (!matchesSalesDateFilter(o)) return false;
         if (custFilter !== 'all' && o.customerId !== custFilter) return false;
+        if (!matchesReferrerFilter(o.referrerName, refFilter)) return false;
         if (q) {
           const prodNames = (o.items || []).map(i => i.productName).join(' ');
-          const hay = normalizeVN(`${getCustomerDisplayName(o)} ${o.vehicleName || ''} ${prodNames} ${o.note || ''}`);
+          const hay = normalizeVN(`${getCustomerDisplayName(o)} ${o.vehicleName || ''} ${o.referrerName || ''} ${prodNames} ${o.note || ''}`);
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -9150,8 +9538,14 @@
 
       const hiddenNotice = document.getElementById('sales-hidden-notice');
       if (hiddenNotice) {
+        const scopedUnpaidAll = state.salesOrders.filter(o =>
+          o.status === 'cho_thu' &&
+          (custFilter === 'all' || o.customerId === custFilter) &&
+          matchesReferrerFilter(o.referrerName, refFilter)
+        );
+        const scopedUnpaidInDate = scopedUnpaidAll.filter(o => matchesSalesDateFilter(o));
         const hiddenCnt = state.salesStage === 'cho_thu' && state.salesDateFilter !== 'all'
-          ? Math.max(0, cntUnpaid - state.salesOrders.filter(o => o.status === 'cho_thu' && matchesSalesDateFilter(o)).length)
+          ? Math.max(0, scopedUnpaidAll.length - scopedUnpaidInDate.length)
           : 0;
         if (hiddenCnt > 0) {
           document.getElementById('sales-hidden-text').textContent = `Đang có ${hiddenCnt} đơn chờ thu ở ngày khác bị ẩn bởi bộ lọc ngày.`;
@@ -9273,6 +9667,10 @@
         const srcBadge = o.orderSource === 'kho_chia'
           ? '<span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px] font-bold">Kho chia</span>'
           : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Khách đặt</span>';
+        const refName = getCanonicalReferrerName(o.referrerName);
+        const refBadge = refName
+          ? `<span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 border border-violet-200 text-[10px] font-extrabold">GT: ${escapeHtml(refName)}</span>`
+          : '';
 
         const itemsHtml = (o.items || []).map(it => `
           <div class="flex justify-between gap-2 text-xs">
@@ -9358,6 +9756,7 @@
                     <h4 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${escapeHtml(getCustomerDisplayName(o))}</h4>
                     ${cycleBadge}
                     ${srcBadge}
+                    ${refBadge}
                     ${isOld ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold">Tồn ${fmtShortDate(o.date)}</span>` : ''}
                   </div>
                   <p class="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-1.5">
@@ -9584,6 +9983,7 @@
           document.getElementById('so-customer').selectedIndex = 0;
         }
         document.getElementById('so-note').value = isDuplicate ? '' : (sourceOrder.note || '');
+        setSalesOrderReferrer(sourceOrder.referrerName || '');
         setSalesOrderSource(sourceOrder.orderSource || 'khach_dat');
         setSalesShippingPayer(sourceOrder.shippingPayer || 'khach');
         setSalesShippingMode(sourceOrder.shippingCalcMode || 'per_kg');
@@ -9627,6 +10027,7 @@
         document.getElementById('so-date').value = getDateStr(0);
         document.getElementById('so-customer').selectedIndex = 0;
         document.getElementById('so-note').value = '';
+        setSalesOrderReferrer('');
         setSalesOrderSource('khach_dat');
         setSalesShippingPayer('khach');
         setSalesShippingMode('per_kg');
@@ -9703,6 +10104,9 @@
           syncVehicleSelectFromInput('so-vehicle', 'so-vehicle-select');
         }
       }
+      if (!state.editingOrder) {
+        setSalesOrderReferrer(c?.referrerName || '');
+      }
       renderSalesOrderItems();
       updateSalesOrderPreview();
     };
@@ -9740,6 +10144,45 @@
       const b2 = document.getElementById('so-src-kho_chia');
       if (b1) b1.className = `py-1.5 rounded-lg text-xs font-bold transition ${src === 'khach_dat' ? 'bg-white text-amber-800 shadow-sm' : 'text-slate-600'}`;
       if (b2) b2.className = `py-1.5 rounded-lg text-xs font-bold transition ${src === 'kho_chia' ? 'bg-white text-teal-800 shadow-sm' : 'text-slate-600'}`;
+    };
+
+    window.setSalesOrderReferrer = function(name) {
+      const inp = document.getElementById('so-referrer');
+      if (inp) inp.value = getCanonicalReferrerName(name);
+      syncSalesOrderReferrerUI();
+    };
+
+    window.syncSalesOrderReferrerUI = function() {
+      const val = getCanonicalReferrerName(document.getElementById('so-referrer')?.value || '');
+      const isDirect = !val;
+      const isChuCong = normalizeReferrerKey(val) === normalizeReferrerKey(DEFAULT_REFERRER_NAME);
+      const bDirect = document.getElementById('so-ref-btn-direct');
+      const bCC = document.getElementById('so-ref-btn-chucong');
+      const pill = document.getElementById('so-ref-status-pill');
+      if (bDirect) bDirect.className = `px-2.5 py-1 rounded-lg text-xs font-bold transition ${isDirect ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`;
+      if (bCC) bCC.className = `px-2.5 py-1 rounded-lg text-xs font-bold transition ${isChuCong ? 'bg-violet-600 text-white shadow-sm' : 'text-violet-800 hover:bg-violet-50'}`;
+      if (pill) {
+        pill.textContent = isDirect ? 'Nguồn: Kho tự bán' : `Đơn giới thiệu: ${val}`;
+        pill.className = isDirect
+          ? 'text-[11px] font-bold text-slate-600 shrink-0'
+          : 'text-[11px] font-extrabold text-violet-800 bg-violet-100 px-2 py-0.5 rounded-lg shrink-0';
+      }
+    };
+
+    window.setCustomerReferrer = function(name) {
+      const inp = document.getElementById('cust-referrer');
+      if (inp) inp.value = getCanonicalReferrerName(name);
+      syncCustomerReferrerUI();
+    };
+
+    window.syncCustomerReferrerUI = function() {
+      const val = getCanonicalReferrerName(document.getElementById('cust-referrer')?.value || '');
+      const isDirect = !val;
+      const isChuCong = normalizeReferrerKey(val) === normalizeReferrerKey(DEFAULT_REFERRER_NAME);
+      const bDirect = document.getElementById('cust-ref-btn-direct');
+      const bCC = document.getElementById('cust-ref-btn-chucong');
+      if (bDirect) bDirect.className = `px-2.5 py-1 rounded-md text-[11px] font-bold transition ${isDirect ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`;
+      if (bCC) bCC.className = `px-2.5 py-1 rounded-md text-[11px] font-bold transition ${isChuCong ? 'bg-violet-600 text-white shadow-sm' : 'text-violet-800 hover:bg-violet-50'}`;
     };
 
     window.setSalesShippingPayer = function(payer) {
@@ -10098,6 +10541,7 @@
       const shippingFee = state.soShippingMode === 'per_kg' ? calcLineMoney(totalKg, ratePerKg) : flatFee;
       const customerReceivable = goodsTotal + (state.soShippingPayer === 'khach' ? shippingFee : 0);
       const vehicleName = document.getElementById('so-vehicle').value.trim();
+      const referrerName = getCanonicalReferrerName(document.getElementById('so-referrer')?.value || '');
       const note = document.getElementById('so-note').value.trim();
 
       // Kiểm tra lại trạng thái mới nhất từ state (tránh xung đột đa thiết bị)
@@ -10155,6 +10599,7 @@
         customerName: customer.name,
         payCycle: customer.payCycle || 'ngay',
         orderSource: state.soOrderSource,
+        referrerName,
         vehicleName,
         items: computedItems,
         totalBags,
@@ -10359,12 +10804,15 @@
 
       const list = state.customers.filter(c => {
         const st = statsMap[c.id];
+        const hasRef = Boolean(normalizeReferrerKey(c.referrerName));
+        if (cycleFilter === 'ref_only' && !hasRef) return false;
+        if (cycleFilter === 'direct_only' && hasRef) return false;
         if (cycleFilter === 'ngay' && c.payCycle !== 'ngay') return false;
         if (cycleFilter === 'vai_don' && c.payCycle !== 'vai_don') return false;
         if (cycleFilter === 'thang' && c.payCycle !== 'thang') return false;
         if (cycleFilter === 'debt_only' && st.totalDebt <= 0) return false;
         if (q) {
-          const hay = normalizeVN(`${c.name || ''} ${c.phone || ''} ${c.defaultVehicle || ''} ${c.note || ''}`);
+          const hay = normalizeVN(`${c.name || ''} ${c.phone || ''} ${c.defaultVehicle || ''} ${c.referrerName || ''} ${c.note || ''}`);
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -10387,6 +10835,7 @@
                   <div class="flex flex-wrap items-center gap-1.5">
                     <h4 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(c.name)}</h4>
                     ${getPayCycleBadgeHtml(c.payCycle)}
+                    ${c.referrerName ? `<span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 border border-violet-200 text-[10px] font-extrabold">GT: ${escapeHtml(getCanonicalReferrerName(c.referrerName))}</span>` : ''}
                   </div>
                   <div class="mt-1 flex flex-wrap items-center gap-1.5">${renderPhoneBadge(c.phone)}${c.defaultVehicle ? `<span class="text-xs font-bold text-lotus-700 bg-lotus-50 px-2 py-0.5 rounded-lg border border-lotus-200/70">Xe: ${escapeHtml(c.defaultVehicle)}</span>` : ''}</div>
                 </div>
@@ -10428,6 +10877,7 @@
       populateVehicleSelects();
       document.getElementById('cust-vehicle').value = c ? (c.defaultVehicle || '') : '';
       syncVehicleSelectFromInput('cust-vehicle', 'cust-vehicle-select');
+      setCustomerReferrer(c ? (c.referrerName || '') : '');
       document.getElementById('cust-note').value = c ? (c.note || '') : '';
 
       const debtInput = document.getElementById('cust-opening-debt');
@@ -10454,6 +10904,7 @@
       const phone = document.getElementById('cust-phone').value.trim();
       const payCycle = document.getElementById('cust-cycle').value;
       const defaultVehicle = document.getElementById('cust-vehicle').value.trim();
+      const referrerName = getCanonicalReferrerName(document.getElementById('cust-referrer')?.value || '');
       const note = document.getElementById('cust-note').value.trim();
       if (!name) return;
 
@@ -10474,7 +10925,7 @@
           }
           const oldName = existing.name || '';
           const oldCycle = existing.payCycle || 'ngay';
-          const patch = { name, phone, payCycle, defaultVehicle, note };
+          const patch = { name, phone, payCycle, defaultVehicle, referrerName, note };
           if ((Number(existing.openingDebtPaid) || 0) === 0) {
             patch.openingDebt = openingDebtVal;
           }
@@ -10547,7 +10998,7 @@
           showToast('Đã cập nhật mối mua và đồng bộ đơn hàng!');
         } else {
           await dbAdd('customers', {
-            name, phone, payCycle, defaultVehicle, note,
+            name, phone, payCycle, defaultVehicle, referrerName, note,
             openingDebt: openingDebtVal,
             openingDebtPaid: 0,
             createdAt: Date.now()
@@ -11598,61 +12049,131 @@
         }
       }
 
-      const tripRows = selected.map((o, idx) => {
-        const itemsTxt = (o.items || []).map(it =>
-          `<div>• ${formatOrderItemLine(it)} × ${fmtMoney(it.unitPrice)} = <b>${fmtMoney(it.subtotal)}</b></div>`
-        ).join('');
-        const shipTxt = o.shippingPayer === 'khach' && o.shippingFee > 0
-          ? fmtMoney(o.shippingFee)
-          : (o.shippingPayer === 'khach_tu_tra' ? '<span class="text-slate-500">0đ (tự trả xe)</span>' : '0đ');
-        const paidStatusHtml = stmt.isHistoricalCutoff
+      let lineNo = 0;
+      const tripRows = selected.map((o, tripIdx) => {
+        const items = Array.isArray(o.items) ? o.items : [];
+        const hasCustShip = o.shippingPayer === 'khach' && (Number(o.shippingFee) || 0) > 0;
+        const isSelfShip = o.shippingPayer === 'khach_tu_tra';
+        const showTripHeader = selected.length > 1;
+        const paidTag = stmt.isHistoricalCutoff
           ? ''
           : (o.status === 'da_thu'
-              ? '<div class="text-[10px] font-semibold text-emerald-700">✓ Đã thu xong</div>'
-              : ((Number(o.paidAmount) || 0) > 0
-                  ? `<div class="text-[10px] font-semibold text-amber-700">Đã gối: ${fmtMoney(o.paidAmount)}</div>`
-                  : ''));
-        return `
-          <tr class="border-b border-slate-200 align-top">
-            <td class="py-2 pr-2 font-bold text-slate-700 whitespace-nowrap">${idx + 1}. ${fmtDateVN(o.date)}${o.vehicleName ? `<div class="text-[11px] font-normal text-slate-500">Xe: ${escapeHtml(o.vehicleName)}</div>` : ''}</td>
-            <td class="py-2 pr-2 text-xs space-y-0.5">${itemsTxt}</td>
-            <td class="py-2 pr-2 text-right whitespace-nowrap text-xs">${shipTxt}</td>
-            <td class="py-2 text-right font-extrabold whitespace-nowrap">${fmtMoney(o.customerReceivable)}${paidStatusHtml}</td>
-          </tr>`;
+              ? ' [Đã thu xong]'
+              : ((Number(o.paidAmount) || 0) > 0 ? ` [Đã gối: ${fmtMoney(o.paidAmount)}]` : ''));
+
+        const parts = [];
+        if (showTripHeader) {
+          parts.push(`
+            <tr class="bw-trip-sub">
+              <td colspan="7">
+                Chuyến ${tripIdx + 1}: Ngày ${fmtDateVN(o.date)}${o.vehicleName ? ` • Xe: ${escapeHtml(o.vehicleName)}` : ''} • ${getOrderTotalBags(o)} bọc / ${fmtKg(o.totalKg)} kg${paidTag ? ` • ${paidTag.trim()}` : ''}
+              </td>
+            </tr>`);
+        }
+
+        items.forEach(it => {
+          lineNo++;
+          const stdB = getItemStdBagCount(it);
+          const lKg = getItemLooseKg(it);
+          const packDesc = stdB > 0
+            ? (lKg > 0 ? `${stdB} bọc ${it.packType}kg + lẻ ${fmtKg(lKg)}kg` : `${stdB} bọc ${it.packType}kg`)
+            : 'Cân ký lẻ';
+          const bagCol = getItemTotalBags(it) > 0 ? `${getItemTotalBags(it)}` : '-';
+          parts.push(`
+            <tr>
+              <td class="text-center font-bold">${lineNo}</td>
+              <td class="whitespace-nowrap">${showTripHeader ? fmtShortDate(o.date) : fmtDateVN(o.date)}</td>
+              <td><b>${escapeHtml(it.productName)}</b> <span style="font-size:10.5px;">(${escapeHtml(packDesc)})</span></td>
+              <td class="text-right whitespace-nowrap">${bagCol}</td>
+              <td class="text-right font-bold whitespace-nowrap">${fmtKg(it.totalKg)}</td>
+              <td class="text-right whitespace-nowrap">${fmtMoney(it.unitPrice)}</td>
+              <td class="text-right font-extrabold whitespace-nowrap">${fmtMoney(it.subtotal)}</td>
+            </tr>`);
+        });
+
+        if (hasCustShip) {
+          const shipDesc = o.shippingCalcMode === 'per_kg'
+            ? `Cước xe (${fmtMoney(o.shippingRatePerKg)}/kg × ${fmtKg(o.totalKg)}kg)`
+            : 'Cước xe trọn gói';
+          parts.push(`
+            <tr>
+              <td class="text-center">—</td>
+              <td class="whitespace-nowrap">${showTripHeader ? fmtShortDate(o.date) : fmtDateVN(o.date)}</td>
+              <td colspan="4">${escapeHtml(shipDesc)}${o.vehicleName ? ` • ${escapeHtml(o.vehicleName)}` : ''} (Kho trả hộ)</td>
+              <td class="text-right font-bold whitespace-nowrap">${fmtMoney(o.shippingFee)}</td>
+            </tr>`);
+        } else if (isSelfShip && (Number(o.shippingFee) || 0) > 0) {
+          parts.push(`
+            <tr>
+              <td class="text-center">—</td>
+              <td class="whitespace-nowrap">${showTripHeader ? fmtShortDate(o.date) : fmtDateVN(o.date)}</td>
+              <td colspan="4" style="font-style:italic;">Cước xe: Khách tự thanh toán trực tiếp với nhà xe${o.vehicleName ? ` (${escapeHtml(o.vehicleName)})` : ''}</td>
+              <td class="text-right whitespace-nowrap">0đ</td>
+            </tr>`);
+        }
+
+        if (showTripHeader) {
+          parts.push(`
+            <tr class="bw-trip-sub">
+              <td colspan="3" class="text-right">Cộng chuyến ${tripIdx + 1} (${fmtShortDate(o.date)}):</td>
+              <td class="text-right whitespace-nowrap">${getOrderTotalBags(o)}</td>
+              <td class="text-right whitespace-nowrap">${fmtKg(o.totalKg)}</td>
+              <td></td>
+              <td class="text-right font-black whitespace-nowrap">${fmtMoney(o.customerReceivable)}</td>
+            </tr>`);
+        }
+        return parts.join('');
       }).join('');
 
       const paymentHistoryHtml = (showPayments && stmt.periodPayments.length > 0) ? `
         <div class="print-avoid-break">
-          <h4 class="text-xs font-extrabold uppercase text-slate-600 mb-1.5">Các đợt khách đã chuyển khoản / thanh toán</h4>
-          <table class="w-full text-left text-xs">
-            <thead class="bg-emerald-50 text-emerald-900 uppercase text-[11px]">
+          <div class="bw-sec-title">Các đợt khách đã chuyển khoản / thanh toán</div>
+          <table class="bw-table">
+            <thead>
               <tr>
-                <th class="py-1.5 px-2">Ngày</th>
-                <th class="py-1.5 px-2">Nội dung</th>
-                <th class="py-1.5 px-2 text-right">Đã trả</th>
+                <th style="width:110px;">Ngày trả</th>
+                <th style="width:90px;">Hình thức</th>
+                <th>Nội dung ghi chú</th>
+                <th class="text-right" style="width:120px;">Số tiền đã trả</th>
               </tr>
             </thead>
             <tbody>
               ${stmt.periodPayments.map(p => {
-                const mLbl = p.method === 'chuyen_khoan' ? 'CK' : 'Tiền mặt';
+                const mLbl = p.method === 'chuyen_khoan' ? 'Chuyển khoản' : 'Tiền mặt';
                 return `
-                  <tr class="border-b border-slate-100">
-                    <td class="py-1.5 px-2 font-bold whitespace-nowrap">${fmtDateVN(p.date)} <span class="text-slate-400 font-normal">(${mLbl})</span></td>
-                    <td class="py-1.5 px-2 text-slate-600">${escapeHtml(p.note || 'Thanh toán gối đầu')}</td>
-                    <td class="py-1.5 px-2 text-right font-extrabold text-emerald-700 whitespace-nowrap">- ${fmtMoney(p.amount)}</td>
+                  <tr>
+                    <td class="font-bold whitespace-nowrap">${fmtDateVN(p.date)}</td>
+                    <td class="whitespace-nowrap">${mLbl}</td>
+                    <td>${escapeHtml(p.note || 'Thanh toán gối đầu')}</td>
+                    <td class="text-right font-extrabold whitespace-nowrap">- ${fmtMoney(p.amount)}</td>
                   </tr>`;
               }).join('')}
+              <tr class="bw-total-row">
+                <td colspan="3" class="text-right uppercase">Tổng đã thanh toán (${stmt.periodPayments.length} đợt):</td>
+                <td class="text-right whitespace-nowrap">- ${fmtMoney(stmt.periodPaySum)}</td>
+              </tr>
             </tbody>
           </table>
         </div>` : '';
 
-      const prodRows = Object.values(prodAgg).map(p => `
-        <tr class="border-b border-slate-100">
-          <td class="py-1.5 font-bold">${escapeHtml(p.name)}</td>
-          <td class="py-1.5 text-right">${p.bags > 0 ? `${p.bags} bọc` : '-'}</td>
-          <td class="py-1.5 text-right font-bold">${fmtKg(p.kg)} kg</td>
-          <td class="py-1.5 text-right font-extrabold">${fmtMoney(p.amount)}</td>
-        </tr>`).join('');
+      const prodOrderInv = SALES_PRODUCTS.map(p => p.key);
+      const sortedProdAgg = Object.entries(prodAgg).sort(([ka], [kb]) => {
+        const ia = prodOrderInv.indexOf(ka);
+        const ib = prodOrderInv.indexOf(kb);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      }).map(([, v]) => v);
+
+      const prodRows = sortedProdAgg.map(p => {
+        const avgP = p.kg > 0 ? Math.round(p.amount / p.kg) : 0;
+        return `
+          <tr>
+            <td class="font-bold">${escapeHtml(p.name)}</td>
+            <td class="text-right whitespace-nowrap">${p.bags > 0 ? `${p.bags} bọc` : '-'}</td>
+            <td class="text-right font-bold whitespace-nowrap">${fmtKg(p.kg)} kg</td>
+            <td class="text-right whitespace-nowrap">${avgP > 0 ? fmtMoney(avgP) : '-'}</td>
+            <td class="text-right font-extrabold whitespace-nowrap">${fmtMoney(p.amount)}</td>
+          </tr>`;
+      }).join('');
 
       const prevDebtLabel = stmt.prevDebt < 0
         ? 'Tiền khách trả dư kỳ trước chuyển sang:'
@@ -11666,77 +12187,127 @@
             ? `KHÁCH TRẢ DƯ / GỐI TRƯỚC ĐẾN ${fmtDateVN(stmt.cutoffDate)}:`
             : 'KHÁCH TRẢ DƯ / GỐI TRƯỚC:')
         : (stmt.isHistoricalCutoff
-            ? `TỔNG CÔNG NỢ ĐẾN ${fmtDateVN(stmt.cutoffDate)}:`
-            : 'TỔNG CÔNG NỢ HIỆN TẠI CẦN THANH TOÁN:');
+            ? `TỔNG CÒN PHẢI THANH TOÁN ĐẾN ${fmtDateVN(stmt.cutoffDate)}:`
+            : 'TỔNG CÒN PHẢI THANH TOÁN:');
+
+      const wordsAmount = showDebt ? Math.abs(stmt.debtAtCutoff) : stmt.totalReceivable;
+      const wordsPrefix = (showDebt && stmt.debtAtCutoff < 0) ? 'Số tiền khách trả dư (bằng chữ): ' : 'Bằng chữ: ';
+      const singleVehicleText = selected.length === 1 && selected[0].vehicleName ? selected[0].vehicleName : (c.defaultVehicle || '---');
 
       area.innerHTML = `
-        <div class="text-center border-b-2 border-slate-800 pb-3 space-y-0.5">
-          <h2 class="text-lg sm:text-xl font-black uppercase tracking-wide">${escapeHtml(cfg.shopName || 'KHO CỦ SEN TƯƠI')}</h2>
-          ${cfg.shopPhone ? `<p class="text-xs text-slate-600">SĐT: ${escapeHtml(cfg.shopPhone)}</p>` : ''}
-          <h3 class="text-base font-extrabold uppercase pt-1 text-lotus-800">HÓA ĐƠN GIAO HÀNG</h3>
-          <p class="text-xs text-slate-600">${periodText}</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
-          <div><span class="text-slate-500">Khách hàng:</span> <b class="text-sm text-slate-900">${escapeHtml(c.name)}</b></div>
-          <div><span class="text-slate-500">SĐT:</span> <b>${escapeHtml(c.phone || '---')}</b></div>
-          <div><span class="text-slate-500">Thanh toán:</span> <b>${getPayCycleFullLabel(c.payCycle)}</b></div>
-          <div><span class="text-slate-500">Tổng số lượng:</span> <b>${totalBags} bọc • ${fmtKg(totalKg)} kg</b></div>
-        </div>
-
-        <div>
-          <h4 class="text-xs font-extrabold uppercase text-slate-600 mb-1.5">Chi tiết các chuyến giao hàng</h4>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="border-b-2 border-slate-300 text-slate-600 uppercase text-[11px]">
-                <tr>
-                  <th class="py-1.5 pr-2">Ngày / Xe</th>
-                  <th class="py-1.5 pr-2">Chi tiết hàng hóa</th>
-                  <th class="py-1.5 pr-2 text-right">Tiền xe</th>
-                  <th class="py-1.5 text-right">Thành tiền</th>
-                </tr>
-              </thead>
-              <tbody>${tripRows}</tbody>
-            </table>
-          </div>
-        </div>
-
-        ${showGroupProd ? `
-          <div class="print-avoid-break">
-            <h4 class="text-xs font-extrabold uppercase text-slate-600 mb-1.5">Tổng hợp theo từng loại sen</h4>
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-100 text-slate-600 uppercase text-[11px]">
-                <tr>
-                  <th class="py-1.5 px-2">Loại sen</th>
-                  <th class="py-1.5 px-2 text-right">Số bọc</th>
-                  <th class="py-1.5 px-2 text-right">Tổng ký</th>
-                  <th class="py-1.5 px-2 text-right">Tiền hàng</th>
-                </tr>
-              </thead>
-              <tbody>${prodRows}</tbody>
-            </table>
-          </div>` : ''}
-
-        ${paymentHistoryHtml}
-
-        <div class="print-avoid-break space-y-3">
-          <div class="border-t-2 border-slate-800 pt-3 space-y-1 text-sm">
-            <div class="flex justify-between text-xs"><span class="text-slate-600">Tổng tiền hàng:</span><span class="font-bold">${fmtMoney(totalGoods)}</span></div>
-            ${totalShipCust > 0 ? `<div class="flex justify-between text-xs"><span class="text-slate-600">Tổng phí xe (khách trả):</span><span class="font-bold">${fmtMoney(totalShipCust)}</span></div>` : ''}
-            <div class="flex justify-between font-black text-base pt-1"><span>TỔNG HÓA ĐƠN NÀY:</span><span>${fmtMoney(stmt.totalReceivable)}</span></div>
-            ${showDebt ? `
-              <div class="pt-2 mt-2 border-t border-dashed border-slate-300 space-y-1 text-xs">
-                <div class="flex justify-between ${stmt.prevDebt < 0 ? 'text-emerald-700' : 'text-slate-600'}"><span>${prevDebtLabel}</span><span class="font-bold ${stmt.prevDebt < 0 ? 'text-emerald-700' : 'text-slate-800'}">${stmt.prevDebt < 0 ? `- ${fmtMoney(-stmt.prevDebt)}` : fmtMoney(stmt.prevDebt)}</span></div>
-                <div class="flex justify-between text-slate-600"><span>Phát sinh hóa đơn này:</span><span class="font-bold text-slate-800">+ ${fmtMoney(stmt.totalReceivable)}</span></div>
-                ${stmt.periodPaySum > 0 ? `<div class="flex justify-between text-emerald-700"><span>Đã thanh toán / CK (${stmt.periodPayments.length} đợt):</span><span class="font-bold">- ${fmtMoney(stmt.periodPaySum)}</span></div>` : ''}
-                <div class="flex justify-between font-black text-base ${stmt.debtAtCutoff <= 0 ? 'text-emerald-700' : 'text-rose-700'} pt-1 border-t border-slate-200"><span>${totalDebtLabel}</span><span>${fmtMoney(Math.abs(stmt.debtAtCutoff))}</span></div>
-              </div>` : ''}
+        <div class="bw-doc space-y-3.5">
+          <div class="bw-header">
+            <div class="space-y-0.5">
+              <h2 class="text-base sm:text-lg font-black uppercase tracking-tight" style="color:#000;">${escapeHtml(cfg.shopName || 'KHO CỦ SEN TƯƠI')}</h2>
+              ${cfg.shopPhone ? `<div class="text-xs font-bold">Điện thoại: ${escapeHtml(cfg.shopPhone)}</div>` : ''}
+            </div>
+            <div class="sm:text-right space-y-0.5">
+              <h3 class="text-base sm:text-lg font-black uppercase" style="color:#000;">HÓA ĐƠN BÁN HÀNG</h3>
+              <div class="text-xs font-bold">${periodText}</div>
+              <div class="text-[11px]">Ngày lập phiếu: ${fmtDateVN(getDateStr(0))}</div>
+            </div>
           </div>
 
-          ${cfg.bankInfo ? `<div class="text-center text-xs bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-semibold text-slate-700">Thông tin chuyển khoản: ${escapeHtml(cfg.bankInfo)}</div>` : ''}
-          ${renderDocFooterNoteHtml(document.getElementById('inv-custom-note')?.value || '')}
-        </div>
-      `;
+          <div class="bw-meta-box grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs">
+            <div>Khách hàng: <b class="text-sm uppercase">${escapeHtml(c.name)}</b></div>
+            <div>Số điện thoại: <b>${escapeHtml(c.phone || '---')}</b></div>
+            <div>Hình thức thanh toán: <b>${getPayCycleFullLabel(c.payCycle)}</b></div>
+            <div>Nhà xe giao: <b>${escapeHtml(singleVehicleText)}</b> • Tổng: <b>${totalBags} bọc / ${fmtKg(totalKg)} kg</b></div>
+          </div>
+
+          <div>
+            <div class="bw-sec-title">1. Chi tiết hàng hóa giao nhận</div>
+            <div class="overflow-x-auto">
+              <table class="bw-table">
+                <thead>
+                  <tr>
+                    <th class="text-center" style="width:32px;">STT</th>
+                    <th style="width:76px;">Ngày</th>
+                    <th>Tên hàng &amp; Quy cách</th>
+                    <th class="text-right" style="width:52px;">Số bọc</th>
+                    <th class="text-right" style="width:68px;">Số kg</th>
+                    <th class="text-right" style="width:82px;">Đơn giá</th>
+                    <th class="text-right" style="width:105px;">Thành tiền</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${tripRows}
+                  <tr class="bw-total-row">
+                    <td colspan="3" class="uppercase">Tổng cộng (${selected.length} chuyến):</td>
+                    <td class="text-right whitespace-nowrap">${totalBags}</td>
+                    <td class="text-right whitespace-nowrap">${fmtKg(totalKg)}</td>
+                    <td class="text-right">—</td>
+                    <td class="text-right whitespace-nowrap">${fmtMoney(stmt.totalReceivable)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          ${showGroupProd ? `
+            <div class="print-avoid-break">
+              <div class="bw-sec-title">2. Tổng hợp nhanh theo từng mặt hàng</div>
+              <table class="bw-table">
+                <thead>
+                  <tr>
+                    <th>Mặt hàng</th>
+                    <th class="text-right" style="width:78px;">Số bọc</th>
+                    <th class="text-right" style="width:92px;">Tổng số kg</th>
+                    <th class="text-right" style="width:92px;">Giá TB</th>
+                    <th class="text-right" style="width:115px;">Thành tiền</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${prodRows}
+                  <tr class="bw-total-row">
+                    <td class="uppercase">Tổng tiền hàng (${sortedProdAgg.length} loại):</td>
+                    <td class="text-right whitespace-nowrap">${totalBags} bọc</td>
+                    <td class="text-right whitespace-nowrap">${fmtKg(totalKg)} kg</td>
+                    <td class="text-right whitespace-nowrap">${totalKg > 0 ? fmtMoney(Math.round(totalGoods / totalKg)) : '—'}</td>
+                    <td class="text-right whitespace-nowrap">${fmtMoney(totalGoods)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>` : ''}
+
+          ${paymentHistoryHtml}
+
+          <div class="print-avoid-break space-y-2.5">
+            <div class="bw-summary-box space-y-1 text-xs">
+              <div class="flex justify-between"><span>Tổng tiền hàng kỳ này:</span><span class="font-bold">${fmtMoney(totalGoods)}</span></div>
+              ${totalShipCust > 0 ? `<div class="flex justify-between"><span>(+) Tiền xe vận chuyển (khách chịu, kho trả hộ):</span><span class="font-bold">+ ${fmtMoney(totalShipCust)}</span></div>` : ''}
+              <div class="flex justify-between font-extrabold text-sm pt-1 border-t border-slate-400">
+                <span>TỔNG HÓA ĐƠN KỲ NÀY:</span>
+                <span>${fmtMoney(stmt.totalReceivable)}</span>
+              </div>
+              ${showDebt ? `
+                <div class="pt-1.5 mt-1.5 border-t border-dashed border-slate-500 space-y-1">
+                  <div class="flex justify-between"><span>${prevDebtLabel}</span><span class="font-bold">${stmt.prevDebt < 0 ? `- ${fmtMoney(-stmt.prevDebt)}` : fmtMoney(stmt.prevDebt)}</span></div>
+                  <div class="flex justify-between"><span>(+) Phát sinh hóa đơn kỳ này:</span><span class="font-bold">+ ${fmtMoney(stmt.totalReceivable)}</span></div>
+                  ${stmt.periodPaySum > 0 ? `<div class="flex justify-between"><span>(-) Đã thanh toán / CK (${stmt.periodPayments.length} đợt):</span><span class="font-bold">- ${fmtMoney(stmt.periodPaySum)}</span></div>` : ''}
+                  <div class="bw-grand-total flex justify-between items-center">
+                    <span>${totalDebtLabel}</span>
+                    <span>${fmtMoney(Math.abs(stmt.debtAtCutoff))}</span>
+                  </div>
+                </div>` : ''}
+              <div class="bw-words">${wordsPrefix}${escapeHtml(moneyToVietnameseWords(wordsAmount))}.</div>
+            </div>
+
+            ${cfg.bankInfo ? `<div class="bw-bank-box">THÔNG TIN CHUYỂN KHOẢN: ${escapeHtml(cfg.bankInfo)}</div>` : ''}
+            ${renderDocFooterNoteHtml(document.getElementById('inv-custom-note')?.value || '')}
+
+            <div class="bw-sig-grid">
+              <div>
+                <div class="font-extrabold uppercase">Người lập hóa đơn</div>
+                <div style="font-size:10px;margin-top:34px;">(Ký, ghi rõ họ tên)</div>
+              </div>
+              <div>
+                <div class="font-extrabold uppercase">Khách hàng xác nhận</div>
+                <div style="font-size:10px;margin-top:34px;">(Ký, ghi rõ họ tên)</div>
+              </div>
+            </div>
+          </div>
+        </div>`;
     }
 
     window.openCustPayFromInvoice = function() {
@@ -12746,48 +13317,69 @@
       const otherVehDebt = Math.max(0, debtStats.totalDebt - selUnpaid);
 
       area.innerHTML = `
-        <div class="text-center border-b-2 border-slate-800 pb-3 space-y-0.5">
-          <h2 class="text-lg sm:text-xl font-black uppercase tracking-wide">${escapeHtml(cfg.shopName || 'KHO CỦ SEN TƯƠI')}</h2>
-          ${cfg.shopPhone ? `<p class="text-xs text-slate-600">SĐT Kho: ${escapeHtml(cfg.shopPhone)}</p>` : ''}
-          <h3 class="text-base font-extrabold uppercase pt-1 text-amber-800">BẢNG KÊ ĐỐI CHIẾU CƯỚC VẬN CHUYỂN</h3>
-          <p class="text-xs text-slate-600">${periodText}</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs bg-amber-50/70 p-3 rounded-xl border border-amber-200">
-          <div><span class="text-slate-500">Nhà xe / Chành xe:</span> <b class="text-sm text-slate-900">${escapeHtml(vName)}</b></div>
-          <div><span class="text-slate-500">SĐT nhà xe:</span> <b>${escapeHtml(vehObj?.driverPhone || '---')}</b></div>
-          <div><span class="text-slate-500">Tổng số đơn ghép:</span> <b>${selected.length} đơn</b></div>
-          <div><span class="text-slate-500">Tổng khối lượng chở:</span> <b>${totalBags} bọc • ${fmtKg(totalKg)} kg</b></div>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="border-b-2 border-slate-300 text-slate-600 uppercase text-[11px]">
-              <tr>
-                <th class="py-1.5 pr-2">Ngày</th>
-                <th class="py-1.5 pr-2">Khách nhận hàng</th>
-                <th class="py-1.5 pr-2 text-right">Bọc / Ký</th>
-                <th class="py-1.5 pr-2 text-right">Mức cước</th>
-                <th class="py-1.5 pr-2 text-right">Kho trả xe</th>
-                <th class="py-1.5 text-right">Trạng thái</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        </div>
-
-        <div class="print-avoid-break space-y-3">
-          <div class="border-t-2 border-slate-800 pt-3 space-y-1 text-xs">
-            ${totalSelfPaid > 0 ? `<div class="flex justify-between text-slate-500"><span>Cước khách tự trả đầu nhận (tham khảo, không cộng vào kho):</span><span>${fmtMoney(totalSelfPaid)}</span></div>` : ''}
-            <div class="flex justify-between font-bold text-slate-800"><span>Tổng tiền cước bảng kê này:</span><span>${fmtMoney(totalPayable)}</span></div>
-            ${totalPaidSel > 0 ? `<div class="flex justify-between text-emerald-700 font-bold"><span>Đã trả (trong bảng kê này):</span><span>- ${fmtMoney(totalPaidSel)}</span></div>` : ''}
-            ${otherVehDebt > 0 ? `<div class="flex justify-between text-slate-600 font-bold"><span>Nợ cước các đơn kỳ khác còn gối:</span><span>+ ${fmtMoney(otherVehDebt)}</span></div>` : ''}
-            <div class="flex justify-between font-black text-base text-rose-700 pt-1 border-t border-slate-200">
-              <span>TỔNG CƯỚC KHO CÒN PHẢI TRẢ NHÀ XE:</span>
-              <span>${fmtMoney(debtStats.totalDebt)}</span>
+        <div class="bw-doc space-y-3.5">
+          <div class="bw-header">
+            <div class="space-y-0.5">
+              <h2 class="text-base sm:text-lg font-black uppercase">${escapeHtml(cfg.shopName || 'KHO CỦ SEN TƯƠI')}</h2>
+              ${cfg.shopPhone ? `<div class="text-xs font-bold">SĐT Kho: ${escapeHtml(cfg.shopPhone)}</div>` : ''}
+            </div>
+            <div class="sm:text-right space-y-0.5">
+              <h3 class="text-sm sm:text-base font-black uppercase">BẢNG KÊ ĐỐI CHIẾU CƯỚC XE</h3>
+              <div class="text-xs font-bold">${periodText}</div>
+              <div style="font-size:11px;">Ngày in: ${fmtDateVN(getDateStr(0))}</div>
             </div>
           </div>
-          ${renderDocFooterNoteHtml(document.getElementById('vst-custom-note')?.value || '')}
+
+          <div class="bw-meta-box grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs">
+            <div>Nhà xe / Chành xe: <b class="text-sm uppercase">${escapeHtml(vName)}</b></div>
+            <div>SĐT nhà xe: <b>${escapeHtml(vehObj?.driverPhone || '---')}</b></div>
+            <div>Tổng số đơn ghép: <b>${selected.length} đơn</b></div>
+            <div>Tổng khối lượng chở: <b>${totalBags} bọc • ${fmtKg(totalKg)} kg</b></div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="bw-table">
+              <thead>
+                <tr>
+                  <th>Ngày</th>
+                  <th>Khách nhận hàng</th>
+                  <th class="text-right">Bọc / Ký</th>
+                  <th class="text-right">Mức cước</th>
+                  <th class="text-right">Kho trả xe</th>
+                  <th class="text-right">Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+                <tr class="bw-total-row">
+                  <td colspan="2" class="uppercase">Tổng cộng (${selected.length} đơn):</td>
+                  <td class="text-right whitespace-nowrap">${totalBags} bọc / ${fmtKg(totalKg)} kg</td>
+                  <td class="text-right">—</td>
+                  <td class="text-right whitespace-nowrap">${fmtMoney(totalPayable)}</td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="print-avoid-break space-y-2.5">
+            <div class="bw-summary-box space-y-1 text-xs">
+              ${totalSelfPaid > 0 ? `<div class="flex justify-between"><span>Cước khách tự trả đầu nhận (tham khảo, không cộng kho):</span><span>${fmtMoney(totalSelfPaid)}</span></div>` : ''}
+              <div class="flex justify-between font-bold"><span>Tổng tiền cước bảng kê này:</span><span>${fmtMoney(totalPayable)}</span></div>
+              ${totalPaidSel > 0 ? `<div class="flex justify-between font-bold"><span>(-) Đã trả trong bảng kê này:</span><span>- ${fmtMoney(totalPaidSel)}</span></div>` : ''}
+              ${otherVehDebt > 0 ? `<div class="flex justify-between font-bold"><span>(+) Nợ cước các đơn kỳ khác còn gối:</span><span>+ ${fmtMoney(otherVehDebt)}</span></div>` : ''}
+              <div class="bw-grand-total flex justify-between items-center">
+                <span>TỔNG CƯỚC KHO CÒN PHẢI TRẢ NHÀ XE:</span>
+                <span>${fmtMoney(debtStats.totalDebt)}</span>
+              </div>
+              <div class="bw-words">Bằng chữ: ${escapeHtml(moneyToVietnameseWords(debtStats.totalDebt))}.</div>
+            </div>
+            ${renderDocFooterNoteHtml(document.getElementById('vst-custom-note')?.value || '')}
+            <div class="bw-sig-grid">
+              <div><div class="font-extrabold uppercase">Chủ kho lập bảng</div><div style="font-size:10px;margin-top:34px;">(Ký, ghi rõ họ tên)</div></div>
+              <div><div class="font-extrabold uppercase">Đại diện nhà xe</div><div style="font-size:10px;margin-top:34px;">(Ký, ghi rõ họ tên)</div></div>
+            </div>
+          </div>
         </div>`;
     }
 
@@ -12867,14 +13459,14 @@
           { id: 'veh_demo_2', name: 'Chành Miền Tây', driverPhone: '0909333444', defaultRatePerKg: 0, defaultFlatFee: 150000, note: 'Giao trọn gói chuyến Cần Thơ' }
         ];
         const sampleCusts = [
-          { id: 'cust_demo_1', name: 'Chị Hương (Chợ Bình Điền)', phone: '0918222333', payCycle: 'thang', defaultVehicle: 'Xe Tấn Tài', openingDebt: 5000000, openingDebtPaid: 0, note: 'Chốt sổ gối đầu cuối tháng', createdAt: now - 90000000 },
-          { id: 'cust_demo_2', name: 'Anh Hải (Cần Thơ)', phone: '0918444555', payCycle: 'vai_don', defaultVehicle: 'Chành Miền Tây', openingDebt: 0, openingDebtPaid: 0, note: 'Thường dồn 2-3 đơn rồi chuyển khoản', createdAt: now - 85000000 },
-          { id: 'cust_demo_3', name: 'Cô Tư (Sóc Trăng)', phone: '0918666777', payCycle: 'ngay', defaultVehicle: '', openingDebt: 0, openingDebtPaid: 0, note: 'Lấy hàng trả tiền trong ngày', createdAt: now - 80000000 }
+          { id: 'cust_demo_1', name: 'Chị Hương (Chợ Bình Điền)', phone: '0918222333', payCycle: 'thang', defaultVehicle: 'Xe Tấn Tài', referrerName: 'Chú Công', openingDebt: 5000000, openingDebtPaid: 0, note: 'Khách Chú Công giới thiệu • Chốt sổ gối đầu', createdAt: now - 90000000 },
+          { id: 'cust_demo_2', name: 'Anh Hải (Cần Thơ)', phone: '0918444555', payCycle: 'vai_don', defaultVehicle: 'Chành Miền Tây', referrerName: '', openingDebt: 0, openingDebtPaid: 0, note: 'Thường dồn 2-3 đơn rồi chuyển khoản', createdAt: now - 85000000 },
+          { id: 'cust_demo_3', name: 'Cô Tư (Sóc Trăng)', phone: '0918666777', payCycle: 'ngay', defaultVehicle: '', referrerName: '', openingDebt: 0, openingDebtPaid: 0, note: 'Lấy hàng trả tiền trong ngày', createdAt: now - 80000000 }
         ];
         const sampleOrders = [
           {
             id: 'so_demo_1', date: yesterday, customerId: 'cust_demo_1', customerName: 'Chị Hương (Chợ Bình Điền)', payCycle: 'thang',
-            orderSource: 'khach_dat', vehicleName: 'Xe Tấn Tài',
+            orderSource: 'khach_dat', referrerName: 'Chú Công', vehicleName: 'Xe Tấn Tài',
             items: [
               { productKey: 'sen_loai_1', productName: 'Sen loại 1', packType: '30', bagCount: 3, looseBagCount: 0, totalBagCount: 3, looseKg: 0, looseKgExpr: '', totalKg: 90, unitPrice: 35000, subtotal: 3150000 },
               { productKey: 'sen_coi', productName: 'Sen cơi', packType: '20', bagCount: 2, looseBagCount: 0, totalBagCount: 2, looseKg: 0, looseKgExpr: '', totalKg: 40, unitPrice: 45000, subtotal: 1800000 }
@@ -12885,18 +13477,18 @@
           },
           {
             id: 'so_demo_2', date: today, customerId: 'cust_demo_1', customerName: 'Chị Hương (Chợ Bình Điền)', payCycle: 'thang',
-            orderSource: 'kho_chia', vehicleName: 'Xe Tấn Tài',
+            orderSource: 'kho_chia', referrerName: 'Chú Công', vehicleName: 'Xe Tấn Tài',
             items: [
-              { productKey: 'sen_loai_2', productName: 'Sen loại 2', packType: '35', bagCount: 2, looseBagCount: 0, totalBagCount: 2, looseKg: 0, looseKgExpr: '', totalKg: 70, unitPrice: 28000, subtotal: 1960000 },
-              { productKey: 'bot_sen', productName: 'Bột sen', packType: 'le', bagCount: 0, looseBagCount: 1, totalBagCount: 1, looseKg: 10, looseKgExpr: '10', totalKg: 10, unitPrice: 120000, subtotal: 1200000 }
+              { productKey: 'sen_long', productName: 'Sen lóng', packType: '30', bagCount: 2, looseBagCount: 0, totalBagCount: 2, looseKg: 0, looseKgExpr: '', totalKg: 60, unitPrice: 35000, subtotal: 2100000 },
+              { productKey: 'tra_sen', productName: 'Trà', packType: 'le', bagCount: 0, looseBagCount: 1, totalBagCount: 1, looseKg: 5, looseKgExpr: '5', totalKg: 5, unitPrice: 150000, subtotal: 750000 }
             ],
-            totalBags: 3, totalKg: 80, goodsTotal: 3160000,
-            shippingPayer: 'nha', shippingCalcMode: 'per_kg', shippingRatePerKg: 1000, shippingFee: 80000,
-            customerReceivable: 3160000, paidAmount: 0, shippingPaidAmount: 0, shippingPaidDate: '', status: 'cho_thu', paidDate: '', note: 'Nhà mình hỗ trợ tiền xe', createdAt: now - 3000
+            totalBags: 3, totalKg: 65, goodsTotal: 2850000,
+            shippingPayer: 'nha', shippingCalcMode: 'per_kg', shippingRatePerKg: 1000, shippingFee: 65000,
+            customerReceivable: 2850000, paidAmount: 0, shippingPaidAmount: 0, shippingPaidDate: '', status: 'cho_thu', paidDate: '', note: 'Nhà mình hỗ trợ tiền xe', createdAt: now - 3000
           },
           {
             id: 'so_demo_3', date: today, customerId: 'cust_demo_2', customerName: 'Anh Hải (Cần Thơ)', payCycle: 'vai_don',
-            orderSource: 'khach_dat', vehicleName: 'Chành Miền Tây',
+            orderSource: 'khach_dat', referrerName: '', vehicleName: 'Chành Miền Tây',
             items: [
               { productKey: 'sen_bao', productName: 'Sen bào', packType: '20', bagCount: 2, looseBagCount: 0, totalBagCount: 2, looseKg: 0, looseKgExpr: '', totalKg: 40, unitPrice: 40000, subtotal: 1600000 }
             ],
@@ -12972,12 +13564,14 @@
       const to = document.getElementById('srep-to')?.value || '';
       const custId = document.getElementById('srep-customer')?.value || 'all';
       const prodKey = document.getElementById('srep-product')?.value || 'all';
+      const refFilter = document.getElementById('srep-referrer')?.value || 'all';
 
       return state.salesOrders.filter(o => {
         if (o.status === 'dat_hang') return false;
         if (from && o.date < from) return false;
         if (to && o.date > to) return false;
         if (custId !== 'all' && o.customerId !== custId) return false;
+        if (!matchesReferrerFilter(o.referrerName, refFilter)) return false;
         if (prodKey !== 'all' && !(o.items || []).some(it => it.productKey === prodKey)) return false;
         return true;
       });
@@ -12991,6 +13585,7 @@
       const to = document.getElementById('srep-to')?.value || '';
       const custId = document.getElementById('srep-customer')?.value || 'all';
       const prodKey = document.getElementById('srep-product')?.value || 'all';
+      const refFilter = document.getElementById('srep-referrer')?.value || 'all';
 
       const orders = getFilteredSalesReportOrders();
       const paymentsInPeriod = state.customerPayments.filter(p => {
@@ -13047,6 +13642,10 @@
       }
 
       const collectedMoney = paymentsInPeriod.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      const ordersPaidSum = orders.reduce((s, o) => {
+        const oRecvVal = Number(o.customerReceivable) || 0;
+        return s + (o.status === 'da_thu' ? oRecvVal : Math.min(oRecvVal, Math.max(0, Number(o.paidAmount) || 0)));
+      }, 0);
 
       elKg.textContent = `${fmtKg(sumKg)} kg`;
       document.getElementById('skpi-bags').textContent = `${sumBags} bọc • ${orders.length} chuyến`;
@@ -13054,10 +13653,17 @@
       document.getElementById('skpi-receivable').textContent = prodKey === 'all'
         ? `Hóa đơn khách: ${fmtMoney(sumReceivable)}`
         : 'Doanh thu riêng loại đang lọc';
-      document.getElementById('skpi-collected').textContent = fmtMoney(collectedMoney);
-      document.getElementById('skpi-collected-cnt').textContent = prodKey === 'all'
-        ? `${paymentsInPeriod.length} lượt thu tiền`
-        : `${paymentsInPeriod.length} lượt thu (tính cả đơn)`;
+      if (refFilter === 'all') {
+        document.getElementById('skpi-collected').textContent = fmtMoney(collectedMoney);
+        document.getElementById('skpi-collected-cnt').textContent = prodKey === 'all'
+          ? `${paymentsInPeriod.length} lượt thu tiền`
+          : `${paymentsInPeriod.length} lượt thu (tính cả đơn)`;
+      } else {
+        document.getElementById('skpi-collected').textContent = prodKey === 'all' ? fmtMoney(ordersPaidSum) : '—';
+        document.getElementById('skpi-collected-cnt').textContent = prodKey === 'all'
+          ? `Đã thu trên ${orders.length} đơn đang lọc`
+          : 'Chọn "Tất cả mặt hàng" để xem';
+      }
 
       if (prodKey === 'all') {
         document.getElementById('skpi-ship-total').textContent = fmtMoney(sumShipCust + sumShipOwn);
@@ -13068,7 +13674,7 @@
         document.getElementById('skpi-ship-total').textContent = '—';
         document.getElementById('skpi-ship-split').textContent = 'Tiền xe tính chung theo chuyến';
         document.getElementById('skpi-unpaid').textContent = '—';
-        document.getElementById('skpi-unpaid-cnt').textContent = 'Chọn "Tất cả 7 loại" để xem nợ đơn';
+        document.getElementById('skpi-unpaid-cnt').textContent = `Chọn "Tất cả ${SALES_PRODUCTS.length} mặt hàng" để xem nợ đơn`;
       }
 
       // RECONCILIATION (Đầu vào Thu Hoạch vs Đầu ra Bán Hàng trong khoảng ngày)
@@ -13183,12 +13789,138 @@
           </tr>`;
       }).join('') + `
         <tr class="bg-slate-100 font-extrabold text-slate-900">
-          <td class="px-4 py-3 uppercase text-xs">${prodKey === 'all' ? 'Tổng cộng 7 loại sen' : `Tổng (${escapeHtml(getProductInfo(prodKey).name)})`}</td>
+          <td class="px-4 py-3 uppercase text-xs">${prodKey === 'all' ? `Tổng cộng ${SALES_PRODUCTS.length} mặt hàng` : `Tổng (${escapeHtml(getProductInfo(prodKey).name)})`}</td>
           <td class="px-4 py-3 text-right">${prodTotBags > 0 ? `${prodTotBags} bọc` : '-'}</td>
           <td class="px-4 py-3 text-right text-emerald-800">${fmtKg(prodTotKg)} kg</td>
           <td class="px-4 py-3 text-right text-slate-600">${prodAvgAll > 0 ? fmtMoney(prodAvgAll) : '-'}</td>
           <td class="px-4 py-3 text-right font-black">${fmtMoney(prodTotRev)}</td>
         </tr>`;
+
+      // Referrer Summary Table (Phân loại Kho tự bán vs Người giới thiệu như Chú Công)
+      const refTbody = document.getElementById('srep-referrer-table');
+      const refProdDetailBox = document.getElementById('srep-referrer-prod-detail');
+      if (refTbody) {
+        const refGroups = {};
+        for (const o of orders) {
+          const rName = getCanonicalReferrerName(o.referrerName);
+          const rKey = rName ? normalizeReferrerKey(rName) : '__direct__';
+          if (!refGroups[rKey]) {
+            refGroups[rKey] = {
+              key: rKey,
+              name: rName || 'Kho tự bán',
+              isDirect: !rName,
+              rawFilter: rName || 'direct',
+              trips: 0,
+              custSet: new Set(),
+              bags: 0,
+              kg: 0,
+              goods: 0,
+              shipCust: 0,
+              shipOwn: 0,
+              recv: 0,
+              paid: 0,
+              remain: 0,
+              prods: {}
+            };
+          }
+          const g = refGroups[rKey];
+          const relItems = prodKey === 'all' ? (o.items || []) : (o.items || []).filter(i => i.productKey === prodKey);
+          const oBags = relItems.reduce((s, i) => s + getItemTotalBags(i), 0);
+          const oKg = roundKg(relItems.reduce((s, i) => s + (Number(i.totalKg) || 0), 0));
+          const oGoods = relItems.reduce((s, i) => s + (Number(i.subtotal) || 0), 0);
+          const oRecvVal = Number(o.customerReceivable) || 0;
+          const oPaidVal = o.status === 'da_thu' ? oRecvVal : Math.min(oRecvVal, Math.max(0, Number(o.paidAmount) || 0));
+          const oRemVal = o.status === 'da_thu' ? 0 : Math.max(0, oRecvVal - oPaidVal);
+
+          g.trips++;
+          g.custSet.add(o.customerId || getCustomerDisplayName(o));
+          g.bags += oBags;
+          g.kg = roundKg(g.kg + oKg);
+          g.goods += oGoods;
+          if (prodKey === 'all') {
+            if (o.shippingPayer === 'khach') g.shipCust += Number(o.shippingFee) || 0;
+            else if (o.shippingPayer === 'nha') g.shipOwn += Number(o.shippingFee) || 0;
+            g.recv += oRecvVal;
+            g.paid += oPaidVal;
+            g.remain += oRemVal;
+          } else {
+            g.recv += oGoods;
+          }
+          for (const it of relItems) {
+            const pk = it.productKey || it.productName || 'khac';
+            if (!g.prods[pk]) g.prods[pk] = { name: it.productName || getProductInfo(pk).name, bags: 0, kg: 0, goods: 0 };
+            g.prods[pk].bags += getItemTotalBags(it);
+            g.prods[pk].kg = roundKg(g.prods[pk].kg + (Number(it.totalKg) || 0));
+            g.prods[pk].goods += Number(it.subtotal) || 0;
+          }
+        }
+
+        const refRows = Object.values(refGroups).sort((a, b) => {
+          if (a.isDirect !== b.isDirect) return a.isDirect ? 1 : -1;
+          return b.goods - a.goods;
+        });
+
+        if (refRows.length === 0) {
+          refTbody.innerHTML = `<tr><td colspan="8" class="px-4 py-6 text-center text-slate-400 font-semibold">Chưa có đơn hàng đã giao nào trong khoảng ngày này.</td></tr>`;
+          if (refProdDetailBox) refProdDetailBox.classList.add('hidden');
+        } else {
+          let rTotTrips = 0, rTotBags = 0, rTotKg = 0, rTotGoods = 0, rTotShip = 0, rTotRecv = 0, rTotPaid = 0;
+          refTbody.innerHTML = refRows.map(g => {
+            const gShip = g.shipCust + g.shipOwn;
+            rTotTrips += g.trips; rTotBags += g.bags; rTotKg = roundKg(rTotKg + g.kg);
+            rTotGoods += g.goods; rTotShip += gShip; rTotRecv += g.recv; rTotPaid += g.paid;
+            const encRef = escapeJsUri(g.rawFilter);
+            return `
+              <tr class="${g.isDirect ? 'hover:bg-slate-50' : 'bg-violet-50/30 hover:bg-violet-50/70'}">
+                <td class="px-3 sm:px-4 py-3 font-extrabold ${g.isDirect ? 'text-slate-700' : 'text-violet-900'} whitespace-nowrap">
+                  ${g.isDirect ? 'Kho tự bán' : `GT: ${escapeHtml(g.name)}`}
+                </td>
+                <td class="px-3 sm:px-4 py-3 text-right whitespace-nowrap text-slate-700"><b>${g.trips}</b> đơn (${g.custSet.size} khách)</td>
+                <td class="px-3 sm:px-4 py-3 text-right font-semibold whitespace-nowrap">${g.bags} bọc</td>
+                <td class="px-3 sm:px-4 py-3 text-right font-black text-emerald-700 whitespace-nowrap">${fmtKg(g.kg)} kg</td>
+                <td class="px-3 sm:px-4 py-3 text-right font-black text-slate-900 whitespace-nowrap">${fmtMoney(g.goods)}</td>
+                <td class="px-3 sm:px-4 py-3 text-right font-semibold text-amber-800 whitespace-nowrap">${prodKey === 'all' ? fmtMoney(gShip) : '—'}</td>
+                <td class="px-3 sm:px-4 py-3 text-right whitespace-nowrap">
+                  <div class="font-extrabold text-slate-900">${fmtMoney(g.recv)}</div>
+                  ${prodKey === 'all' ? `<div class="text-[10px] font-bold ${g.remain > 0 ? 'text-rose-600' : 'text-emerald-700'}">Thu: ${fmtMoney(g.paid)} • Nợ: ${fmtMoney(g.remain)}</div>` : ''}
+                </td>
+                <td class="px-3 sm:px-4 py-3 text-right whitespace-nowrap">
+                  <button type="button" onclick="openReferrerStatement(decodeURIComponent('${encRef}'))" class="px-2.5 py-1 rounded-lg ${g.isDirect ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-violet-600 hover:bg-violet-700 text-white'} text-[11px] font-bold">In bảng kê</button>
+                </td>
+              </tr>`;
+          }).join('') + `
+            <tr class="bg-slate-100 font-extrabold text-slate-900">
+              <td class="px-3 sm:px-4 py-3 uppercase text-xs">Tổng cộng (${refRows.length} nhóm)</td>
+              <td class="px-3 sm:px-4 py-3 text-right whitespace-nowrap">${rTotTrips} đơn</td>
+              <td class="px-3 sm:px-4 py-3 text-right whitespace-nowrap">${rTotBags} bọc</td>
+              <td class="px-3 sm:px-4 py-3 text-right text-emerald-800 whitespace-nowrap">${fmtKg(rTotKg)} kg</td>
+              <td class="px-3 sm:px-4 py-3 text-right font-black whitespace-nowrap">${fmtMoney(rTotGoods)}</td>
+              <td class="px-3 sm:px-4 py-3 text-right text-amber-900 whitespace-nowrap">${prodKey === 'all' ? fmtMoney(rTotShip) : '—'}</td>
+              <td class="px-3 sm:px-4 py-3 text-right font-black whitespace-nowrap">${fmtMoney(rTotRecv)}</td>
+              <td class="px-3 sm:px-4 py-3"></td>
+            </tr>`;
+
+          const externalRefs = refRows.filter(g => !g.isDirect);
+          if (refProdDetailBox) {
+            if (externalRefs.length > 0) {
+              refProdDetailBox.classList.remove('hidden');
+              refProdDetailBox.innerHTML = externalRefs.map(g => {
+                const pList = Object.values(g.prods).sort((a, b) => b.kg - a.kg);
+                const chips = pList.map(p =>
+                  `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-violet-200 text-xs"><b class="text-slate-800">${escapeHtml(p.name)}:</b> <b class="text-emerald-700">${fmtKg(p.kg)} kg</b> <span class="text-slate-500">(${fmtMoney(p.goods)})</span></span>`
+                ).join('');
+                return `
+                  <div class="space-y-1.5">
+                    <div class="text-xs font-extrabold text-violet-950">Chi tiết mặt hàng đơn GT: ${escapeHtml(g.name)} — Tổng <span class="text-emerald-700">${fmtKg(g.kg)} kg</span> • Tiền hàng (không gồm xe): <span>${fmtMoney(g.goods)}</span></div>
+                    <div class="flex flex-wrap gap-1.5">${chips}</div>
+                  </div>`;
+              }).join('');
+            } else {
+              refProdDetailBox.classList.add('hidden');
+            }
+          }
+        }
+      }
 
       // Customer Table
       const custRows = Object.entries(custStats);
@@ -13202,7 +13934,11 @@
           cTotTrips += cs.trips; cTotKg += cs.kg; cTotRecv += cs.recv; cTotPaid += cs.paid; cTotDebt += curDebt;
           return `
             <tr class="hover:bg-slate-50">
-              <td class="px-4 py-3 font-bold text-slate-800">${escapeHtml(cs.name)}</td>
+              <td class="px-4 py-3 font-bold text-slate-800">${escapeHtml(cs.name)}${(() => {
+                const cObj = state.customers.find(x => x.id === cid);
+                const cRef = getCanonicalReferrerName(cObj?.referrerName);
+                return cRef ? ` <span class="ml-1 px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 text-[10px] font-extrabold">GT: ${escapeHtml(cRef)}</span>` : '';
+              })()}</td>
               <td class="px-4 py-3 text-right font-semibold">${cs.trips}</td>
               <td class="px-4 py-3 text-right font-bold text-emerald-700">${fmtKg(cs.kg)} kg</td>
               <td class="px-4 py-3 text-right font-extrabold text-slate-900">${fmtMoney(cs.recv)}</td>
@@ -13221,8 +13957,11 @@
           </tr>`;
       }
 
-      // Vehicle Shipping Reconciliation Table (gom toàn bộ đơn nhiều khách theo từng nhà xe)
-      const vehOrders = allSalesInPeriod.filter(o => custId === 'all' || o.customerId === custId);
+      // Vehicle Shipping Reconciliation Table (gom toàn bộ đơn nhiều khách theo từng nhà xe, khớp đúng bộ lọc Khách & Người giới thiệu)
+      const vehOrders = allSalesInPeriod.filter(o =>
+        (custId === 'all' || o.customerId === custId) &&
+        matchesReferrerFilter(o.referrerName, refFilter)
+      );
       const vehMap = {};
       for (const o of vehOrders) {
         const vKey = normalizeVehicleKey(o.vehicleName);
@@ -13236,14 +13975,20 @@
         else vehMap[vKey].shipSelf += Number(o.shippingFee) || 0;
       }
       const getScopedVehDebt = (vKey) => {
-        if (custId === 'all') return getVehicleDebtStats(vKey).totalDebt;
+        if (custId === 'all' && refFilter === 'all') return getVehicleDebtStats(vKey).totalDebt;
         return state.salesOrders
-          .filter(o => o.customerId === custId && normalizeVehicleKey(o.vehicleName) === vKey)
+          .filter(o =>
+            (custId === 'all' || o.customerId === custId) &&
+            matchesReferrerFilter(o.referrerName, refFilter) &&
+            normalizeVehicleKey(o.vehicleName) === vKey
+          )
           .reduce((s, o) => s + getOrderCarrierRemain(o), 0);
       };
       const vehDebtColHdr = document.getElementById('srep-veh-debt-col-hdr');
       if (vehDebtColHdr) {
-        vehDebtColHdr.textContent = custId === 'all' ? 'Nợ Xe Hiện Tại' : 'Nợ Xe (Khách Này)';
+        vehDebtColHdr.textContent = (custId === 'all' && refFilter === 'all')
+          ? 'Nợ Xe Hiện Tại'
+          : (custId !== 'all' && refFilter === 'all' ? 'Nợ Xe (Khách Này)' : 'Nợ Xe (Theo Lọc)');
       }
       // Hiện thêm các nhà xe đang có nợ từ kỳ trước (theo đúng phạm vi khách đang lọc) để không bị sót
       for (const c of getAllCarrierKeysAndNames()) {
@@ -13320,8 +14065,25 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            scales: { y: { beginAtZero: true } },
-            plugins: { legend: { display: false } }
+            scales: {
+              x: {
+                ticks: {
+                  autoSkip: false,
+                  maxRotation: 45,
+                  minRotation: 20,
+                  font: { size: 10, weight: 'bold' }
+                }
+              },
+              y: { beginAtZero: true }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.dataset.label}: ${fmtKg(ctx.parsed.y)} kg`
+                }
+              }
+            }
           }
         });
       }
@@ -13385,8 +14147,8 @@
       }
 
       const headers = [
-        'Ngày giao', 'Mối mua', 'Chu kỳ trả', 'Nguồn đơn', 'Tên xe giao',
-        'Loại sen', 'Quy cách bọc', 'Số bọc', 'Ký lẻ', 'Tổng ký dòng', 'Đơn giá', 'Tiền hàng dòng',
+        'Ngày giao', 'Mối mua', 'Người giới thiệu', 'Chu kỳ trả', 'Nguồn đơn', 'Tên xe giao',
+        'Mặt hàng', 'Quy cách bọc', 'Số bọc', 'Ký lẻ', 'Tổng ký dòng', 'Đơn giá', 'Tiền hàng dòng',
         'Tổng tiền hàng đơn', 'Tiền xe đơn', 'Hình thức trả xe', 'Đã trả nhà xe', 'Còn nợ nhà xe', 'Tổng hóa đơn khách', 'Đã thu khách', 'Khách còn thiếu', 'Trạng thái thu', 'Ngày thu xong', 'Ghi chú'
       ];
       const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
@@ -13403,6 +14165,7 @@
           rows.push([
             fmtDateVN(o.date),
             getCustomerDisplayName(o),
+            getCanonicalReferrerName(o.referrerName) || 'Kho tự bán',
             getPayCycleFullLabel(state.customers.find(x => x.id === o.customerId)?.payCycle || o.payCycle),
             o.orderSource === 'kho_chia' ? 'Kho chia' : 'Khách đặt',
             o.vehicleName || '',
@@ -13463,23 +14226,55 @@
       });
     }
 
-    window.openSalesSummaryModal = function(source = 'from_orders') {
+    window.openReferrerStatement = function(refValue = 'Chú Công') {
+      openSalesSummaryModal('from_referrer', refValue);
+    };
+
+    window.openSalesSummaryModal = function(source = 'from_orders', presetReferrer = null) {
       populateSalesSummaryVehicleFilter();
+      populateReferrerSelects();
       const noteEl = document.getElementById('ssum-custom-note');
       if (noteEl) noteEl.value = '';
       const statusSel = document.getElementById('ssum-status');
+      const refSel = document.getElementById('ssum-referrer');
       const fromEl = document.getElementById('ssum-from');
       const toEl = document.getElementById('ssum-to');
       const today = getDateStr(0);
 
-      if (source === 'from_report') {
+      if (refSel) {
+        if (presetReferrer !== null) {
+          refSel.value = Array.from(refSel.options).some(o => o.value === presetReferrer) ? presetReferrer : 'all';
+        } else if (source === 'from_report') {
+          const rVal = document.getElementById('srep-referrer')?.value || 'all';
+          refSel.value = Array.from(refSel.options).some(o => o.value === rVal) ? rVal : 'all';
+        } else {
+          const oVal = document.getElementById('so-filter-referrer')?.value || 'all';
+          refSel.value = Array.from(refSel.options).some(o => o.value === oVal) ? oVal : 'all';
+        }
+      }
+
+      if (source === 'from_report' || source === 'from_referrer') {
         if (statusSel) statusSel.value = 'delivered';
         const rf = document.getElementById('srep-from')?.value || '';
         const rt = document.getElementById('srep-to')?.value || '';
         if (fromEl) fromEl.value = rf;
         if (toEl) toEl.value = rt;
-        updateSalesSummaryQuickRangeUI(!rf && !rt ? 'all' : (rf === today && rt === today ? 'today' : 'custom'));
-        onSalesSummaryFilterChange();
+        if (source === 'from_referrer' && rf === today && rt === today && getSalesSummaryCandidates().length === 0) {
+          // Nếu bấm "In Bảng Kê Chú Công" mà hôm nay chưa có đơn, tự chuyển sang Tháng này (hoặc Tất cả) để thấy ngay số liệu
+          const dNow = new Date();
+          const mStart = `${dNow.getFullYear()}-${String(dNow.getMonth() + 1).padStart(2, '0')}-01`;
+          if (fromEl) fromEl.value = mStart;
+          if (toEl) toEl.value = today;
+          if (getSalesSummaryCandidates().length > 0) {
+            setSalesSummaryQuickRange('month');
+            showToast('Hôm nay chưa có đơn GT này — đã tự mở danh sách Tháng này!', 'info');
+          } else {
+            setSalesSummaryQuickRange('all');
+          }
+        } else {
+          updateSalesSummaryQuickRangeUI(!rf && !rt ? 'all' : (rf === today && rt === today ? 'today' : 'custom'));
+          onSalesSummaryFilterChange();
+        }
       } else {
         // Tự động khớp với bước & bộ lọc ngày đang mở trên màn hình Đơn Hàng
         if (statusSel) {
@@ -13553,6 +14348,7 @@
       const to = document.getElementById('ssum-to')?.value || '';
       const stFilter = document.getElementById('ssum-status')?.value || 'cho_thu';
       const vehFilter = document.getElementById('ssum-vehicle')?.value || 'all';
+      const refFilter = document.getElementById('ssum-referrer')?.value || 'all';
 
       return state.salesOrders
         .filter(o => {
@@ -13564,6 +14360,7 @@
           if (from && (o.date || '') < from) return false;
           if (to && (o.date || '') > to) return false;
           if (vehFilter !== 'all' && normalizeVehicleKey(o.vehicleName) !== vehFilter) return false;
+          if (!matchesReferrerFilter(o.referrerName, refFilter)) return false;
           return true;
         })
         .sort(cmpDateAsc);
@@ -13637,6 +14434,7 @@
       const custSet = new Set();
       const prodAgg = {};
       const vehAgg = {};
+      const refAgg = {};
 
       for (const o of selected) {
         const oBags = getOrderTotalBags(o);
@@ -13692,6 +14490,45 @@
           vehAgg[vKey].shipPaid += sPaid;
           vehAgg[vKey].shipRemain += sRem;
         }
+
+        const rName = getCanonicalReferrerName(o.referrerName);
+        const rKey = rName ? normalizeReferrerKey(rName) : '__direct__';
+        if (!refAgg[rKey]) {
+          refAgg[rKey] = {
+            key: rKey,
+            name: rName || 'Kho tự bán',
+            isDirect: !rName,
+            orders: 0,
+            custSet: new Set(),
+            bags: 0,
+            kg: 0,
+            goods: 0,
+            shipCust: 0,
+            shipOwn: 0,
+            recv: 0,
+            paid: 0,
+            remain: 0,
+            prods: {}
+          };
+        }
+        const rg = refAgg[rKey];
+        rg.orders++;
+        rg.custSet.add(o.customerId || getCustomerDisplayName(o));
+        rg.bags += oBags;
+        rg.kg = roundKg(rg.kg + oKg);
+        rg.goods += oGoods;
+        if (o.shippingPayer === 'khach') rg.shipCust += fee;
+        else if (o.shippingPayer === 'nha') rg.shipOwn += fee;
+        rg.recv += oRecv;
+        rg.paid += oPaid;
+        rg.remain += oRem;
+        for (const it of (o.items || [])) {
+          const pk = it.productKey || it.productName || 'khac';
+          if (!rg.prods[pk]) rg.prods[pk] = { key: pk, name: it.productName || getProductInfo(pk).name, bags: 0, kg: 0, amount: 0 };
+          rg.prods[pk].bags += getItemTotalBags(it);
+          rg.prods[pk].kg = roundKg(rg.prods[pk].kg + (Number(it.totalKg) || 0));
+          rg.prods[pk].amount += Math.round(Number(it.subtotal) || 0);
+        }
       }
 
       const prodOrder = SALES_PRODUCTS.map(p => p.key);
@@ -13701,6 +14538,18 @@
         return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
       });
       const vehList = Object.values(vehAgg).sort((a, b) => b.shipPayable - a.shipPayable || b.kg - a.kg);
+      const refList = Object.values(refAgg).map(rg => ({
+        ...rg,
+        custCount: rg.custSet.size,
+        prodList: Object.values(rg.prods).sort((a, b) => {
+          const ia = prodOrder.indexOf(a.key);
+          const ib = prodOrder.indexOf(b.key);
+          return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+        })
+      })).sort((a, b) => {
+        if (a.isDirect !== b.isDirect) return a.isDirect ? 1 : -1;
+        return b.goods - a.goods;
+      });
 
       // Dòng tiền thu khách & chi nhà xe phát sinh trong khoảng ngày
       const cfFrom = from || minDate;
@@ -13733,7 +14582,7 @@
         totalShipPayable, totalShipPaid, totalShipRemain,
         totalReceivable, totalOrderPaid, totalOrderRemain,
         netRevenueAfterOwnShip,
-        prodList, vehList,
+        prodList, vehList, refList,
         custPaysInRange, custPaysSum, vehPaysInRange, vehPaysSum
       };
     }
@@ -13754,13 +14603,26 @@
       const to = document.getElementById('ssum-to')?.value || '';
       const stFilter = document.getElementById('ssum-status')?.value || 'cho_thu';
       const vehFilter = document.getElementById('ssum-vehicle')?.value || 'all';
+      const refFilter = document.getElementById('ssum-referrer')?.value || 'all';
       const showProds = document.getElementById('ssum-opt-prods')?.checked;
+      const showReferrers = document.getElementById('ssum-opt-referrers')?.checked;
       const showVehicles = document.getElementById('ssum-opt-vehicles')?.checked;
       const showCashflow = document.getElementById('ssum-opt-cashflow')?.checked;
       const customNote = document.getElementById('ssum-custom-note')?.value || '';
 
       const d = computeSalesSummaryData(selected, from, to);
       const vehScopeText = vehFilter === 'all' ? 'Tất cả nhà xe' : `Nhà xe: ${getCanonicalVehicleName(vehFilter === '__none__' ? '' : vehFilter)}`;
+      const isSpecificRef = refFilter !== 'all' && refFilter !== 'direct' && refFilter !== 'any_ref';
+      const refScopeText = refFilter === 'all'
+        ? 'Tất cả nguồn đơn'
+        : (refFilter === 'direct'
+            ? 'Chỉ đơn Kho tự bán'
+            : (refFilter === 'any_ref' ? 'Tất cả đơn có Người giới thiệu' : `Người giới thiệu: ${refFilter}`));
+      const docTitleText = isSpecificRef
+        ? `BẢNG KÊ ĐỐI CHIẾU ĐƠN GIỚI THIỆU — ${refFilter.toUpperCase()}`
+        : 'SỔ TỔNG HỢP BÁN HÀNG & TIỀN XE';
+
+      let secIdx = 1;
 
       const orderRowsHtml = selected.map((o, idx) => {
         const itemsHtml = (o.items || []).map(it =>
@@ -13768,239 +14630,319 @@
         ).join('');
         const fee = Math.round(Number(o.shippingFee) || 0);
         const shipTag = o.shippingPayer === 'nha'
-          ? '<span class="text-rose-700 font-bold">Nhà chịu</span>'
-          : (o.shippingPayer === 'khach_tu_tra'
-              ? '<span class="text-slate-500">Khách tự trả</span>'
-              : '<span class="text-amber-700 font-bold">Khách chịu</span>');
+          ? 'Nhà chịu'
+          : (o.shippingPayer === 'khach_tu_tra' ? 'Khách tự trả' : 'Khách chịu');
         const shipRateSub = fee > 0
           ? (o.shippingCalcMode === 'per_kg' ? `${fmtMoney(o.shippingRatePerKg)}/kg` : 'Trọn gói')
           : '';
         const shipCellHtml = fee > 0
-          ? `<div class="font-extrabold ${o.shippingPayer === 'nha' ? 'text-rose-700' : (o.shippingPayer === 'khach' ? 'text-amber-800' : 'text-slate-500')}">${fmtMoney(fee)}</div><div class="text-[10px]">${shipTag}${shipRateSub ? ` • ${shipRateSub}` : ''}</div>`
-          : `<span class="text-slate-400">0đ</span>`;
+          ? `<div class="font-bold">${fmtMoney(fee)}</div><div style="font-size:10px;">${shipTag}${shipRateSub ? ` • ${shipRateSub}` : ''}</div>`
+          : `0đ`;
 
         const oPaid = o.status === 'da_thu' ? (Number(o.customerReceivable) || 0) : Math.max(0, Number(o.paidAmount) || 0);
         const stBadge = o.status === 'da_thu'
-          ? '<div class="text-[10px] font-bold text-emerald-700">✓ Đã thu xong</div>'
+          ? '<div style="font-size:10px;font-weight:700;">[Đã thu xong]</div>'
           : (o.status === 'dat_hang'
-              ? '<div class="text-[10px] font-bold text-amber-700">Chờ đóng</div>'
+              ? '<div style="font-size:10px;font-weight:700;">[Chờ đóng]</div>'
               : (oPaid > 0
-                  ? `<div class="text-[10px] font-bold text-sky-700">Đã gối: ${fmtMoney(oPaid)}</div>`
-                  : '<div class="text-[10px] font-semibold text-rose-600">Chờ thu</div>'));
+                  ? `<div style="font-size:10px;font-weight:700;">[Đã gối: ${fmtMoney(oPaid)}]</div>`
+                  : '<div style="font-size:10px;font-weight:700;">[Chờ thu]</div>'));
+        const refTag = getCanonicalReferrerName(o.referrerName);
 
         return `
-          <tr class="border-b border-slate-200 align-top">
-            <td class="py-2 pr-2 font-bold text-slate-700 whitespace-nowrap">${idx + 1}${!d.isSingleDay ? `<div class="text-[10px] font-semibold text-slate-500">${fmtShortDate(o.date)}</div>` : ''}</td>
-            <td class="py-2 pr-2">
-              <div class="font-extrabold text-slate-900">${escapeHtml(getCustomerDisplayName(o))}</div>
-              <div class="text-[10px] text-slate-500">${getOrderTotalBags(o)} bọc • <b>${fmtKg(o.totalKg)} kg</b>${o.vehicleName ? ` • ${escapeHtml(o.vehicleName)}` : ''}</div>
-              ${o.note ? `<div class="text-[10px] italic text-slate-500">${escapeHtml(o.note)}</div>` : ''}
+          <tr>
+            <td class="text-center font-bold whitespace-nowrap">${idx + 1}${!d.isSingleDay ? `<div style="font-size:10px;font-weight:600;">${fmtShortDate(o.date)}</div>` : ''}</td>
+            <td>
+              <div class="font-extrabold">${escapeHtml(getCustomerDisplayName(o))}</div>
+              <div style="font-size:10.5px;">${getOrderTotalBags(o)} bọc • <b>${fmtKg(o.totalKg)} kg</b>${o.vehicleName ? ` • ${escapeHtml(o.vehicleName)}` : ''}</div>
+              ${refTag ? `<div style="font-size:10px;font-weight:800;margin-top:1px;">[GT: ${escapeHtml(refTag)}]</div>` : ''}
+              ${o.note ? `<div style="font-size:10px;font-style:italic;">GC: ${escapeHtml(o.note)}</div>` : ''}
             </td>
-            <td class="py-2 pr-2 text-[11px] space-y-0.5">${itemsHtml}</td>
-            <td class="py-2 pr-2 text-right font-bold text-slate-800 whitespace-nowrap">${fmtMoney(o.goodsTotal)}</td>
-            <td class="py-2 pr-2 text-right whitespace-nowrap">${shipCellHtml}</td>
-            <td class="py-2 text-right font-black text-slate-900 whitespace-nowrap">${fmtMoney(o.customerReceivable)}${stBadge}</td>
+            <td style="font-size:11px;">${itemsHtml}</td>
+            <td class="text-right font-bold whitespace-nowrap">${fmtMoney(o.goodsTotal)}</td>
+            <td class="text-right whitespace-nowrap">${shipCellHtml}</td>
+            <td class="text-right font-black whitespace-nowrap">${fmtMoney(o.customerReceivable)}${stBadge}</td>
           </tr>`;
       }).join('');
 
-      const prodSectionHtml = showProds ? `
-        <div class="print-avoid-break">
-          <h4 class="text-xs font-extrabold uppercase text-slate-700 mb-1.5">2. Tổng hợp sản lượng &amp; doanh thu theo từng loại sen</h4>
-          <table class="w-full text-left text-xs border border-slate-200">
-            <thead class="bg-slate-100 text-slate-700 uppercase text-[10px]">
-              <tr>
-                <th class="py-1.5 px-2">Loại sen</th>
-                <th class="py-1.5 px-2 text-right">Số bọc</th>
-                <th class="py-1.5 px-2 text-right">Tổng ký</th>
-                <th class="py-1.5 px-2 text-right">Giá TB</th>
-                <th class="py-1.5 px-2 text-right">Tiền hàng</th>
-                <th class="py-1.5 px-2 text-right">Tỷ trọng</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${d.prodList.map(p => {
-                const avg = p.kg > 0 ? Math.round(p.amount / p.kg) : 0;
-                const pct = d.totalGoods > 0 ? Math.round((p.amount / d.totalGoods) * 1000) / 10 : 0;
-                return `
-                  <tr class="border-t border-slate-100">
-                    <td class="py-1.5 px-2 font-bold text-slate-900">${escapeHtml(p.name)}</td>
-                    <td class="py-1.5 px-2 text-right">${p.bags > 0 ? `${p.bags} bọc` : '-'}</td>
-                    <td class="py-1.5 px-2 text-right font-bold text-emerald-700">${fmtKg(p.kg)} kg</td>
-                    <td class="py-1.5 px-2 text-right text-slate-600">${avg > 0 ? fmtMoney(avg) : '-'}</td>
-                    <td class="py-1.5 px-2 text-right font-extrabold text-slate-900">${fmtMoney(p.amount)}</td>
-                    <td class="py-1.5 px-2 text-right text-slate-500">${pct}%</td>
-                  </tr>`;
-              }).join('')}
-              <tr class="border-t-2 border-slate-300 bg-slate-50 font-black text-slate-900">
-                <td class="py-1.5 px-2 uppercase">Tổng cộng (${d.prodList.length} loại)</td>
-                <td class="py-1.5 px-2 text-right">${d.totalBags} bọc</td>
-                <td class="py-1.5 px-2 text-right text-emerald-800">${fmtKg(d.totalKg)} kg</td>
-                <td class="py-1.5 px-2 text-right">${d.totalKg > 0 ? fmtMoney(Math.round(d.totalGoods / d.totalKg)) : '-'}</td>
-                <td class="py-1.5 px-2 text-right">${fmtMoney(d.totalGoods)}</td>
-                <td class="py-1.5 px-2 text-right">100%</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>` : '';
-
-      const vehSectionHtml = showVehicles ? `
-        <div class="print-avoid-break">
-          <h4 class="text-xs font-extrabold uppercase text-slate-700 mb-1.5">3. Tổng hợp tiền xe vận chuyển theo từng nhà xe</h4>
-          <table class="w-full text-left text-xs border border-slate-200">
-            <thead class="bg-amber-50 text-amber-950 uppercase text-[10px]">
-              <tr>
-                <th class="py-1.5 px-2">Nhà xe / Chành xe</th>
-                <th class="py-1.5 px-2 text-right">Đơn / Ký</th>
-                <th class="py-1.5 px-2 text-right">Khách chịu (Trả hộ)</th>
-                <th class="py-1.5 px-2 text-right">Nhà chịu</th>
-                <th class="py-1.5 px-2 text-right">Khách tự trả</th>
-                <th class="py-1.5 px-2 text-right">Kho phải trả xe</th>
-                <th class="py-1.5 px-2 text-right">Còn nợ xe</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${d.vehList.map(v => `
-                <tr class="border-t border-slate-100">
-                  <td class="py-1.5 px-2 font-bold text-slate-900">${escapeHtml(v.name)}</td>
-                  <td class="py-1.5 px-2 text-right whitespace-nowrap">${v.orders} đơn • ${v.bags}b / <b>${fmtKg(v.kg)} kg</b></td>
-                  <td class="py-1.5 px-2 text-right font-bold text-amber-800">${fmtMoney(v.shipCust)}</td>
-                  <td class="py-1.5 px-2 text-right font-bold text-rose-700">${fmtMoney(v.shipOwn)}</td>
-                  <td class="py-1.5 px-2 text-right text-slate-500">${fmtMoney(v.shipSelf)}</td>
-                  <td class="py-1.5 px-2 text-right font-black text-slate-900">${fmtMoney(v.shipPayable)}</td>
-                  <td class="py-1.5 px-2 text-right font-extrabold ${v.shipRemain > 0 ? 'text-rose-700' : 'text-emerald-700'}">${fmtMoney(v.shipRemain)}</td>
-                </tr>`).join('')}
-              <tr class="border-t-2 border-slate-300 bg-amber-50/70 font-black text-slate-900">
-                <td class="py-1.5 px-2 uppercase">Tổng cộng (${d.vehList.length} xe)</td>
-                <td class="py-1.5 px-2 text-right">${selected.length} đơn • ${d.totalBags}b / ${fmtKg(d.totalKg)} kg</td>
-                <td class="py-1.5 px-2 text-right text-amber-900">${fmtMoney(d.totalShipCust)}</td>
-                <td class="py-1.5 px-2 text-right text-rose-800">${fmtMoney(d.totalShipOwn)}</td>
-                <td class="py-1.5 px-2 text-right text-slate-600">${fmtMoney(d.totalShipSelf)}</td>
-                <td class="py-1.5 px-2 text-right">${fmtMoney(d.totalShipPayable)}</td>
-                <td class="py-1.5 px-2 text-right ${d.totalShipRemain > 0 ? 'text-rose-700' : 'text-emerald-800'}">${fmtMoney(d.totalShipRemain)}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>` : '';
-
-      const cashflowSectionHtml = (showCashflow && (d.custPaysInRange.length > 0 || d.vehPaysInRange.length > 0)) ? `
-        <div class="print-avoid-break">
-          <h4 class="text-xs font-extrabold uppercase text-slate-700 mb-1.5">4. Dòng tiền thực thu khách &amp; thực chi nhà xe phát sinh trong kỳ</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-            <div class="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 space-y-1">
-              <div class="flex justify-between font-extrabold text-emerald-900">
-                <span>Khách đã chuyển khoản / trả mặt (${d.custPaysInRange.length} đợt):</span>
-                <span>+ ${fmtMoney(d.custPaysSum)}</span>
-              </div>
-              ${d.custPaysInRange.slice(0, 12).map(p => `<div class="flex justify-between text-[11px] text-slate-700"><span>• ${fmtShortDate(p.date)} ${escapeHtml(state.customers.find(x => x.id === p.customerId)?.name || p.customerName || 'Khách')} (${p.method === 'chuyen_khoan' ? 'CK' : 'TM'})</span><b class="text-emerald-700">${fmtMoney(p.amount)}</b></div>`).join('')}
-              ${d.custPaysInRange.length > 12 ? `<div class="text-[10px] text-slate-500 italic">... và ${d.custPaysInRange.length - 12} lượt thu khác</div>` : ''}
-            </div>
-            <div class="p-2.5 rounded-xl border border-amber-200 bg-amber-50/50 space-y-1">
-              <div class="flex justify-between font-extrabold text-amber-950">
-                <span>Kho đã chi trả tiền xe (${d.vehPaysInRange.length} lượt):</span>
-                <span class="text-rose-700">- ${fmtMoney(d.vehPaysSum)}</span>
-              </div>
-              ${d.vehPaysInRange.slice(0, 12).map(vp => `<div class="flex justify-between text-[11px] text-slate-700"><span>• ${fmtShortDate(vp.date)} ${escapeHtml(getCanonicalVehicleName(vp.vehicleName))} (${vp.method === 'chuyen_khoan' ? 'CK' : 'TM'})</span><b class="text-rose-700">${fmtMoney(vp.amount)}</b></div>`).join('')}
-              ${d.vehPaysInRange.length > 12 ? `<div class="text-[10px] text-slate-500 italic">... và ${d.vehPaysInRange.length - 12} lượt chi khác</div>` : ''}
-            </div>
-          </div>
-        </div>` : '';
-
-      area.innerHTML = `
-        <div class="text-center border-b-2 border-slate-800 pb-3 space-y-0.5">
-          <h2 class="text-lg sm:text-xl font-black uppercase tracking-wide">${escapeHtml(cfg.shopName || 'KHO CỦ SEN TƯƠI')}</h2>
-          ${cfg.shopPhone ? `<p class="text-xs text-slate-600">SĐT Kho: ${escapeHtml(cfg.shopPhone)}</p>` : ''}
-          <h3 class="text-base font-extrabold uppercase pt-1 text-sky-900">BẢNG KÊ TỔNG HỢP BÁN HÀNG &amp; TIỀN XE</h3>
-          <p class="text-xs font-bold text-slate-700">${d.periodText} • ${getSalesStatusScopeLabel(stFilter)} • ${escapeHtml(vehScopeText)}</p>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-            <div class="text-[10px] font-bold uppercase text-slate-500">Tổng đơn / Sản lượng</div>
-            <div class="text-sm font-black text-slate-900 mt-0.5">${selected.length} đơn (${d.custCount} khách)</div>
-            <div class="text-[11px] font-bold text-emerald-700">${d.totalBags} bọc • ${fmtKg(d.totalKg)} kg</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
-            <div class="text-[10px] font-bold uppercase text-emerald-700">Tổng tiền hàng</div>
-            <div class="text-sm font-black text-emerald-900 mt-0.5">${fmtMoney(d.totalGoods)}</div>
-            <div class="text-[11px] text-emerald-800">Giá TB: ${d.totalKg > 0 ? fmtMoney(Math.round(d.totalGoods / d.totalKg)) : '0đ'}/kg</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200">
-            <div class="text-[10px] font-bold uppercase text-amber-800">Tổng tiền xe (Kho trả)</div>
-            <div class="text-sm font-black text-amber-950 mt-0.5">${fmtMoney(d.totalShipPayable)}</div>
-            <div class="text-[10px] font-semibold text-amber-900">Khách: ${fmtMoney(d.totalShipCust)} • Nhà: ${fmtMoney(d.totalShipOwn)}</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-200">
-            <div class="text-[10px] font-bold uppercase text-sky-800">Tổng hóa đơn khách</div>
-            <div class="text-sm font-black text-sky-950 mt-0.5">${fmtMoney(d.totalReceivable)}</div>
-            <div class="text-[10px] font-bold ${d.totalOrderRemain > 0 ? 'text-rose-700' : 'text-emerald-700'}">Chờ thu: ${fmtMoney(d.totalOrderRemain)}</div>
-          </div>
-        </div>
-
-        <div>
-          <h4 class="text-xs font-extrabold uppercase text-slate-700 mb-1.5">1. Chi tiết đơn hàng các mối mua (${selected.length} đơn)</h4>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="border-b-2 border-slate-300 bg-slate-50 text-slate-700 uppercase text-[10px]">
+      const refSectionHtml = showReferrers ? (() => {
+        const curSec = ++secIdx;
+        const extRefs = d.refList.filter(r => !r.isDirect);
+        const extDetailHtml = extRefs.length > 0 ? `
+          <div class="mt-2 space-y-1 text-xs">
+            ${extRefs.map(r => `
+              <div class="bw-meta-box">
+                <div class="font-extrabold">Chi tiết mặt hàng đơn GT: ${escapeHtml(r.name)} (Tổng: ${r.orders} đơn • ${r.bags} bọc • ${fmtKg(r.kg)} kg • Tiền hàng ko gồm xe: ${fmtMoney(r.goods)})</div>
+                <div style="font-size:11px;margin-top:2px;">
+                  ${r.prodList.map(p => `• <b>${escapeHtml(p.name)}</b>: ${fmtKg(p.kg)} kg (${fmtMoney(p.amount)})`).join(' &nbsp;|&nbsp; ')}
+                </div>
+              </div>`).join('')}
+          </div>` : '';
+        return `
+          <div class="print-avoid-break">
+            <div class="bw-sec-title">${curSec}. Thống kê phân loại theo Người giới thiệu (tách tiền hàng &amp; số ký để tính hoa hồng)</div>
+            <table class="bw-table">
+              <thead>
                 <tr>
-                  <th class="py-1.5 pr-2 pl-1">STT</th>
-                  <th class="py-1.5 pr-2">Khách hàng / Xe</th>
-                  <th class="py-1.5 pr-2">Chi tiết mặt hàng</th>
-                  <th class="py-1.5 pr-2 text-right">Tiền hàng</th>
-                  <th class="py-1.5 pr-2 text-right">Tiền xe</th>
-                  <th class="py-1.5 text-right pr-1">Tổng HĐ khách</th>
+                  <th>Nguồn / Người giới thiệu</th>
+                  <th class="text-right">Đơn / Khách</th>
+                  <th class="text-right">Số bọc</th>
+                  <th class="text-right">Tổng ký thực giao</th>
+                  <th class="text-right">Tiền hàng (ko xe)</th>
+                  <th class="text-right">Tiền xe</th>
+                  <th class="text-right">Tổng HĐ khách</th>
+                  <th class="text-right">Đã thu / Chờ thu</th>
                 </tr>
               </thead>
               <tbody>
-                ${orderRowsHtml}
-                <tr class="border-t-2 border-slate-400 bg-slate-100 font-black text-slate-900">
-                  <td colspan="3" class="py-2 px-1 uppercase text-[11px]">Tổng cộng: ${selected.length} đơn • ${d.totalBags} bọc • ${fmtKg(d.totalKg)} kg</td>
-                  <td class="py-2 pr-2 text-right whitespace-nowrap">${fmtMoney(d.totalGoods)}</td>
-                  <td class="py-2 pr-2 text-right whitespace-nowrap text-amber-900">${fmtMoney(d.totalShipPayable)}${d.totalShipSelf > 0 ? `<div class="text-[9px] font-semibold text-slate-500">(+ tự trả ${fmtMoney(d.totalShipSelf)})</div>` : ''}</td>
-                  <td class="py-2 pr-1 text-right whitespace-nowrap text-sky-900">${fmtMoney(d.totalReceivable)}</td>
+                ${d.refList.map(r => `
+                  <tr>
+                    <td class="font-extrabold">${r.isDirect ? 'Kho tự bán' : `GT: ${escapeHtml(r.name)}`}</td>
+                    <td class="text-right whitespace-nowrap">${r.orders} đơn (${r.custCount} khách)</td>
+                    <td class="text-right whitespace-nowrap">${r.bags} bọc</td>
+                    <td class="text-right font-black whitespace-nowrap">${fmtKg(r.kg)} kg</td>
+                    <td class="text-right font-black whitespace-nowrap">${fmtMoney(r.goods)}</td>
+                    <td class="text-right whitespace-nowrap">${fmtMoney(r.shipCust + r.shipOwn)}</td>
+                    <td class="text-right font-bold whitespace-nowrap">${fmtMoney(r.recv)}</td>
+                    <td class="text-right whitespace-nowrap" style="font-size:10.5px;">Thu: <b>${fmtMoney(r.paid)}</b><br/>Nợ: <b>${fmtMoney(r.remain)}</b></td>
+                  </tr>`).join('')}
+                ${d.refList.length > 1 ? `<tr class="bw-total-row">
+                  <td class="uppercase">Tổng cộng (${d.refList.length} nhóm)</td>
+                  <td class="text-right whitespace-nowrap">${selected.length} đơn</td>
+                  <td class="text-right whitespace-nowrap">${d.totalBags} bọc</td>
+                  <td class="text-right whitespace-nowrap">${fmtKg(d.totalKg)} kg</td>
+                  <td class="text-right whitespace-nowrap">${fmtMoney(d.totalGoods)}</td>
+                  <td class="text-right whitespace-nowrap">${fmtMoney(d.totalShipPayable)}</td>
+                  <td class="text-right whitespace-nowrap">${fmtMoney(d.totalReceivable)}</td>
+                  <td class="text-right whitespace-nowrap" style="font-size:10.5px;">Thu: ${fmtMoney(d.totalOrderPaid)}<br/>Nợ: ${fmtMoney(d.totalOrderRemain)}</td>
+                </tr>` : ''}
+              </tbody>
+            </table>
+            ${extDetailHtml}
+          </div>`;
+      })() : '';
+
+      const prodSectionHtml = showProds ? (() => {
+        const curSec = ++secIdx;
+        return `
+          <div class="print-avoid-break">
+            <div class="bw-sec-title">${curSec}. Tổng hợp sản lượng &amp; doanh thu theo từng mặt hàng</div>
+            <table class="bw-table">
+              <thead>
+                <tr>
+                  <th>Mặt hàng</th>
+                  <th class="text-right">Số bọc</th>
+                  <th class="text-right">Tổng ký</th>
+                  <th class="text-right">Giá TB</th>
+                  <th class="text-right">Tiền hàng</th>
+                  <th class="text-right">Tỷ trọng</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${d.prodList.map(p => {
+                  const avg = p.kg > 0 ? Math.round(p.amount / p.kg) : 0;
+                  const pct = d.totalGoods > 0 ? Math.round((p.amount / d.totalGoods) * 1000) / 10 : 0;
+                  return `
+                    <tr>
+                      <td class="font-bold">${escapeHtml(p.name)}</td>
+                      <td class="text-right whitespace-nowrap">${p.bags > 0 ? `${p.bags} bọc` : '-'}</td>
+                      <td class="text-right font-bold whitespace-nowrap">${fmtKg(p.kg)} kg</td>
+                      <td class="text-right whitespace-nowrap">${avg > 0 ? fmtMoney(avg) : '-'}</td>
+                      <td class="text-right font-extrabold whitespace-nowrap">${fmtMoney(p.amount)}</td>
+                      <td class="text-right whitespace-nowrap">${pct}%</td>
+                    </tr>`;
+                }).join('')}
+                <tr class="bw-total-row">
+                  <td class="uppercase">Tổng cộng (${d.prodList.length} mặt hàng)</td>
+                  <td class="text-right whitespace-nowrap">${d.totalBags} bọc</td>
+                  <td class="text-right whitespace-nowrap">${fmtKg(d.totalKg)} kg</td>
+                  <td class="text-right whitespace-nowrap">${d.totalKg > 0 ? fmtMoney(Math.round(d.totalGoods / d.totalKg)) : '-'}</td>
+                  <td class="text-right whitespace-nowrap">${fmtMoney(d.totalGoods)}</td>
+                  <td class="text-right">100%</td>
                 </tr>
               </tbody>
             </table>
-          </div>
-        </div>
+          </div>`;
+      })() : '';
 
-        ${prodSectionHtml}
-        ${vehSectionHtml}
-        ${cashflowSectionHtml}
+      const vehSectionHtml = showVehicles ? (() => {
+        const curSec = ++secIdx;
+        return `
+          <div class="print-avoid-break">
+            <div class="bw-sec-title">${curSec}. Tổng hợp tiền xe vận chuyển theo từng nhà xe</div>
+            <table class="bw-table">
+              <thead>
+                <tr>
+                  <th>Nhà xe / Chành xe</th>
+                  <th class="text-right">Đơn / Ký</th>
+                  <th class="text-right">Khách chịu (Trả hộ)</th>
+                  <th class="text-right">Nhà chịu</th>
+                  <th class="text-right">Khách tự trả</th>
+                  <th class="text-right">Kho phải trả xe</th>
+                  <th class="text-right">Còn nợ xe</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${d.vehList.map(v => `
+                  <tr>
+                    <td class="font-bold">${escapeHtml(v.name)}</td>
+                    <td class="text-right whitespace-nowrap">${v.orders} đơn • ${v.bags}b / <b>${fmtKg(v.kg)} kg</b></td>
+                    <td class="text-right font-bold whitespace-nowrap">${fmtMoney(v.shipCust)}</td>
+                    <td class="text-right font-bold whitespace-nowrap">${fmtMoney(v.shipOwn)}</td>
+                    <td class="text-right whitespace-nowrap">${fmtMoney(v.shipSelf)}</td>
+                    <td class="text-right font-black whitespace-nowrap">${fmtMoney(v.shipPayable)}</td>
+                    <td class="text-right font-extrabold whitespace-nowrap">${fmtMoney(v.shipRemain)}</td>
+                  </tr>`).join('')}
+                <tr class="bw-total-row">
+                  <td class="uppercase">Tổng cộng (${d.vehList.length} xe)</td>
+                  <td class="text-right whitespace-nowrap">${selected.length} đơn • ${d.totalBags}b / ${fmtKg(d.totalKg)} kg</td>
+                  <td class="text-right whitespace-nowrap">${fmtMoney(d.totalShipCust)}</td>
+                  <td class="text-right whitespace-nowrap">${fmtMoney(d.totalShipOwn)}</td>
+                  <td class="text-right whitespace-nowrap">${fmtMoney(d.totalShipSelf)}</td>
+                  <td class="text-right whitespace-nowrap">${fmtMoney(d.totalShipPayable)}</td>
+                  <td class="text-right whitespace-nowrap">${fmtMoney(d.totalShipRemain)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>`;
+      })() : '';
 
-        <div class="print-avoid-break space-y-3">
-          <div class="border-t-2 border-slate-800 pt-3 space-y-1 text-xs">
-            <div class="flex justify-between"><span class="text-slate-600">Tổng doanh thu tiền hàng:</span><span class="font-bold text-slate-900">${fmtMoney(d.totalGoods)}</span></div>
-            ${d.totalShipCust > 0 ? `<div class="flex justify-between"><span class="text-slate-600">(+) Tiền xe khách chịu (Kho trả hộ xe — cộng vào HĐ khách):</span><span class="font-bold text-amber-800">+ ${fmtMoney(d.totalShipCust)}</span></div>` : ''}
-            <div class="flex justify-between font-black text-sm text-sky-900 pt-1 border-t border-slate-200">
-              <span>TỔNG HÓA ĐƠN PHẢI THU KHÁCH:</span>
-              <span>${fmtMoney(d.totalReceivable)}</span>
-            </div>
-            <div class="flex justify-between text-[11px] text-slate-600">
-              <span>• Trong đó đã thu trên các đơn này / còn chờ thu trên đơn:</span>
-              <span>Đã thu <b>${fmtMoney(d.totalOrderPaid)}</b> • Còn chờ thu <b class="text-rose-700">${fmtMoney(d.totalOrderRemain)}</b></span>
-            </div>
-            <div class="pt-1.5 mt-1.5 border-t border-dashed border-slate-300 space-y-1">
-              <div class="flex justify-between"><span class="text-slate-600">(-) Chi phí tiền xe nhà mình chịu:</span><span class="font-bold text-rose-700">- ${fmtMoney(d.totalShipOwn)}</span></div>
-              <div class="flex justify-between font-black text-base text-emerald-800">
-                <span>TIỀN HÀNG THỰC CÒN (SAU TRỪ CƯỚC XE NHÀ CHỊU):</span>
-                <span>${fmtMoney(d.netRevenueAfterOwnShip)}</span>
+      const cashflowSectionHtml = (showCashflow && !isSpecificRef && (d.custPaysInRange.length > 0 || d.vehPaysInRange.length > 0)) ? (() => {
+        const curSec = ++secIdx;
+        return `
+          <div class="print-avoid-break">
+            <div class="bw-sec-title">${curSec}. Dòng tiền thực thu khách &amp; thực chi nhà xe phát sinh trong kỳ</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="bw-meta-box space-y-1">
+                <div class="flex justify-between font-extrabold border-b border-slate-400 pb-1">
+                  <span>Khách đã CK / trả mặt (${d.custPaysInRange.length} đợt):</span>
+                  <span>+ ${fmtMoney(d.custPaysSum)}</span>
+                </div>
+                ${d.custPaysInRange.slice(0, 12).map(p => `<div class="flex justify-between" style="font-size:11px;"><span>• ${fmtShortDate(p.date)} ${escapeHtml(state.customers.find(x => x.id === p.customerId)?.name || p.customerName || 'Khách')} (${p.method === 'chuyen_khoan' ? 'CK' : 'TM'})</span><b>${fmtMoney(p.amount)}</b></div>`).join('')}
+                ${d.custPaysInRange.length > 12 ? `<div style="font-size:10px;font-style:italic;">... và ${d.custPaysInRange.length - 12} lượt thu khác</div>` : ''}
               </div>
-              <div class="flex justify-between text-amber-900 font-bold pt-1">
-                <span>Tổng tiền xe kho phải trả nhà xe (Khách chịu + Nhà chịu):</span>
-                <span>${fmtMoney(d.totalShipPayable)} <span class="font-semibold text-slate-600">(Đã trả: ${fmtMoney(d.totalShipPaid)} • Còn nợ xe: <b class="${d.totalShipRemain > 0 ? 'text-rose-700' : 'text-emerald-700'}">${fmtMoney(d.totalShipRemain)}</b>)</span></span>
+              <div class="bw-meta-box space-y-1">
+                <div class="flex justify-between font-extrabold border-b border-slate-400 pb-1">
+                  <span>Kho đã chi trả tiền xe (${d.vehPaysInRange.length} lượt):</span>
+                  <span>- ${fmtMoney(d.vehPaysSum)}</span>
+                </div>
+                ${d.vehPaysInRange.slice(0, 12).map(vp => `<div class="flex justify-between" style="font-size:11px;"><span>• ${fmtShortDate(vp.date)} ${escapeHtml(getCanonicalVehicleName(vp.vehicleName))} (${vp.method === 'chuyen_khoan' ? 'CK' : 'TM'})</span><b>${fmtMoney(vp.amount)}</b></div>`).join('')}
+                ${d.vehPaysInRange.length > 12 ? `<div style="font-size:10px;font-style:italic;">... và ${d.vehPaysInRange.length - 12} lượt chi khác</div>` : ''}
               </div>
-              ${d.totalShipSelf > 0 ? `<div class="flex justify-between text-[11px] text-slate-500"><span>Ghi nhận thêm tiền xe khách tự trả trực tiếp tài xế (không qua kho):</span><span>${fmtMoney(d.totalShipSelf)}</span></div>` : ''}
+            </div>
+          </div>`;
+      })() : '';
+
+      area.innerHTML = `
+        <div class="bw-doc space-y-3.5">
+          <div class="bw-header">
+            <div class="space-y-0.5">
+              <h2 class="text-base sm:text-lg font-black uppercase">${escapeHtml(cfg.shopName || 'KHO CỦ SEN TƯƠI')}</h2>
+              ${cfg.shopPhone ? `<div class="text-xs font-bold">SĐT Kho: ${escapeHtml(cfg.shopPhone)}</div>` : ''}
+            </div>
+            <div class="sm:text-right space-y-0.5">
+              <h3 class="text-sm sm:text-base font-black uppercase">${escapeHtml(docTitleText)}</h3>
+              <div class="text-xs font-bold">${d.periodText}</div>
+              <div style="font-size:11px;">${getSalesStatusScopeLabel(stFilter)} • ${escapeHtml(refScopeText)} • ${escapeHtml(vehScopeText)}</div>
             </div>
           </div>
 
-          ${renderDocFooterNoteHtml(customNote)}
-
-          <div class="grid grid-cols-2 gap-6 pt-3 text-center text-xs text-slate-700">
-            <div><div class="font-extrabold uppercase">Người lập bảng</div><div class="text-[10px] text-slate-400 mt-8">(Ký, ghi rõ họ tên)</div></div>
-            <div><div class="font-extrabold uppercase">Chủ kho xác nhận</div><div class="text-[10px] text-slate-400 mt-8">Ngày in: ${fmtDateVN(getDateStr(0))}</div></div>
+          <div class="bw-kpi-grid text-xs">
+            <div class="bw-kpi-card">
+              <div style="font-size:10px;font-weight:800;text-transform:uppercase;">Tổng đơn / Sản lượng</div>
+              <div class="text-sm font-black mt-0.5">${selected.length} đơn (${d.custCount} khách)</div>
+              <div class="font-bold" style="font-size:11px;">${d.totalBags} bọc • ${fmtKg(d.totalKg)} kg</div>
+            </div>
+            <div class="bw-kpi-card">
+              <div style="font-size:10px;font-weight:800;text-transform:uppercase;">Tiền hàng (ko gồm xe)</div>
+              <div class="text-sm font-black mt-0.5">${fmtMoney(d.totalGoods)}</div>
+              <div style="font-size:11px;">Giá TB: ${d.totalKg > 0 ? fmtMoney(Math.round(d.totalGoods / d.totalKg)) : '0đ'}/kg</div>
+            </div>
+            <div class="bw-kpi-card">
+              <div style="font-size:10px;font-weight:800;text-transform:uppercase;">Tiền xe (Kho trả)</div>
+              <div class="text-sm font-black mt-0.5">${fmtMoney(d.totalShipPayable)}</div>
+              <div style="font-size:10.5px;">Khách: ${fmtMoney(d.totalShipCust)} • Nhà: ${fmtMoney(d.totalShipOwn)}</div>
+            </div>
+            <div class="bw-kpi-card">
+              <div style="font-size:10px;font-weight:800;text-transform:uppercase;">Tổng hóa đơn khách</div>
+              <div class="text-sm font-black mt-0.5">${fmtMoney(d.totalReceivable)}</div>
+              <div class="font-bold" style="font-size:10.5px;">Chờ thu: ${fmtMoney(d.totalOrderRemain)}</div>
+            </div>
           </div>
-        </div>
-      `;
+
+          <div>
+            <div class="bw-sec-title">1. Chi tiết đơn hàng các mối mua (${selected.length} đơn)</div>
+            <div class="overflow-x-auto">
+              <table class="bw-table">
+                <thead>
+                  <tr>
+                    <th class="text-center" style="width:38px;">STT</th>
+                    <th style="width:155px;">Khách hàng / Xe / GT</th>
+                    <th>Chi tiết mặt hàng</th>
+                    <th class="text-right" style="width:92px;">Tiền hàng</th>
+                    <th class="text-right" style="width:88px;">Tiền xe</th>
+                    <th class="text-right" style="width:100px;">Tổng HĐ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${orderRowsHtml}
+                  <tr class="bw-total-row">
+                    <td colspan="3" class="uppercase">Tổng cộng: ${selected.length} đơn • ${d.totalBags} bọc • ${fmtKg(d.totalKg)} kg</td>
+                    <td class="text-right whitespace-nowrap">${fmtMoney(d.totalGoods)}</td>
+                    <td class="text-right whitespace-nowrap">${fmtMoney(d.totalShipPayable)}${d.totalShipSelf > 0 ? `<div style="font-size:9.5px;font-weight:600;">(+ tự trả ${fmtMoney(d.totalShipSelf)})</div>` : ''}</td>
+                    <td class="text-right whitespace-nowrap">${fmtMoney(d.totalReceivable)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          ${refSectionHtml}
+          ${prodSectionHtml}
+          ${vehSectionHtml}
+          ${cashflowSectionHtml}
+
+          <div class="print-avoid-break space-y-2.5">
+            <div class="bw-summary-box space-y-1 text-xs">
+              <div class="flex justify-between"><span>Tổng doanh thu tiền hàng (tách bạch cước xe):</span><span class="font-extrabold">${fmtMoney(d.totalGoods)}</span></div>
+              ${d.totalShipCust > 0 ? `<div class="flex justify-between"><span>(+) Tiền xe khách chịu (Kho trả hộ xe — cộng vào HĐ khách):</span><span class="font-bold">+ ${fmtMoney(d.totalShipCust)}</span></div>` : ''}
+              <div class="flex justify-between font-black text-sm pt-1 border-t border-slate-400">
+                <span>TỔNG HÓA ĐƠN PHẢI THU KHÁCH:</span>
+                <span>${fmtMoney(d.totalReceivable)}</span>
+              </div>
+              <div class="flex justify-between" style="font-size:11px;">
+                <span>• Trạng thái thu trên các đơn này:</span>
+                <span>Đã thu <b>${fmtMoney(d.totalOrderPaid)}</b> • Còn chờ thu <b>${fmtMoney(d.totalOrderRemain)}</b></span>
+              </div>
+              <div class="pt-1.5 mt-1.5 border-t border-dashed border-slate-500 space-y-1">
+                <div class="flex justify-between"><span>(-) Chi phí tiền xe nhà mình chịu:</span><span class="font-bold">- ${fmtMoney(d.totalShipOwn)}</span></div>
+                <div class="bw-grand-total flex justify-between items-center">
+                  <span>TIỀN HÀNG THỰC CÒN (SAU TRỪ CƯỚC NHÀ CHỊU):</span>
+                  <span>${fmtMoney(d.netRevenueAfterOwnShip)}</span>
+                </div>
+                <div class="bw-words">Bằng chữ (Tiền hàng thực còn): ${escapeHtml(moneyToVietnameseWords(d.netRevenueAfterOwnShip))}.</div>
+                <div class="flex justify-between font-bold pt-1">
+                  <span>Tổng cước kho phải trả nhà xe:</span>
+                  <span>${fmtMoney(d.totalShipPayable)} (Đã trả: ${fmtMoney(d.totalShipPaid)} • Còn nợ xe: <b>${fmtMoney(d.totalShipRemain)}</b>)</span>
+                </div>
+                ${d.totalShipSelf > 0 ? `<div class="flex justify-between" style="font-size:11px;"><span>Ghi nhận thêm tiền xe khách tự trả trực tiếp tài xế:</span><span>${fmtMoney(d.totalShipSelf)}</span></div>` : ''}
+              </div>
+            </div>
+
+            ${renderDocFooterNoteHtml(customNote)}
+
+            <div class="bw-sig-grid">
+              <div>
+                <div class="font-extrabold uppercase">${isSpecificRef ? 'Chủ kho lập bảng' : 'Người lập bảng'}</div>
+                <div style="font-size:10px;margin-top:34px;">(Ký, ghi rõ họ tên)</div>
+              </div>
+              <div>
+                <div class="font-extrabold uppercase">${isSpecificRef ? `Xác nhận (${escapeHtml(refFilter)})` : 'Chủ kho xác nhận'}</div>
+                <div style="font-size:10px;margin-top:34px;">Ngày in: ${fmtDateVN(getDateStr(0))}</div>
+              </div>
+            </div>
+          </div>
+        </div>`;
     }
 
     window.copySalesSummaryZalo = async function() {
@@ -14016,10 +14958,15 @@
       const stFilter = document.getElementById('ssum-status')?.value || 'cho_thu';
       const showProds = document.getElementById('ssum-opt-prods')?.checked;
       const showVehicles = document.getElementById('ssum-opt-vehicles')?.checked;
+      const refFilterZ = document.getElementById('ssum-referrer')?.value || 'all';
+      const isSpecificRefZ = refFilterZ !== 'all' && refFilterZ !== 'direct' && refFilterZ !== 'any_ref';
       const d = computeSalesSummaryData(selected, from, to);
+      const zaloTitle = isSpecificRefZ
+        ? `BẢNG KÊ ĐỐI CHIẾU ĐƠN GIỚI THIỆU (${refFilterZ.toUpperCase()}) - ${cfg.shopName || 'KHO CỦ SEN TƯƠI'}`
+        : `SỔ TỔNG HỢP BÁN HÀNG & TIỀN XE - ${cfg.shopName || 'KHO CỦ SEN TƯƠI'}`;
 
       const lines = [
-        `SỔ TỔNG HỢP BÁN HÀNG & TIỀN XE - ${cfg.shopName || 'KHO CỦ SEN TƯƠI'}`,
+        zaloTitle,
         `Kỳ: ${d.periodText} (${getSalesStatusScopeLabel(stFilter)})`,
         `Tổng: ${selected.length} đơn (${d.custCount} khách) • ${d.totalBags} bọc • ${fmtKg(d.totalKg)} kg`,
         '========================'
@@ -14028,12 +14975,22 @@
       selected.forEach((o, idx) => {
         const fee = Math.round(Number(o.shippingFee) || 0);
         const shipTxt = fee > 0 ? ` | Xe (${getShippingPayerShortLabel(o.shippingPayer)}): ${fmtMoney(fee)}` : '';
-        lines.push(`${idx + 1}. ${!d.isSingleDay ? `[${fmtShortDate(o.date)}] ` : ''}${getCustomerDisplayName(o)}${o.vehicleName ? ` (${o.vehicleName})` : ''}:`);
+        const refZ = getCanonicalReferrerName(o.referrerName);
+        lines.push(`${idx + 1}. ${!d.isSingleDay ? `[${fmtShortDate(o.date)}] ` : ''}${getCustomerDisplayName(o)}${refZ ? ` [GT: ${refZ}]` : ''}${o.vehicleName ? ` (${o.vehicleName})` : ''}:`);
         for (const it of (o.items || [])) {
           lines.push(`  • ${it.productName}: ${formatOrderItemPackText(it)} × ${fmtMoney(it.unitPrice)} = ${fmtMoney(it.subtotal)}`);
         }
         lines.push(`  => Tiền hàng: ${fmtMoney(o.goodsTotal)}${shipTxt} | HĐ khách: ${fmtMoney(o.customerReceivable)}`);
       });
+
+      const showReferrersZ = document.getElementById('ssum-opt-referrers')?.checked;
+      if (showReferrersZ && d.refList.length > 0) {
+        lines.push('------------------------');
+        lines.push('THỐNG KÊ THEO NGƯỜI GIỚI THIỆU (TÁCH TIỀN HÀNG & SỐ KÝ):');
+        for (const r of d.refList) {
+          lines.push(`  • ${r.isDirect ? 'Kho tự bán' : `GT: ${r.name}`}: ${r.orders} đơn | ${r.bags} bọc / ${fmtKg(r.kg)} kg | Tiền hàng: ${fmtMoney(r.goods)} | Xe: ${fmtMoney(r.shipCust + r.shipOwn)}`);
+        }
+      }
 
       if (showProds && d.prodList.length > 0) {
         lines.push('------------------------');
@@ -14423,6 +15380,7 @@
 
       const d = computeHarvestSummaryData(selected, from, to);
       const pondScopeText = pondFilter === 'all' ? 'Tất cả hầm sen' : `Hầm: ${state.ponds.find(p => p.id === pondFilter)?.name || ''}`;
+      let hSec = 1;
 
       const slipRowsHtml = selected.map((s, idx) => {
         const isGroup = s.digMode === 'group' || (s.workerIds || []).length > 1;
@@ -14430,255 +15388,275 @@
         const pLabel = getPondDisplayName(s);
         const cuCell = (Number(s.cuSenGross) || 0) > 0
           ? (s.status === 'cho_can_bi'
-              ? `<div>Thô <b>${fmtKg(s.cuSenGross)}kg</b></div><div class="text-[10px] text-amber-700">Chờ bì (${fmtMoney(s.cuSenPrice)})</div>`
-              : `<div><b>${fmtKg(s.cuSenNet)} kg</b> <span class="text-[10px] text-slate-500">(${fmtKg(s.cuSenGross)}−${fmtKg(s.cuSenTare)})</span></div><div class="text-[10px] text-slate-600">× ${fmtMoney(s.cuSenPrice)} = <b>${fmtMoney(calcLineMoney(s.cuSenNet, s.cuSenPrice))}</b></div>`)
-          : '<span class="text-slate-300">-</span>';
+              ? `<div>Thô <b>${fmtKg(s.cuSenGross)}kg</b></div><div style="font-size:10px;">Chờ bì (${fmtMoney(s.cuSenPrice)})</div>`
+              : `<div><b>${fmtKg(s.cuSenNet)} kg</b> <span style="font-size:10px;">(${fmtKg(s.cuSenGross)}−${fmtKg(s.cuSenTare)})</span></div><div style="font-size:10px;">× ${fmtMoney(s.cuSenPrice)} = <b>${fmtMoney(calcLineMoney(s.cuSenNet, s.cuSenPrice))}</b></div>`)
+          : '-';
         const giCell = (Number(s.senGiongGross) || 0) > 0
           ? (s.status === 'cho_can_bi'
-              ? `<div>Thô <b>${fmtKg(s.senGiongGross)}kg</b></div><div class="text-[10px] text-amber-700">Chờ bì (${fmtMoney(s.senGiongPrice)})</div>`
-              : `<div><b>${fmtKg(s.senGiongNet)} kg</b> <span class="text-[10px] text-slate-500">(${fmtKg(s.senGiongGross)}−${fmtKg(s.senGiongTare)})</span></div><div class="text-[10px] text-slate-600">× ${fmtMoney(s.senGiongPrice)} = <b>${fmtMoney(calcLineMoney(s.senGiongNet, s.senGiongPrice))}</b></div>`)
-          : '<span class="text-slate-300">-</span>';
+              ? `<div>Thô <b>${fmtKg(s.senGiongGross)}kg</b></div><div style="font-size:10px;">Chờ bì (${fmtMoney(s.senGiongPrice)})</div>`
+              : `<div><b>${fmtKg(s.senGiongNet)} kg</b> <span style="font-size:10px;">(${fmtKg(s.senGiongGross)}−${fmtKg(s.senGiongTare)})</span></div><div style="font-size:10px;">× ${fmtMoney(s.senGiongPrice)} = <b>${fmtMoney(calcLineMoney(s.senGiongNet, s.senGiongPrice))}</b></div>`)
+          : '-';
 
         let payCell = '';
         if (s.status === 'cho_can_bi') {
-          payCell = '<span class="text-amber-700 font-bold">Chờ cân bì</span>';
+          payCell = '<span class="font-bold">[Chờ cân bì]</span>';
         } else if (s.status === 'cho_tra_tien') {
-          payCell = '<span class="text-sky-700 font-bold">Chờ trả tiền</span>';
+          payCell = '<span class="font-bold">[Chờ trả tiền]</span>';
         } else {
           const adj = getSlipAdjustmentSummary(s);
           const parts = [];
-          if (adj.debt > 0) parts.push(`<span class="text-rose-700">Trừ nợ -${fmtMoney(adj.debt)}</span>`);
-          if (adj.hold > 0) parts.push(`<span class="text-indigo-700">Giữ lẻ -${fmtMoney(adj.hold)}</span>`);
-          if (adj.payout > 0) parts.push(`<span class="text-emerald-700">Trả lẻ +${fmtMoney(adj.payout)}</span>`);
-          payCell = `<div class="font-black text-emerald-800">${fmtMoney(s.finalCashPaid)}</div>${parts.length ? `<div class="text-[10px]">${parts.join(' • ')}</div>` : '<div class="text-[10px] text-emerald-700">✓ Trả đủ</div>'}`;
+          if (adj.debt > 0) parts.push(`Trừ nợ -${fmtMoney(adj.debt)}`);
+          if (adj.hold > 0) parts.push(`Giữ lẻ -${fmtMoney(adj.hold)}`);
+          if (adj.payout > 0) parts.push(`Trả lẻ +${fmtMoney(adj.payout)}`);
+          payCell = `<div class="font-black">${fmtMoney(s.finalCashPaid)}</div>${parts.length ? `<div style="font-size:10px;">${parts.join(' • ')}</div>` : '<div style="font-size:10px;">[Trả đủ]</div>'}`;
         }
 
         return `
-          <tr class="border-b border-slate-200 align-top">
-            <td class="py-2 pr-2 font-bold text-slate-700 whitespace-nowrap">${idx + 1}${!d.isSingleDay ? `<div class="text-[10px] font-semibold text-slate-500">${fmtShortDate(s.date)}</div>` : ''}</td>
-            <td class="py-2 pr-2">
-              <div class="font-extrabold text-slate-900">${escapeHtml(wLabel)}${isGroup ? ` <span class="text-[10px] font-bold text-indigo-700">(Chung ×${s.workerIds.length})</span>` : ''}</div>
-              <div class="text-[10px] font-semibold text-lotus-700">${escapeHtml(pLabel)}</div>
-              ${s.note ? `<div class="text-[10px] italic text-slate-500">${escapeHtml(s.note)}</div>` : ''}
+          <tr>
+            <td class="text-center font-bold whitespace-nowrap">${idx + 1}${!d.isSingleDay ? `<div style="font-size:10px;font-weight:600;">${fmtShortDate(s.date)}</div>` : ''}</td>
+            <td>
+              <div class="font-extrabold">${escapeHtml(wLabel)}${isGroup ? ` <span style="font-size:10px;font-weight:700;">(Chung ×${s.workerIds.length})</span>` : ''}</div>
+              <div style="font-size:10.5px;font-weight:600;">${escapeHtml(pLabel)}</div>
+              ${s.note ? `<div style="font-size:10px;font-style:italic;">GC: ${escapeHtml(s.note)}</div>` : ''}
             </td>
-            <td class="py-2 pr-2 text-right whitespace-nowrap">${cuCell}</td>
-            <td class="py-2 pr-2 text-right whitespace-nowrap">${giCell}</td>
-            <td class="py-2 pr-2 text-right font-bold ${s.status === 'cho_can_bi' ? 'text-slate-400' : 'text-amber-800'} whitespace-nowrap">${s.status === 'cho_can_bi' ? `${fmtMoney(s.fuelTotal)}<div class="text-[9px] font-semibold">chưa chốt</div>` : fmtMoney(s.fuelTotal)}</td>
-            <td class="py-2 pr-2 text-right font-black text-slate-900 whitespace-nowrap">${s.status === 'cho_can_bi' ? '-' : fmtMoney(s.totalPay)}</td>
-            <td class="py-2 text-right whitespace-nowrap">${payCell}</td>
+            <td class="text-right whitespace-nowrap">${cuCell}</td>
+            <td class="text-right whitespace-nowrap">${giCell}</td>
+            <td class="text-right font-bold whitespace-nowrap">${s.status === 'cho_can_bi' ? `${fmtMoney(s.fuelTotal)}<div style="font-size:9.5px;font-weight:600;">(chưa chốt)</div>` : fmtMoney(s.fuelTotal)}</td>
+            <td class="text-right font-black whitespace-nowrap">${s.status === 'cho_can_bi' ? '-' : fmtMoney(s.totalPay)}</td>
+            <td class="text-right whitespace-nowrap">${payCell}</td>
           </tr>`;
       }).join('');
 
-      const pondSectionHtml = showPonds ? `
-        <div class="print-avoid-break">
-          <h4 class="text-xs font-extrabold uppercase text-slate-700 mb-1.5">2. Tổng hợp năng suất &amp; chi phí theo từng hầm sen (không cộng trùng đào chung)</h4>
-          <table class="w-full text-left text-xs border border-slate-200">
-            <thead class="bg-slate-100 text-slate-700 uppercase text-[10px]">
-              <tr>
-                <th class="py-1.5 px-2">Hầm sen</th>
-                <th class="py-1.5 px-2 text-right">Phiếu</th>
-                <th class="py-1.5 px-2 text-right">Củ sen (kg)</th>
-                <th class="py-1.5 px-2 text-right">Sen giống (kg)</th>
-                <th class="py-1.5 px-2 text-right">Tổng thực</th>
-                <th class="py-1.5 px-2 text-right">Tiền sen</th>
-                <th class="py-1.5 px-2 text-right">Tiền xăng</th>
-                <th class="py-1.5 px-2 text-right">Tổng công</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${d.pondList.map(p => `
-                <tr class="border-t border-slate-100">
-                  <td class="py-1.5 px-2 font-bold text-slate-900">${escapeHtml(p.name)}</td>
-                  <td class="py-1.5 px-2 text-right">${p.count}</td>
-                  <td class="py-1.5 px-2 text-right font-bold text-emerald-700">${fmtKg(p.cuNet)}</td>
-                  <td class="py-1.5 px-2 text-right font-bold text-teal-700">${fmtKg(p.giongNet)}</td>
-                  <td class="py-1.5 px-2 text-right font-black text-slate-900">${fmtKg(roundKg(p.cuNet + p.giongNet))} kg</td>
-                  <td class="py-1.5 px-2 text-right text-slate-700">${fmtMoney(p.senMoney)}</td>
-                  <td class="py-1.5 px-2 text-right text-amber-800">${fmtMoney(p.fuel)}</td>
-                  <td class="py-1.5 px-2 text-right font-extrabold text-lotus-800">${fmtMoney(p.totalPay)}</td>
-                </tr>`).join('')}
-              <tr class="border-t-2 border-slate-300 bg-slate-50 font-black text-slate-900">
-                <td class="py-1.5 px-2 uppercase">Tổng cộng (${d.pondList.length} hầm)</td>
-                <td class="py-1.5 px-2 text-right">${selected.length}</td>
-                <td class="py-1.5 px-2 text-right text-emerald-800">${fmtKg(d.cuNet)}</td>
-                <td class="py-1.5 px-2 text-right text-teal-800">${fmtKg(d.giongNet)}</td>
-                <td class="py-1.5 px-2 text-right">${fmtKg(d.totalNetKg)} kg</td>
-                <td class="py-1.5 px-2 text-right">${fmtMoney(d.totalSenMoney)}</td>
-                <td class="py-1.5 px-2 text-right text-amber-900">${fmtMoney(d.totalFuel)}</td>
-                <td class="py-1.5 px-2 text-right text-lotus-900">${fmtMoney(d.totalPay)}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>` : '';
-
-      const workerSectionHtml = showWorkers ? `
-        <div class="print-avoid-break">
-          <h4 class="text-xs font-extrabold uppercase text-slate-700 mb-1.5">3. Tổng hợp theo từng người đào (${d.workerList.length} người)</h4>
-          <table class="w-full text-left text-xs border border-slate-200">
-            <thead class="bg-slate-100 text-slate-700 uppercase text-[10px]">
-              <tr>
-                <th class="py-1.5 px-2">Người đào</th>
-                <th class="py-1.5 px-2 text-right">Phiếu (1 mình / Chung)</th>
-                <th class="py-1.5 px-2 text-right">Ký đào 1 mình</th>
-                <th class="py-1.5 px-2 text-right">Công 1 mình</th>
-                <th class="py-1.5 px-2 text-right">Điều chỉnh qua phiếu</th>
-                <th class="py-1.5 px-2 text-right">Sổ nợ / lẻ hiện tại</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${d.workerList.map(wk => {
-                const liveW = state.workers.find(x => x.id === wk.id);
-                const curBal = Math.round(Number(liveW?.debt) || 0);
-                const adjArr = [];
-                if (wk.debtDeduct > 0) adjArr.push(`Trừ nợ -${fmtMoney(wk.debtDeduct)}`);
-                if (wk.changeHold > 0) adjArr.push(`Giữ lẻ -${fmtMoney(wk.changeHold)}`);
-                if (wk.changePayout > 0) adjArr.push(`Trả lẻ +${fmtMoney(wk.changePayout)}`);
-                return `
-                  <tr class="border-t border-slate-100">
-                    <td class="py-1.5 px-2 font-bold text-slate-900">${escapeHtml(wk.name)}</td>
-                    <td class="py-1.5 px-2 text-right">${wk.soloCount} đơn${wk.groupCount > 0 ? ` + <b class="text-indigo-700">${wk.groupCount} chung</b>` : ''}</td>
-                    <td class="py-1.5 px-2 text-right font-bold text-emerald-700">${wk.soloKg > 0 ? `${fmtKg(wk.soloKg)} kg` : '-'}</td>
-                    <td class="py-1.5 px-2 text-right font-bold text-slate-900">${wk.soloPay > 0 ? fmtMoney(wk.soloPay) : '-'}</td>
-                    <td class="py-1.5 px-2 text-right text-[11px] text-slate-700">${adjArr.join(', ') || '-'}</td>
-                    <td class="py-1.5 px-2 text-right font-bold ${curBal > 0 ? 'text-rose-700' : (curBal < 0 ? 'text-indigo-700' : 'text-emerald-700')}">${formatWorkerBalanceShort(curBal)}</td>
-                  </tr>`;
-              }).join('')}
-            </tbody>
-          </table>
-          <p class="text-[10px] text-slate-500 mt-1 italic">* Ghi chú: Các phiếu đào chung chỉ ghi số lượt tham gia ở bảng này để không cộng trùng sản lượng/tiền công toàn kho.</p>
-        </div>` : '';
-
-      const debtLogsSectionHtml = (showDebtLogs && d.independentLogs.length > 0) ? `
-        <div class="print-avoid-break">
-          <h4 class="text-xs font-extrabold uppercase text-slate-700 mb-1.5">4. Giao dịch Mượn/Ứng, Trả nợ riêng &amp; Chi tiền lẻ phát sinh trong kỳ (${d.independentLogs.length} mục)</h4>
-          <table class="w-full text-left text-xs border border-slate-200">
-            <thead class="bg-amber-50 text-amber-950 uppercase text-[10px]">
-              <tr>
-                <th class="py-1.5 px-2">Ngày</th>
-                <th class="py-1.5 px-2">Người đào</th>
-                <th class="py-1.5 px-2">Loại giao dịch &amp; Ghi chú</th>
-                <th class="py-1.5 px-2 text-right">Tiền mặt</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${d.independentLogs.map(l => {
-                const isRepay = l.type === 'tra_rieng';
-                const lbl = l.type === 'muon' ? 'Mượn / Ứng' : (l.type === 'chi_tien_le' ? 'Chi tiền lẻ' : 'Trả nợ riêng');
-                const wName = state.workers.find(w => w.id === l.workerId)?.name || l.workerName || 'Nhân công';
-                return `
-                  <tr class="border-t border-slate-100">
-                    <td class="py-1.5 px-2 font-bold whitespace-nowrap">${fmtDateVN(l.date)}</td>
-                    <td class="py-1.5 px-2 font-bold text-slate-900">${escapeHtml(wName)}</td>
-                    <td class="py-1.5 px-2 text-slate-700"><b>${lbl}</b>${l.note ? ` — ${escapeHtml(l.note)}` : ''}</td>
-                    <td class="py-1.5 px-2 text-right font-extrabold whitespace-nowrap ${isRepay ? 'text-emerald-700' : 'text-rose-700'}">${isRepay ? `+ ${fmtMoney(l.amount)} (Thu)` : `- ${fmtMoney(l.amount)} (Chi)`}</td>
-                  </tr>`;
-              }).join('')}
-            </tbody>
-          </table>
-        </div>` : '';
-
-      area.innerHTML = `
-        <div class="text-center border-b-2 border-slate-800 pb-3 space-y-0.5">
-          <h2 class="text-lg sm:text-xl font-black uppercase tracking-wide">${escapeHtml(cfg.shopName || 'KHO CỦ SEN TƯƠI')}</h2>
-          ${cfg.shopPhone ? `<p class="text-xs text-slate-600">SĐT Kho: ${escapeHtml(cfg.shopPhone)}</p>` : ''}
-          <h3 class="text-base font-extrabold uppercase pt-1 text-lotus-900">BẢNG KÊ TỔNG HỢP THU HOẠCH CỦ SEN</h3>
-          <p class="text-xs font-bold text-slate-700">${d.periodText} • ${getHarvestStatusScopeLabel(stFilter)} • ${escapeHtml(pondScopeText)}</p>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-            <div class="text-[10px] font-bold uppercase text-slate-500">Số phiếu / Hầm sen</div>
-            <div class="text-sm font-black text-slate-900 mt-0.5">${selected.length} phiếu (${d.pondList.length} hầm)</div>
-            <div class="text-[10px] font-semibold text-slate-600">Đã trả: ${d.cntDone} • Chờ trả: ${d.cntWait}${d.cntBi > 0 ? ` • Chờ bì: ${d.cntBi}` : ''}</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
-            <div class="text-[10px] font-bold uppercase text-emerald-700">Tổng ký thực tế</div>
-            <div class="text-sm font-black text-emerald-900 mt-0.5">${fmtKg(d.totalNetKg)} kg</div>
-            <div class="text-[10px] font-semibold text-emerald-800">Củ: ${fmtKg(d.cuNet)} • Giống: ${fmtKg(d.giongNet)} (Bì ${fmtKg(d.totalTareKg)})</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200">
-            <div class="text-[10px] font-bold uppercase text-amber-800">Tổng tiền công</div>
-            <div class="text-sm font-black text-amber-950 mt-0.5">${fmtMoney(d.totalPay)}</div>
-            <div class="text-[10px] font-semibold text-amber-900">Sen: ${fmtMoney(d.totalSenMoney)} • Xăng: ${fmtMoney(d.totalFuel)}</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-200">
-            <div class="text-[10px] font-bold uppercase text-sky-800">Thực chi phiếu / Chờ trả</div>
-            <div class="text-sm font-black text-emerald-800 mt-0.5">${fmtMoney(d.totalSlipCashPaid)}</div>
-            <div class="text-[10px] font-bold ${d.totalPendingPay > 0 ? 'text-sky-800' : 'text-slate-500'}">Chờ trả: ${fmtMoney(d.totalPendingPay)}</div>
-          </div>
-        </div>
-
-        <div>
-          <h4 class="text-xs font-extrabold uppercase text-slate-700 mb-1.5">1. Chi tiết các phiếu cân thu hoạch (${selected.length} phiếu)</h4>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="border-b-2 border-slate-300 bg-slate-50 text-slate-700 uppercase text-[10px]">
+      const pondSectionHtml = showPonds ? (() => {
+        const curSec = ++hSec;
+        return `
+          <div class="print-avoid-break">
+            <div class="bw-sec-title">${curSec}. Tổng hợp năng suất &amp; chi phí theo từng hầm sen (không cộng trùng đào chung)</div>
+            <table class="bw-table">
+              <thead>
                 <tr>
-                  <th class="py-1.5 pr-2 pl-1">STT</th>
-                  <th class="py-1.5 pr-2">Người đào / Hầm</th>
-                  <th class="py-1.5 pr-2 text-right">Củ sen</th>
-                  <th class="py-1.5 pr-2 text-right">Sen giống</th>
-                  <th class="py-1.5 pr-2 text-right">Xăng</th>
-                  <th class="py-1.5 pr-2 text-right">Tổng công</th>
-                  <th class="py-1.5 text-right pr-1">Thực trả / Trạng thái</th>
+                  <th>Hầm sen</th>
+                  <th class="text-right">Phiếu</th>
+                  <th class="text-right">Củ sen (kg)</th>
+                  <th class="text-right">Sen giống (kg)</th>
+                  <th class="text-right">Tổng thực</th>
+                  <th class="text-right">Tiền sen</th>
+                  <th class="text-right">Tiền xăng</th>
+                  <th class="text-right">Tổng công</th>
                 </tr>
               </thead>
               <tbody>
-                ${slipRowsHtml}
-                <tr class="border-t-2 border-slate-400 bg-slate-100 font-black text-slate-900">
-                  <td colspan="2" class="py-2 px-1 uppercase text-[11px]">Tổng cộng (${selected.length} phiếu • Thực ${fmtKg(d.totalNetKg)} kg)</td>
-                  <td class="py-2 pr-2 text-right whitespace-nowrap text-emerald-800">${fmtKg(d.cuNet)} kg</td>
-                  <td class="py-2 pr-2 text-right whitespace-nowrap text-teal-800">${fmtKg(d.giongNet)} kg</td>
-                  <td class="py-2 pr-2 text-right whitespace-nowrap text-amber-900">${fmtMoney(d.totalFuel)}</td>
-                  <td class="py-2 pr-2 text-right whitespace-nowrap">${fmtMoney(d.totalPay)}</td>
-                  <td class="py-2 pr-1 text-right whitespace-nowrap text-emerald-800">${fmtMoney(d.totalSlipCashPaid)}</td>
+                ${d.pondList.map(p => `
+                  <tr>
+                    <td class="font-bold">${escapeHtml(p.name)}</td>
+                    <td class="text-right whitespace-nowrap">${p.count}</td>
+                    <td class="text-right font-bold whitespace-nowrap">${fmtKg(p.cuNet)}</td>
+                    <td class="text-right font-bold whitespace-nowrap">${fmtKg(p.giongNet)}</td>
+                    <td class="text-right font-black whitespace-nowrap">${fmtKg(roundKg(p.cuNet + p.giongNet))} kg</td>
+                    <td class="text-right whitespace-nowrap">${fmtMoney(p.senMoney)}</td>
+                    <td class="text-right whitespace-nowrap">${fmtMoney(p.fuel)}</td>
+                    <td class="text-right font-extrabold whitespace-nowrap">${fmtMoney(p.totalPay)}</td>
+                  </tr>`).join('')}
+                <tr class="bw-total-row">
+                  <td class="uppercase">Tổng cộng (${d.pondList.length} hầm)</td>
+                  <td class="text-right whitespace-nowrap">${selected.length}</td>
+                  <td class="text-right whitespace-nowrap">${fmtKg(d.cuNet)}</td>
+                  <td class="text-right whitespace-nowrap">${fmtKg(d.giongNet)}</td>
+                  <td class="text-right whitespace-nowrap">${fmtKg(d.totalNetKg)} kg</td>
+                  <td class="text-right whitespace-nowrap">${fmtMoney(d.totalSenMoney)}</td>
+                  <td class="text-right whitespace-nowrap">${fmtMoney(d.totalFuel)}</td>
+                  <td class="text-right whitespace-nowrap">${fmtMoney(d.totalPay)}</td>
                 </tr>
               </tbody>
             </table>
-          </div>
-        </div>
+          </div>`;
+      })() : '';
 
-        ${pondSectionHtml}
-        ${workerSectionHtml}
-        ${debtLogsSectionHtml}
+      const workerSectionHtml = showWorkers ? (() => {
+        const curSec = ++hSec;
+        return `
+          <div class="print-avoid-break">
+            <div class="bw-sec-title">${curSec}. Tổng hợp theo từng người đào (${d.workerList.length} người)</div>
+            <table class="bw-table">
+              <thead>
+                <tr>
+                  <th>Người đào</th>
+                  <th class="text-right">Phiếu (1 mình / Chung)</th>
+                  <th class="text-right">Ký đào 1 mình</th>
+                  <th class="text-right">Công 1 mình</th>
+                  <th class="text-right">Điều chỉnh qua phiếu</th>
+                  <th class="text-right">Sổ nợ / lẻ hiện tại</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${d.workerList.map(wk => {
+                  const liveW = state.workers.find(x => x.id === wk.id);
+                  const curBal = Math.round(Number(liveW?.debt) || 0);
+                  const adjArr = [];
+                  if (wk.debtDeduct > 0) adjArr.push(`Trừ nợ -${fmtMoney(wk.debtDeduct)}`);
+                  if (wk.changeHold > 0) adjArr.push(`Giữ lẻ -${fmtMoney(wk.changeHold)}`);
+                  if (wk.changePayout > 0) adjArr.push(`Trả lẻ +${fmtMoney(wk.changePayout)}`);
+                  return `
+                    <tr>
+                      <td class="font-bold">${escapeHtml(wk.name)}</td>
+                      <td class="text-right whitespace-nowrap">${wk.soloCount} đơn${wk.groupCount > 0 ? ` + <b>${wk.groupCount} chung</b>` : ''}</td>
+                      <td class="text-right font-bold whitespace-nowrap">${wk.soloKg > 0 ? `${fmtKg(wk.soloKg)} kg` : '-'}</td>
+                      <td class="text-right font-bold whitespace-nowrap">${wk.soloPay > 0 ? fmtMoney(wk.soloPay) : '-'}</td>
+                      <td class="text-right" style="font-size:10.5px;">${adjArr.join(', ') || '-'}</td>
+                      <td class="text-right font-bold whitespace-nowrap">${formatWorkerBalanceShort(curBal)}</td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+            <p style="font-size:10px;font-style:italic;margin-top:3px;">* Ghi chú: Các phiếu đào chung chỉ ghi số lượt tham gia ở bảng này để không cộng trùng sản lượng/tiền công toàn kho.</p>
+          </div>`;
+      })() : '';
 
-        <div class="print-avoid-break space-y-3">
-          <div class="border-t-2 border-slate-800 pt-3 space-y-1 text-xs">
-            <div class="flex justify-between"><span class="text-slate-600">Tổng tiền sen (${fmtKg(d.totalNetKg)} kg thực tế):</span><span class="font-bold text-slate-900">${fmtMoney(d.totalSenMoney)}</span></div>
-            <div class="flex justify-between"><span class="text-slate-600">(+) Tổng tiền xăng hỗ trợ (phiếu đã chốt bì):</span><span class="font-bold text-amber-800">+ ${fmtMoney(d.totalFuel)}</span></div>
-            ${d.totalUnsettledFuel > 0 ? `<div class="flex justify-between text-[11px] text-slate-500"><span>(Tham khảo: tiền xăng của ${d.cntBi} phiếu đang chờ cân bì, chưa tính vào công):</span><span>${fmtMoney(d.totalUnsettledFuel)}</span></div>` : ''}
-            <div class="flex justify-between font-black text-sm text-slate-900 pt-1 border-t border-slate-200">
-              <span>TỔNG TIỀN CÔNG THU HOẠCH:</span>
-              <span>${fmtMoney(d.totalPay)}</span>
+      const debtLogsSectionHtml = (showDebtLogs && d.independentLogs.length > 0) ? (() => {
+        const curSec = ++hSec;
+        return `
+          <div class="print-avoid-break">
+            <div class="bw-sec-title">${curSec}. Giao dịch Mượn/Ứng, Trả nợ riêng &amp; Chi tiền lẻ phát sinh trong kỳ (${d.independentLogs.length} mục)</div>
+            <table class="bw-table">
+              <thead>
+                <tr>
+                  <th style="width:90px;">Ngày</th>
+                  <th style="width:130px;">Người đào</th>
+                  <th>Loại giao dịch &amp; Ghi chú</th>
+                  <th class="text-right" style="width:125px;">Tiền mặt</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${d.independentLogs.map(l => {
+                  const isRepay = l.type === 'tra_rieng';
+                  const lbl = l.type === 'muon' ? 'Mượn / Ứng' : (l.type === 'chi_tien_le' ? 'Chi tiền lẻ' : 'Trả nợ riêng');
+                  const wName = state.workers.find(w => w.id === l.workerId)?.name || l.workerName || 'Nhân công';
+                  return `
+                    <tr>
+                      <td class="font-bold whitespace-nowrap">${fmtDateVN(l.date)}</td>
+                      <td class="font-bold">${escapeHtml(wName)}</td>
+                      <td><b>${lbl}</b>${l.note ? ` — ${escapeHtml(l.note)}` : ''}</td>
+                      <td class="text-right font-extrabold whitespace-nowrap">${isRepay ? `+ ${fmtMoney(l.amount)} (Thu)` : `- ${fmtMoney(l.amount)} (Chi)`}</td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      })() : '';
+
+      const hasExtraCashLogs = d.directChangeOut > 0 || d.directAdvanceOut > 0 || d.directRepayIn > 0;
+      const wordsAmt = hasExtraCashLogs ? d.totalCashOutNet : d.totalSlipCashPaid;
+      const wordsLbl = hasExtraCashLogs ? 'Bằng chữ (Tổng thực xuất két): ' : 'Bằng chữ (Tiền mặt đã thực chi): ';
+
+      area.innerHTML = `
+        <div class="bw-doc space-y-3.5">
+          <div class="bw-header">
+            <div class="space-y-0.5">
+              <h2 class="text-base sm:text-lg font-black uppercase">${escapeHtml(cfg.shopName || 'KHO CỦ SEN TƯƠI')}</h2>
+              ${cfg.shopPhone ? `<div class="text-xs font-bold">SĐT Kho: ${escapeHtml(cfg.shopPhone)}</div>` : ''}
             </div>
-            ${d.totalPendingPay > 0 ? `<div class="flex justify-between text-sky-800"><span>(-) Các phiếu đang chờ trả tiền (${d.cntWait} phiếu):</span><span class="font-bold">- ${fmtMoney(d.totalPendingPay)}</span></div>` : ''}
-            ${d.totalDebtDeducted > 0 ? `<div class="flex justify-between text-rose-700"><span>(-) Trừ nợ cũ qua phiếu thanh toán:</span><span class="font-bold">- ${fmtMoney(d.totalDebtDeducted)}</span></div>` : ''}
-            ${d.totalChangeHeld > 0 ? `<div class="flex justify-between text-indigo-700"><span>(-) Kho giữ lại tiền lẻ của thợ qua phiếu:</span><span class="font-bold">- ${fmtMoney(d.totalChangeHeld)}</span></div>` : ''}
-            ${d.totalChangePayout > 0 ? `<div class="flex justify-between text-emerald-700"><span>(+) Trả kèm tiền lẻ cũ tích lũy cùng phiếu:</span><span class="font-bold">+ ${fmtMoney(d.totalChangePayout)}</span></div>` : ''}
-            <div class="flex justify-between font-black text-base text-emerald-800 pt-1 border-t border-slate-200">
-              <span>TIỀN MẶT ĐÃ THỰC CHI QUA PHIẾU CÂN:</span>
-              <span>${fmtMoney(d.totalSlipCashPaid)}</span>
+            <div class="sm:text-right space-y-0.5">
+              <h3 class="text-sm sm:text-base font-black uppercase">SỔ TỔNG HỢP THU HOẠCH CỦ SEN</h3>
+              <div class="text-xs font-bold">${d.periodText}</div>
+              <div style="font-size:11px;">${getHarvestStatusScopeLabel(stFilter)} • ${escapeHtml(pondScopeText)}</div>
             </div>
-            ${(d.directChangeOut > 0 || d.directAdvanceOut > 0 || d.directRepayIn > 0) ? `
-              <div class="pt-1.5 mt-1.5 border-t border-dashed border-slate-300 space-y-1">
-                ${d.directChangeOut > 0 ? `<div class="flex justify-between text-slate-700"><span>(+) Chi trả tiền lẻ riêng cho thợ trong kỳ:</span><span class="font-bold">+ ${fmtMoney(d.directChangeOut)}</span></div>` : ''}
-                ${d.directAdvanceOut > 0 ? `<div class="flex justify-between text-slate-700"><span>(+) Cho thợ mượn / ứng mới trong kỳ:</span><span class="font-bold">+ ${fmtMoney(d.directAdvanceOut)}</span></div>` : ''}
-                ${d.directRepayIn > 0 ? `<div class="flex justify-between text-emerald-700"><span>(-) Thợ trả nợ tiền mặt riêng trong kỳ:</span><span class="font-bold">- ${fmtMoney(d.directRepayIn)}</span></div>` : ''}
-                <div class="flex justify-between font-black text-sm text-rose-800 pt-1">
-                  <span>TỔNG TIỀN MẶT THỰC XUẤT KÉT (THU HOẠCH):</span>
-                  <span>${fmtMoney(d.totalCashOutNet)}</span>
-                </div>
-              </div>` : ''}
           </div>
 
-          ${renderDocFooterNoteHtml(customNote)}
-
-          <div class="grid grid-cols-2 gap-6 pt-3 text-center text-xs text-slate-700">
-            <div><div class="font-extrabold uppercase">Người cân / Lập bảng</div><div class="text-[10px] text-slate-400 mt-8">(Ký, ghi rõ họ tên)</div></div>
-            <div><div class="font-extrabold uppercase">Chủ kho xác nhận</div><div class="text-[10px] text-slate-400 mt-8">Ngày in: ${fmtDateVN(getDateStr(0))}</div></div>
+          <div class="bw-kpi-grid text-xs">
+            <div class="bw-kpi-card">
+              <div style="font-size:10px;font-weight:800;text-transform:uppercase;">Số phiếu / Hầm sen</div>
+              <div class="text-sm font-black mt-0.5">${selected.length} phiếu (${d.pondList.length} hầm)</div>
+              <div style="font-size:10.5px;">Trả: ${d.cntDone} • Chờ: ${d.cntWait}${d.cntBi > 0 ? ` • Bì: ${d.cntBi}` : ''}</div>
+            </div>
+            <div class="bw-kpi-card">
+              <div style="font-size:10px;font-weight:800;text-transform:uppercase;">Tổng ký thực tế</div>
+              <div class="text-sm font-black mt-0.5">${fmtKg(d.totalNetKg)} kg</div>
+              <div style="font-size:10.5px;">Củ: ${fmtKg(d.cuNet)} • Giống: ${fmtKg(d.giongNet)} (Bì ${fmtKg(d.totalTareKg)})</div>
+            </div>
+            <div class="bw-kpi-card">
+              <div style="font-size:10px;font-weight:800;text-transform:uppercase;">Tổng tiền công</div>
+              <div class="text-sm font-black mt-0.5">${fmtMoney(d.totalPay)}</div>
+              <div style="font-size:10.5px;">Sen: ${fmtMoney(d.totalSenMoney)} • Xăng: ${fmtMoney(d.totalFuel)}</div>
+            </div>
+            <div class="bw-kpi-card">
+              <div style="font-size:10px;font-weight:800;text-transform:uppercase;">Thực chi / Chờ trả</div>
+              <div class="text-sm font-black mt-0.5">${fmtMoney(d.totalSlipCashPaid)}</div>
+              <div class="font-bold" style="font-size:10.5px;">Chờ trả: ${fmtMoney(d.totalPendingPay)}</div>
+            </div>
           </div>
-        </div>
-      `;
+
+          <div>
+            <div class="bw-sec-title">1. Chi tiết các phiếu cân thu hoạch (${selected.length} phiếu)</div>
+            <div class="overflow-x-auto">
+              <table class="bw-table">
+                <thead>
+                  <tr>
+                    <th class="text-center" style="width:36px;">STT</th>
+                    <th>Người đào / Hầm</th>
+                    <th class="text-right">Củ sen</th>
+                    <th class="text-right">Sen giống</th>
+                    <th class="text-right">Xăng</th>
+                    <th class="text-right">Tổng công</th>
+                    <th class="text-right">Thực trả / Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${slipRowsHtml}
+                  <tr class="bw-total-row">
+                    <td colspan="2" class="uppercase">Tổng cộng (${selected.length} phiếu • Thực ${fmtKg(d.totalNetKg)} kg)</td>
+                    <td class="text-right whitespace-nowrap">${fmtKg(d.cuNet)} kg</td>
+                    <td class="text-right whitespace-nowrap">${fmtKg(d.giongNet)} kg</td>
+                    <td class="text-right whitespace-nowrap">${fmtMoney(d.totalFuel)}</td>
+                    <td class="text-right whitespace-nowrap">${fmtMoney(d.totalPay)}</td>
+                    <td class="text-right whitespace-nowrap">${fmtMoney(d.totalSlipCashPaid)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          ${pondSectionHtml}
+          ${workerSectionHtml}
+          ${debtLogsSectionHtml}
+
+          <div class="print-avoid-break space-y-2.5">
+            <div class="bw-summary-box space-y-1 text-xs">
+              <div class="flex justify-between"><span>Tổng tiền sen (${fmtKg(d.totalNetKg)} kg thực tế):</span><span class="font-bold">${fmtMoney(d.totalSenMoney)}</span></div>
+              <div class="flex justify-between"><span>(+) Tổng tiền xăng hỗ trợ (phiếu đã chốt bì):</span><span class="font-bold">+ ${fmtMoney(d.totalFuel)}</span></div>
+              ${d.totalUnsettledFuel > 0 ? `<div class="flex justify-between" style="font-size:11px;font-style:italic;"><span>(Tham khảo: tiền xăng của ${d.cntBi} phiếu chờ cân bì, chưa tính vào công):</span><span>${fmtMoney(d.totalUnsettledFuel)}</span></div>` : ''}
+              <div class="flex justify-between font-black text-sm pt-1 border-t border-slate-400">
+                <span>TỔNG TIỀN CÔNG THU HOẠCH:</span>
+                <span>${fmtMoney(d.totalPay)}</span>
+              </div>
+              ${d.totalPendingPay > 0 ? `<div class="flex justify-between"><span>(-) Các phiếu đang chờ trả tiền (${d.cntWait} phiếu):</span><span class="font-bold">- ${fmtMoney(d.totalPendingPay)}</span></div>` : ''}
+              ${d.totalDebtDeducted > 0 ? `<div class="flex justify-between"><span>(-) Trừ nợ cũ qua phiếu thanh toán:</span><span class="font-bold">- ${fmtMoney(d.totalDebtDeducted)}</span></div>` : ''}
+              ${d.totalChangeHeld > 0 ? `<div class="flex justify-between"><span>(-) Kho giữ lại tiền lẻ của thợ qua phiếu:</span><span class="font-bold">- ${fmtMoney(d.totalChangeHeld)}</span></div>` : ''}
+              ${d.totalChangePayout > 0 ? `<div class="flex justify-between"><span>(+) Trả kèm tiền lẻ cũ tích lũy cùng phiếu:</span><span class="font-bold">+ ${fmtMoney(d.totalChangePayout)}</span></div>` : ''}
+              <div class="${hasExtraCashLogs ? 'flex justify-between font-extrabold text-sm pt-1 border-t border-slate-400' : 'bw-grand-total flex justify-between items-center'}">
+                <span>TIỀN MẶT ĐÃ THỰC CHI QUA PHIẾU CÂN:</span>
+                <span>${fmtMoney(d.totalSlipCashPaid)}</span>
+              </div>
+              ${hasExtraCashLogs ? `
+                <div class="pt-1.5 mt-1.5 border-t border-dashed border-slate-500 space-y-1">
+                  ${d.directChangeOut > 0 ? `<div class="flex justify-between"><span>(+) Chi trả tiền lẻ riêng cho thợ trong kỳ:</span><span class="font-bold">+ ${fmtMoney(d.directChangeOut)}</span></div>` : ''}
+                  ${d.directAdvanceOut > 0 ? `<div class="flex justify-between"><span>(+) Cho thợ mượn / ứng mới trong kỳ:</span><span class="font-bold">+ ${fmtMoney(d.directAdvanceOut)}</span></div>` : ''}
+                  ${d.directRepayIn > 0 ? `<div class="flex justify-between"><span>(-) Thợ trả nợ tiền mặt riêng trong kỳ:</span><span class="font-bold">- ${fmtMoney(d.directRepayIn)}</span></div>` : ''}
+                  <div class="bw-grand-total flex justify-between items-center">
+                    <span>TỔNG TIỀN MẶT THỰC XUẤT KÉT (THU HOẠCH):</span>
+                    <span>${fmtMoney(d.totalCashOutNet)}</span>
+                  </div>
+                </div>` : ''}
+              <div class="bw-words">${wordsLbl}${escapeHtml(moneyToVietnameseWords(wordsAmt))}.</div>
+            </div>
+
+            ${renderDocFooterNoteHtml(customNote)}
+
+            <div class="bw-sig-grid">
+              <div><div class="font-extrabold uppercase">Người cân / Lập bảng</div><div style="font-size:10px;margin-top:34px;">(Ký, ghi rõ họ tên)</div></div>
+              <div><div class="font-extrabold uppercase">Chủ kho xác nhận</div><div style="font-size:10px;margin-top:34px;">Ngày in: ${fmtDateVN(getDateStr(0))}</div></div>
+            </div>
+          </div>
+        </div>`;
     }
 
     window.copyHarvestSummaryZalo = async function() {
