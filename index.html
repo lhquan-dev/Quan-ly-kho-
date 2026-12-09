@@ -1535,7 +1535,10 @@
         <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-slate-700 uppercase">Chạm để thêm loại sen vào đơn:</span>
-            <span class="text-[11px] text-slate-500">Bọc 20 / 30 / 35kg hoặc ký lẻ</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] text-slate-500">Bọc 20 / 30 / 35kg hoặc ký lẻ</span>
+              <button type="button" id="btn-so-clear-items" onclick="clearSalesOrderItems()" class="hidden px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold transition">Xóa hết</button>
+            </div>
           </div>
           <div id="so-product-chips" class="flex flex-wrap gap-1.5"></div>
         </div>
@@ -2228,18 +2231,18 @@
         <button type="button" onclick="closeIosPrintModal()" class="p-1.5 rounded-xl hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="p-5 space-y-2.5 safe-pb">
-        <p class="text-xs text-slate-600 leading-relaxed">
+        <p id="ios-print-desc" class="text-xs text-slate-600 leading-relaxed">
           Chọn nút xanh bên dưới để mở bảng <b>In (AirPrint)</b>, <b>Gửi Zalo</b> hoặc <b>Lưu vào Tệp</b> trực tiếp trên iPhone (không bị hiện đường dẫn web, không cắt chữ).
         </p>
         <button type="button" id="btn-ios-share-now" onclick="triggerIosPdfShareNow()" class="w-full py-3.5 px-4 rounded-xl bg-lotus-600 hover:bg-lotus-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
-          <i data-lucide="printer" class="w-5 h-5"></i> Mở Bảng In (AirPrint) / Chia Sẻ
+          <i data-lucide="share" class="w-5 h-5"></i> <span id="ios-share-label">Mở Bảng In (AirPrint) / Chia Sẻ</span>
         </button>
         <a id="btn-ios-open-pdf" href="#" target="_blank" rel="noopener" class="w-full py-3 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-extrabold text-sm flex items-center justify-center gap-2 border border-indigo-200">
-          <i data-lucide="external-link" class="w-4 h-4"></i> Xem Trước File PDF (Rồi Bấm Chia Sẻ → In)
+          <i data-lucide="external-link" class="w-4 h-4"></i> <span id="ios-open-label">Xem Trước File PDF (Rồi Bấm Chia Sẻ → In)</span>
         </a>
-        <button type="button" onclick="downloadIosPreparedPdf()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5">
-          <i data-lucide="file-down" class="w-4 h-4"></i> Tải File PDF Về Máy
-        </button>
+        <a id="btn-ios-download-pdf" href="#" download="ChungTu.pdf" onclick="onIosDirectDownloadClick()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5">
+          <i data-lucide="file-down" class="w-4 h-4"></i> Tải Trực Tiếp File PDF (Safari)
+        </a>
         <button type="button" id="btn-ios-native-fallback" onclick="triggerNativePrintFromIosModal()" class="w-full py-2 px-3 rounded-xl text-slate-500 hover:bg-slate-100 font-bold text-[11px]">
           Thử lệnh in nhanh trình duyệt Safari
         </button>
@@ -2761,7 +2764,7 @@
     function releasePreparedIosPdf() {
       if (preparedIosPdf?.blobUrl) {
         const oldUrl = preparedIosPdf.blobUrl;
-        setTimeout(() => URL.revokeObjectURL(oldUrl), 3000);
+        setTimeout(() => URL.revokeObjectURL(oldUrl), 30000);
       }
       preparedIosPdf = null;
     }
@@ -2772,20 +2775,43 @@
 
     function openIosPrintModal(pdfBundle, elId, mode = 'print') {
       releasePreparedIosPdf();
-      preparedIosPdf = { ...pdfBundle, elId };
+      preparedIosPdf = { ...pdfBundle, elId, mode };
+      const isPdf = mode === 'pdf';
       const titleEl = document.getElementById('ios-print-title');
       const subEl = document.getElementById('ios-print-sub');
+      const descEl = document.getElementById('ios-print-desc');
       const shareBtn = document.getElementById('btn-ios-share-now');
+      const shareLbl = document.getElementById('ios-share-label');
       const openLink = document.getElementById('btn-ios-open-pdf');
+      const openLbl = document.getElementById('ios-open-label');
+      const dlLink = document.getElementById('btn-ios-download-pdf');
       const nativeBtn = document.getElementById('btn-ios-native-fallback');
 
-      if (titleEl) titleEl.textContent = mode === 'pdf' ? 'File PDF Đã Sẵn Sàng (iPhone)' : 'Bản In Sẵn Sàng (iPhone)';
+      if (titleEl) titleEl.textContent = isPdf ? 'File PDF Đã Sẵn Sàng (iPhone)' : 'Bản In Sẵn Sàng (iPhone)';
       if (subEl) subEl.textContent = `${pdfBundle.fileName} • ${pdfBundle.pageCount} trang A4`;
+      if (descEl) {
+        descEl.innerHTML = isPdf
+          ? 'Trên iPhone, bấm nút xanh bên dưới rồi chọn <b>Lưu vào Tệp</b> hoặc <b>Gửi Zalo</b> (bản PDF sạch A4, không hiện đường dẫn web, không cắt chữ).'
+          : 'Chọn nút xanh bên dưới để mở bảng <b>In (AirPrint)</b>, <b>Gửi Zalo</b> hoặc <b>Lưu vào Tệp</b> trực tiếp trên iPhone (không bị hiện đường dẫn web, không cắt chữ).';
+      }
+      if (shareLbl) {
+        shareLbl.textContent = isPdf ? 'Lưu vào Tệp / Gửi Zalo (Khuyên dùng)' : 'Mở Bảng In (AirPrint) / Chia Sẻ';
+      }
       if (openLink) openLink.href = pdfBundle.blobUrl;
+      if (openLbl) {
+        openLbl.textContent = isPdf
+          ? 'Mở Xem File PDF (Rồi Bấm Chia Sẻ → Lưu vào Tệp)'
+          : 'Xem Trước File PDF (Rồi Bấm Chia Sẻ → In)';
+      }
+      if (dlLink) {
+        dlLink.href = pdfBundle.blobUrl;
+        dlLink.setAttribute('download', pdfBundle.fileName);
+        dlLink.classList.toggle('hidden', isStandalonePWA());
+      }
 
       const canShareFile = Boolean(navigator.share && (!navigator.canShare || navigator.canShare({ files: [pdfBundle.file] })));
       if (shareBtn) shareBtn.classList.toggle('hidden', !canShareFile);
-      if (nativeBtn) nativeBtn.classList.toggle('hidden', isStandalonePWA());
+      if (nativeBtn) nativeBtn.classList.toggle('hidden', isPdf || isStandalonePWA());
 
       openModal('modal-ios-print');
       lucide.createIcons();
@@ -2807,15 +2833,8 @@
       }
     };
 
-    window.downloadIosPreparedPdf = function() {
-      if (!preparedIosPdf?.blobUrl) return;
-      const a = document.createElement('a');
-      a.href = preparedIosPdf.blobUrl;
-      a.download = preparedIosPdf.fileName;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      showToast('Đã gửi lệnh tải file PDF!');
+    window.onIosDirectDownloadClick = function() {
+      showToast('Đã gửi file PDF về mục Tải về trên Safari (hoặc bấm nút xanh để Lưu vào Tệp)!', 'info');
     };
 
     window.triggerNativePrintFromIosModal = function() {
@@ -3173,19 +3192,20 @@
 
       await withActionLock('export_pdf_' + elId, btnId, async () => {
         const bundle = await buildCleanPDFDoc(elId);
-        // Trên iPhone chế độ Màn hình chính (PWA), <a download> thường không tải được -> dùng Share Sheet / hộp thoại lưu chuẩn iOS
-        if (isIOSDevice() && isStandalonePWA()) {
+        // Trên iPhone / iPad (Safari, Chrome iOS, Zalo & PWA): lệnh pdf.save() sau xử lý async thường bị Apple WebKit chặn mất user-gesture -> dùng Share Sheet / hộp thoại lưu chuẩn iOS giống luồng In
+        if (isIOSDevice()) {
           const canShareFile = Boolean(navigator.share && (!navigator.canShare || navigator.canShare({ files: [bundle.file] })));
           if (canShareFile) {
             try {
               await navigator.share({ files: [bundle.file], title: bundle.fileName });
-              setTimeout(() => URL.revokeObjectURL(bundle.blobUrl), 5000);
+              setTimeout(() => URL.revokeObjectURL(bundle.blobUrl), 10000);
               return;
             } catch (err) {
               if (err && err.name === 'AbortError') {
-                setTimeout(() => URL.revokeObjectURL(bundle.blobUrl), 3000);
+                setTimeout(() => URL.revokeObjectURL(bundle.blobUrl), 5000);
                 return;
               }
+              console.warn('iOS PDF share deferred to 1-tap modal:', err);
             }
           }
           openIosPrintModal(bundle, elId, 'pdf');
@@ -6782,7 +6802,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v21_prod',
+        version: 'v22_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -8696,12 +8716,69 @@
 
     // ==================== MODAL TẠO / SỬA / NHÂN BẢN ĐƠN BÁN HÀNG ====================
     function renderSalesOrderProductChips() {
-      document.getElementById('so-product-chips').innerHTML = SALES_PRODUCTS.map(p => `
-        <button type="button" onclick="addSalesOrderItem('${p.key}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-lotus-500 hover:bg-lotus-50 text-xs font-bold text-slate-800 transition flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full" style="background:${p.color}"></span>
-          <span>+ ${escapeHtml(p.name)}</span>
-        </button>`).join('');
+      const counts = {};
+      for (const it of state.soItems) {
+        counts[it.productKey] = (counts[it.productKey] || 0) + 1;
+      }
+      const box = document.getElementById('so-product-chips');
+      if (box) {
+        box.innerHTML = SALES_PRODUCTS.map(p => {
+          const cnt = counts[p.key] || 0;
+          return `
+            <button type="button" onclick="addSalesOrderItem('${p.key}')" class="px-3 py-2 rounded-xl border text-xs font-bold transition active:scale-95 flex items-center gap-1.5 ${
+              cnt > 0
+                ? 'bg-lotus-50 border-lotus-500 text-lotus-900 shadow-sm'
+                : 'bg-white border-slate-200 hover:border-lotus-500 hover:bg-lotus-50 text-slate-800'
+            }">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background:${p.color}"></span>
+              <span>+ ${escapeHtml(p.name)}</span>
+              ${cnt > 0 ? `<span class="px-1.5 py-0.5 leading-none rounded-full bg-lotus-600 text-white text-[10px] font-black">${cnt}</span>` : ''}
+            </button>`;
+        }).join('');
+      }
+      const clearBtn = document.getElementById('btn-so-clear-items');
+      if (clearBtn) clearBtn.classList.toggle('hidden', state.soItems.length === 0);
     }
+
+    function getLastCustomerOrder(customerId) {
+      if (!customerId) return null;
+      for (const o of state.salesOrders) {
+        if (o.customerId !== customerId) continue;
+        if (state.editingOrder && o.id === state.editingOrder.id) continue;
+        if (Array.isArray(o.items) && o.items.length > 0) return o;
+      }
+      return null;
+    }
+
+    window.applyLastCustomerOrderItems = function() {
+      const cid = document.getElementById('so-customer')?.value || '';
+      const lastOrd = getLastCustomerOrder(cid);
+      if (!lastOrd) return;
+      state.soItems = (lastOrd.items || []).map(it => {
+        const savedExpr = String(it.looseKgExpr ?? '').trim();
+        const fallbackExpr = it.packType === 'le'
+          ? (Number(it.totalKg) > 0 ? String(it.totalKg) : (Number(it.looseKg) > 0 ? String(it.looseKg) : ''))
+          : (Number(it.looseKg) > 0 ? String(it.looseKg) : '');
+        return {
+          productKey: it.productKey,
+          packType: it.packType || '30',
+          bagCount: it.bagCount || 0,
+          looseKgExpr: savedExpr || fallbackExpr,
+          unitPrice: (it.unitPrice !== undefined && it.unitPrice !== null) ? Number(it.unitPrice) : getDefaultSalePrice(it.productKey)
+        };
+      });
+      renderSalesOrderProductChips();
+      renderSalesOrderItems();
+      updateSalesOrderPreview();
+      showToast(`Đã nạp ${state.soItems.length} mặt hàng từ đơn ngày ${fmtDateVN(lastOrd.date)}!`);
+    };
+
+    window.clearSalesOrderItems = function() {
+      state.soItems = [];
+      renderSalesOrderProductChips();
+      renderSalesOrderItems();
+      updateSalesOrderPreview();
+    };
 
     function applySalesOrderLockUI(order) {
       const soCustEl = document.getElementById('so-customer');
@@ -8813,9 +8890,7 @@
         setSalesShippingMode('per_kg');
         document.getElementById('so-ship-rate').value = 0;
         document.getElementById('so-ship-flat').value = 0;
-        state.soItems = [
-          { productKey: 'sen_loai_1', packType: '30', bagCount: 1, looseKgExpr: '', unitPrice: getDefaultSalePrice('sen_loai_1') }
-        ];
+        state.soItems = [];
         onSalesOrderCustomerChange();
 
         actionBox.className = 'grid grid-cols-2 gap-2';
@@ -8824,6 +8899,7 @@
           <button type="button" id="btn-so-deliver" onclick="handleSaveSalesOrder('cho_thu')" class="py-3 px-3 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-xs sm:text-sm shadow-sm">Chốt Lên Xe Giao</button>`;
       }
 
+      renderSalesOrderProductChips();
       renderSalesOrderItems();
       updateSalesOrderPreview();
       openModal('modal-sales-order');
@@ -8969,6 +9045,7 @@
         looseKgExpr: p.defaultPack === 'le' ? '10' : '',
         unitPrice: getDefaultSalePrice(p.key)
       });
+      renderSalesOrderProductChips();
       renderSalesOrderItems();
       updateSalesOrderPreview();
       const listEl = document.getElementById('so-items-list');
@@ -8990,6 +9067,7 @@
 
     window.removeSalesOrderItem = function(idx) {
       state.soItems.splice(idx, 1);
+      renderSalesOrderProductChips();
       renderSalesOrderItems();
       updateSalesOrderPreview();
     };
@@ -9014,7 +9092,22 @@
     window.updateSalesOrderItem = function(idx, field, val) {
       const item = state.soItems[idx];
       if (!item) return;
-      if (field === 'packType') {
+      if (field === 'productKey') {
+        const nextProd = getProductInfo(val);
+        item.productKey = nextProd.key;
+        item.unitPrice = getDefaultSalePrice(nextProd.key);
+        if (nextProd.defaultPack === 'le' && item.packType !== 'le') {
+          item.packType = 'le';
+          item.bagCount = 0;
+          if (!item.looseKgExpr) item.looseKgExpr = '10';
+        } else if (nextProd.defaultPack !== 'le' && item.packType === 'le') {
+          item.packType = nextProd.defaultPack || '30';
+          item.bagCount = 1;
+          item.looseKgExpr = '';
+        }
+        renderSalesOrderProductChips();
+        renderSalesOrderItems();
+      } else if (field === 'packType') {
         const prevType = item.packType;
         item.packType = val;
         if (val === 'le') {
@@ -9064,11 +9157,24 @@
     function renderSalesOrderItems() {
       const box = document.getElementById('so-items-list');
       if (!box) return;
+      const selectedCustId = document.getElementById('so-customer')?.value || '';
       if (state.soItems.length === 0) {
-        box.innerHTML = `<div class="p-4 rounded-xl border border-dashed border-slate-300 text-center text-xs font-bold text-slate-500">Chưa có sản phẩm nào. Hãy bấm vào các nút "+ Sen ..." ở trên để thêm hàng.</div>`;
+        const lastOrd = getLastCustomerOrder(selectedCustId);
+        const lastSummary = lastOrd
+          ? (lastOrd.items || []).map(i => `${i.productName} (${fmtKg(i.totalKg)}kg)`).join(', ')
+          : '';
+        box.innerHTML = `
+          <div class="p-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 text-center space-y-2.5">
+            <p class="text-xs font-bold text-slate-500">Chưa chọn loại sen nào. Chạm vào các nút <b>"+ Sen ..."</b> ở phía trên để thêm đúng hàng khách lấy.</p>
+            ${lastOrd ? `
+              <button type="button" onclick="applyLastCustomerOrderItems()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-extrabold transition">
+                <i data-lucide="history" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Lấy lại đơn gần nhất (${fmtShortDate(lastOrd.date)}): ${escapeHtml(lastSummary.length > 52 ? lastSummary.slice(0, 52) + '…' : lastSummary)}</span>
+              </button>` : ''}
+          </div>`;
+        lucide.createIcons();
         return;
       }
-      const selectedCustId = document.getElementById('so-customer')?.value || '';
       box.innerHTML = state.soItems.map((it, idx) => {
         const m = computeOrderItemMetrics(it);
         const pInfo = getProductInfo(it.productKey);
@@ -9078,9 +9184,11 @@
         return `
           <div class="p-3.5 rounded-2xl border border-slate-200 bg-white shadow-sm space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-2 min-w-0">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${pInfo.color}"></span>
-                <span class="text-sm font-extrabold text-slate-900">${escapeHtml(m.productName)}</span>
+                <select onchange="updateSalesOrderItem(${idx}, 'productKey', this.value)" aria-label="Đổi loại sen" class="text-sm font-extrabold text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-lotus-500 cursor-pointer">
+                  ${SALES_PRODUCTS.map(sp => `<option value="${sp.key}" ${sp.key === it.productKey ? 'selected' : ''}>${escapeHtml(sp.name)}</option>`).join('')}
+                </select>
               </div>
               <div class="flex items-center gap-2">
                 <span id="so-row-sub-${idx}" class="text-sm font-black text-lotus-700">${fmtMoney(m.subtotal)}</span>
