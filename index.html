@@ -1287,9 +1287,20 @@
           <label class="block text-xs font-bold text-slate-600 mb-1">Số điện thoại</label>
           <input type="tel" id="wk-phone" placeholder="09xx xxx xxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-lotus-500" />
         </div>
-        <div id="wk-init-debt-box">
-          <label class="block text-xs font-bold text-slate-600 mb-1">Nợ cũ ban đầu (nếu có)</label>
-          <input type="number" inputmode="numeric" id="wk-init-debt" min="0" step="1" value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-lotus-500" />
+        <div id="wk-init-debt-box" class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label id="wk-init-debt-label" class="block text-xs font-bold text-slate-600">Số dư cũ ban đầu (nếu có)</label>
+            <div class="inline-flex bg-slate-100 p-0.5 rounded-xl border border-slate-200">
+              <button type="button" id="wk-init-btn-debt" onclick="setWorkerInitType('debt')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition bg-rose-600 text-white">Thợ nợ kho</button>
+              <button type="button" id="wk-init-btn-change" onclick="setWorkerInitType('change')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition text-slate-600">Kho giữ tiền lẻ</button>
+            </div>
+          </div>
+          <input type="hidden" id="wk-init-type" value="debt" />
+          <input type="number" inputmode="numeric" id="wk-init-debt" min="0" step="1" value="0" placeholder="VD: 50000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-lotus-500" />
+          <p id="wk-init-debt-hint" class="text-[11px] text-slate-500">Nhập số tiền thợ đang nợ trước khi dùng web (0 nếu không có).</p>
+        </div>
+        <div id="wk-edit-bal-hint" class="hidden text-[11px] text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 font-semibold">
+          Muốn bổ sung nợ cũ hoặc tiền lẻ cũ trước khi dùng web, hãy dùng nút <b>Mượn/Ứng</b> hoặc <b>Nhập tiền lẻ cũ</b> ngay trên thẻ nhân công.
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Ghi chú</label>
@@ -1557,6 +1568,11 @@
             <span class="text-xs font-extrabold uppercase text-emerald-300">HÓA ĐƠN KHÁCH:</span>
             <span id="so-prev-total" class="text-xl font-black text-emerald-300">0đ</span>
           </div>
+        </div>
+
+        <div id="so-edit-warning" class="hidden px-3 py-2 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 text-xs font-extrabold flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+          <span id="so-edit-warning-text"></span>
         </div>
 
         <div id="so-action-buttons" class="grid grid-cols-2 gap-2">
@@ -3401,6 +3417,16 @@
 
       const wgModal = document.getElementById('modal-weighing');
       if (wgModal && !wgModal.classList.contains('hidden')) {
+        if (state.editingSlip && !actionLocks.has('save_weighing')) {
+          const liveWg = state.weighings.find(x => x.id === state.editingSlip.id);
+          if (!liveWg || liveWg.status !== 'cho_can_bi') {
+            state.editingSlip = null;
+            closeModal('modal-weighing');
+            showToast('Phiếu đang sửa đã chuyển bước hoặc bị xóa trên thiết bị khác!', 'info');
+          } else {
+            state.editingSlip = liveWg;
+          }
+        }
         renderGroupWorkerChips();
       }
       const custHistModal = document.getElementById('modal-cust-history');
@@ -3409,7 +3435,13 @@
       }
       const wkHistModal = document.getElementById('modal-debt-history');
       if (wkHistModal && !wkHistModal.classList.contains('hidden') && state.workerHistoryId) {
-        renderWorkerDebtHistoryContent(state.workerHistoryId);
+        if (!state.workers.some(x => x.id === state.workerHistoryId)) {
+          state.workerHistoryId = null;
+          closeModal('modal-debt-history');
+          showToast('Nhân công đã bị xóa trên thiết bị khác!', 'info');
+        } else {
+          renderWorkerDebtHistoryContent(state.workerHistoryId);
+        }
       }
       const invModal = document.getElementById('modal-sales-invoice');
       if (invModal && !invModal.classList.contains('hidden')) {
@@ -3422,22 +3454,82 @@
       }
       const tareModal = document.getElementById('modal-tare');
       if (tareModal && !tareModal.classList.contains('hidden') && state.tareSlip) {
-        updateTarePreview();
+        if (!actionLocks.has('save_tare_' + state.tareSlip.id)) {
+          const liveTare = state.weighings.find(x => x.id === state.tareSlip.id);
+          if (!liveTare || liveTare.status === 'da_tra') {
+            state.tareSlip = null;
+            closeModal('modal-tare');
+            showToast('Phiếu đang nhập bì đã được trả tiền hoặc bị xóa trên thiết bị khác!', 'info');
+          } else {
+            state.tareSlip = liveTare;
+            syncTareModalMeta(liveTare);
+            updateTarePreview();
+          }
+        }
+      }
+      const payModal = document.getElementById('modal-pay');
+      if (payModal && !payModal.classList.contains('hidden') && state.paySlips.length > 0 && !actionLocks.has('confirm_payment')) {
+        const allStillPending = state.paySlips.every(ps => {
+          const liveS = state.weighings.find(x => x.id === ps.id);
+          return liveS && liveS.status === 'cho_tra_tien';
+        });
+        if (!allStillPending) {
+          state.paySlips = [];
+          closeModal('modal-pay');
+          showToast('Phiếu đang tính tiền đã thay đổi trạng thái hoặc bị xóa trên thiết bị khác!', 'info');
+        }
+      }
+      const soModal = document.getElementById('modal-sales-order');
+      if (soModal && !soModal.classList.contains('hidden') && state.editingOrder && !actionLocks.has('save_sales_order')) {
+        const liveOrd = state.salesOrders.find(x => x.id === state.editingOrder.id);
+        if (!liveOrd || liveOrd.status === 'da_thu') {
+          state.editingOrder = null;
+          closeModal('modal-sales-order');
+          showToast('Đơn hàng đang sửa đã thu xong hoặc bị xóa trên thiết bị khác!', 'info');
+        } else {
+          state.editingOrder = liveOrd;
+          applySalesOrderLockUI(liveOrd);
+          updateSalesOrderPreview();
+        }
       }
       const custPayModal = document.getElementById('modal-cust-pay');
       if (custPayModal && !custPayModal.classList.contains('hidden') && state.custPayCustomerId) {
-        renderCustPayOrdersChecklist();
-        updateCustPayPreview();
+        if (!actionLocks.has('confirm_cust_pay')) {
+          const cExists = state.customers.some(x => x.id === state.custPayCustomerId);
+          const cDebtNow = cExists ? getCustomerDebtStats(state.custPayCustomerId).totalDebt : 0;
+          if (!cExists || cDebtNow <= 0) {
+            state.custPayCustomerId = null;
+            closeModal('modal-cust-pay');
+            showToast('Khách hàng đã hết nợ hoặc bị xóa trên thiết bị khác!', 'info');
+          } else {
+            renderCustPayOrdersChecklist();
+            updateCustPayPreview();
+          }
+        }
       }
       const vehPayModal = document.getElementById('modal-veh-pay');
       if (vehPayModal && !vehPayModal.classList.contains('hidden') && state.vehPayKey) {
-        renderVehPayOrdersChecklist();
-        updateVehPayPreview();
+        if (!actionLocks.has('confirm_veh_pay')) {
+          if (getVehicleDebtStats(state.vehPayKey).totalDebt <= 0) {
+            state.vehPayKey = '';
+            closeModal('modal-veh-pay');
+            showToast('Nhà xe này đã được trả đủ cước trên thiết bị khác!', 'info');
+          } else {
+            renderVehPayOrdersChecklist();
+            updateVehPayPreview();
+          }
+        }
       }
       const dtxModal = document.getElementById('modal-debt-tx');
       if (dtxModal && !dtxModal.classList.contains('hidden')) {
-        renderDebtTxLiveMeta();
-        updateDebtTxPreview();
+        const dtxWid = document.getElementById('dtx-worker-id')?.value;
+        if (dtxWid && !actionLocks.has('debt_tx_' + dtxWid) && !state.workers.some(x => x.id === dtxWid)) {
+          closeModal('modal-debt-tx');
+          showToast('Nhân công đã bị xóa trên thiết bị khác!', 'info');
+        } else {
+          renderDebtTxLiveMeta();
+          updateDebtTxPreview();
+        }
       }
       const vehHistModal = document.getElementById('modal-veh-history');
       if (vehHistModal && !vehHistModal.classList.contains('hidden') && state.vehHistoryKey) {
@@ -3445,7 +3537,14 @@
       }
       const recModal = document.getElementById('modal-receipt');
       if (recModal && !recModal.classList.contains('hidden') && state.receiptSlipId) {
-        renderReceiptPreview();
+        const liveRec = state.weighings.find(x => x.id === state.receiptSlipId);
+        if (!liveRec || liveRec.status !== 'da_tra') {
+          state.receiptSlipId = null;
+          closeModal('modal-receipt');
+          showToast('Phiếu thanh toán đã bị hủy trả hoặc xóa trên thiết bị khác!', 'info');
+        } else {
+          renderReceiptPreview();
+        }
       }
       const vstModal = document.getElementById('modal-veh-statement');
       if (vstModal && !vstModal.classList.contains('hidden')) {
@@ -4195,11 +4294,8 @@
     };
 
     // ==================== BƯỚC 2: TARE MODAL (GỌN GÀNG - KHÔNG SỬA GIÁ) ====================
-    window.openTareModal = function(slipId) {
-      const slip = state.weighings.find(s => s.id === slipId);
+    function syncTareModalMeta(slip) {
       if (!slip) return;
-      state.tareSlip = slip;
-
       document.getElementById('tare-header-sub').textContent =
         `${getSlipWorkerNames(slip).join(' + ')} • ${getPondDisplayName(slip)} • ${fmtDateVN(slip.date)}`;
 
@@ -4209,20 +4305,30 @@
       if (slip.cuSenGross > 0) {
         cuBox.classList.remove('hidden');
         document.getElementById('tare-cu-meta').textContent = `Thô: ${fmtKg(slip.cuSenGross)} kg • Giá: ${fmtMoney(slip.cuSenPrice)}/kg`;
-        document.getElementById('tare-cu-input').value = slip.cuSenTareExpr || (slip.cuSenTare > 0 ? slip.cuSenTare : '');
       } else {
         cuBox.classList.add('hidden');
-        document.getElementById('tare-cu-input').value = '';
       }
 
       if (slip.senGiongGross > 0) {
         giongBox.classList.remove('hidden');
         document.getElementById('tare-giong-meta').textContent = `Thô: ${fmtKg(slip.senGiongGross)} kg • Giá: ${fmtMoney(slip.senGiongPrice)}/kg`;
-        document.getElementById('tare-giong-input').value = slip.senGiongTareExpr || (slip.senGiongTare > 0 ? slip.senGiongTare : '');
       } else {
         giongBox.classList.add('hidden');
-        document.getElementById('tare-giong-input').value = '';
       }
+    }
+
+    window.openTareModal = function(slipId) {
+      const slip = state.weighings.find(s => s.id === slipId);
+      if (!slip) return;
+      state.tareSlip = slip;
+
+      syncTareModalMeta(slip);
+      document.getElementById('tare-cu-input').value = slip.cuSenGross > 0
+        ? (slip.cuSenTareExpr || (slip.cuSenTare > 0 ? slip.cuSenTare : ''))
+        : '';
+      document.getElementById('tare-giong-input').value = slip.senGiongGross > 0
+        ? (slip.senGiongTareExpr || (slip.senGiongTare > 0 ? slip.senGiongTare : ''))
+        : '';
 
       updateTarePreview();
       openModal('modal-tare');
@@ -5219,11 +5325,11 @@
         const balLbl = debt > 0 ? 'Thợ đang nợ kho:' : (held > 0 ? 'Kho giữ tiền lẻ:' : 'Số dư hiện tại:');
         const balVal = debt > 0 ? fmtMoney(debt) : (held > 0 ? fmtMoney(held) : '0đ');
 
-        const midBtn = debt > 0
+        const settleBtn = debt > 0
           ? `<button onclick="openDebtTxModal('${w.id}', 'tra_rieng')" class="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs">Trả nợ riêng</button>`
           : (held > 0
               ? `<button onclick="openDebtTxModal('${w.id}', 'chi_tien_le')" class="py-2 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm">Chi tiền lẻ</button>`
-              : `<button disabled class="py-2 px-2 rounded-xl bg-slate-100 text-slate-400 cursor-not-allowed font-bold text-xs">Trả riêng</button>`);
+              : `<button disabled class="py-2 px-2 rounded-xl bg-slate-100 text-slate-400 cursor-not-allowed font-bold text-xs">Trả / Chi (0đ)</button>`);
 
         return `
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
@@ -5249,15 +5355,32 @@
               ${pendingCount > 0 ? `<p class="text-[11px] font-bold text-sky-700 mt-2">Đang có ${pendingCount} phiếu chờ trả tiền</p>` : ''}
               ${w.note ? `<p class="text-[11px] text-slate-500 mt-1 italic">${escapeHtml(w.note)}</p>` : ''}
             </div>
-            <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-100">
-              <button onclick="openDebtTxModal('${w.id}', 'muon')" class="py-2 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs">Mượn/Ứng</button>
-              ${midBtn}
-              <button onclick="openDebtHistoryModal('${w.id}')" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">Sổ nợ</button>
+            <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100">
+              <button onclick="openDebtTxModal('${w.id}', 'muon')" class="py-2 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs">Mượn / Ứng</button>
+              <button onclick="openDebtTxModal('${w.id}', 'giu_tien_le_cu')" class="py-2 px-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 font-bold text-xs">${held > 0 ? '+ Thêm tiền lẻ' : 'Nhập tiền lẻ cũ'}</button>
+              ${settleBtn}
+              <button onclick="openDebtHistoryModal('${w.id}')" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">Sổ nợ &amp; lẻ</button>
             </div>
           </div>`;
       }).join('');
       lucide.createIcons();
     }
+
+    window.setWorkerInitType = function(type) {
+      const isChange = type === 'change';
+      const inpType = document.getElementById('wk-init-type');
+      if (inpType) inpType.value = isChange ? 'change' : 'debt';
+      const bDebt = document.getElementById('wk-init-btn-debt');
+      const bChg = document.getElementById('wk-init-btn-change');
+      if (bDebt) bDebt.className = `px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${!isChange ? 'bg-rose-600 text-white' : 'text-slate-600'}`;
+      if (bChg) bChg.className = `px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${isChange ? 'bg-violet-600 text-white' : 'text-slate-600'}`;
+      const hint = document.getElementById('wk-init-debt-hint');
+      if (hint) {
+        hint.textContent = isChange
+          ? 'Nhập số tiền lẻ cũ kho đang giữ của thợ trước khi dùng web (sẽ ghi vào mục Kho giữ tiền lẻ).'
+          : 'Nhập số tiền thợ đang nợ kho trước khi dùng web (0 nếu không có).';
+      }
+    };
 
     window.openWorkerModal = function(workerId = null) {
       const w = workerId ? state.workers.find(x => x.id === workerId) : null;
@@ -5267,7 +5390,9 @@
       document.getElementById('wk-phone').value = w ? (w.phone || '') : '';
       document.getElementById('wk-note').value = w ? (w.note || '') : '';
       document.getElementById('wk-init-debt').value = 0;
+      setWorkerInitType('debt');
       document.getElementById('wk-init-debt-box').classList.toggle('hidden', Boolean(w));
+      document.getElementById('wk-edit-bal-hint')?.classList.toggle('hidden', !w);
       openModal('modal-worker');
     };
 
@@ -5347,24 +5472,38 @@
           refreshAllUI();
           showToast('Đã cập nhật nhân công và đồng bộ tên!');
         } else {
-          const initDebt = Math.max(0, Math.round(Number(document.getElementById('wk-init-debt').value) || 0));
-          const wkData = { name, phone, note, debt: initDebt };
-          if (useLocalFallback) {
-            const wkId = 'loc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
-            state.workers.push({ id: wkId, ...wkData });
-            if (initDebt > 0) {
-              const logId = 'loc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
-              state.debtLogs.push({
-                id: logId,
+          const initAmt = Math.max(0, Math.round(Number(document.getElementById('wk-init-debt').value) || 0));
+          const initType = document.getElementById('wk-init-type')?.value === 'change' ? 'change' : 'debt';
+          const signedInitDebt = initType === 'change' ? -initAmt : initAmt;
+          const wkData = { name, phone, note, debt: signedInitDebt };
+          const makeInitLog = (wkId) => initType === 'change'
+            ? {
+                workerId: wkId,
+                workerName: name,
+                date: getDateStr(0),
+                type: 'giu_tien_le_cu',
+                isOpeningChange: true,
+                amount: initAmt,
+                note: 'Tiền lẻ cũ kho giữ trước khi dùng web',
+                createdAt: Date.now()
+              }
+            : {
                 workerId: wkId,
                 workerName: name,
                 date: getDateStr(0),
                 type: 'muon',
                 isOpeningDebt: true,
-                amount: initDebt,
+                amount: initAmt,
                 note: 'Nợ cũ ban đầu',
                 createdAt: Date.now()
-              });
+              };
+
+          if (useLocalFallback) {
+            const wkId = 'loc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+            state.workers.push({ id: wkId, ...wkData });
+            if (initAmt > 0) {
+              const logId = 'loc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+              state.debtLogs.push({ id: logId, ...makeInitLog(wkId) });
             }
             saveLocalStore();
             refreshAllUI();
@@ -5377,18 +5516,9 @@
             const wkRef = doc(colRef('workers'));
             batch.set(wkRef, wkData);
             let newLogObj = null;
-            if (initDebt > 0) {
+            if (initAmt > 0) {
               const logRef = doc(colRef('debtLogs'));
-              const logData = {
-                workerId: wkRef.id,
-                workerName: name,
-                date: getDateStr(0),
-                type: 'muon',
-                isOpeningDebt: true,
-                amount: initDebt,
-                note: 'Nợ cũ ban đầu',
-                createdAt: Date.now()
-              };
+              const logData = makeInitLog(wkRef.id);
               batch.set(logRef, logData);
               newLogObj = { id: logRef.id, ...logData };
             }
@@ -5452,11 +5582,18 @@
 
       const isBorrow = type === 'muon';
       const isChangePay = type === 'chi_tien_le';
-      const hdrCls = isBorrow ? 'bg-rose-600' : (isChangePay ? 'bg-indigo-600' : 'bg-emerald-600');
-      const btnCls = isBorrow ? 'bg-rose-600 hover:bg-rose-700' : (isChangePay ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-emerald-600 hover:bg-emerald-700');
+      const isAddChange = type === 'giu_tien_le_cu';
+      const hdrCls = isBorrow
+        ? 'bg-rose-600'
+        : (isChangePay ? 'bg-indigo-600' : (isAddChange ? 'bg-violet-600' : 'bg-emerald-600'));
+      const btnCls = isBorrow
+        ? 'bg-rose-600 hover:bg-rose-700'
+        : (isChangePay ? 'bg-indigo-600 hover:bg-indigo-700' : (isAddChange ? 'bg-violet-600 hover:bg-violet-700' : 'bg-emerald-600 hover:bg-emerald-700'));
       const titleTxt = isBorrow
         ? 'Ghi Mượn / Ứng Tiền'
-        : (isChangePay ? 'Chi Trả Tiền Lẻ Cho Thợ' : 'Ghi Trả Nợ Riêng');
+        : (isChangePay
+            ? 'Chi Trả Tiền Lẻ Cho Thợ'
+            : (isAddChange ? 'Nhập Tiền Lẻ Cũ (Kho Giữ Hộ)' : 'Ghi Trả Nợ Riêng'));
 
       document.getElementById('debt-tx-header').className = `px-5 py-4 ${hdrCls} text-white flex items-center justify-between shrink-0`;
       document.getElementById('debt-tx-title').textContent = titleTxt;
@@ -5465,7 +5602,9 @@
       if (noteEl) {
         noteEl.placeholder = isChangePay
           ? 'VD: Thợ lấy hết tiền lẻ tích lũy...'
-          : (isBorrow ? 'VD: Ứng tiền đóng học cho con...' : 'VD: Trả nợ tiền mặt trực tiếp...');
+          : (isAddChange
+              ? 'VD: Tiền lẻ cũ cộng dồn trước khi dùng web...'
+              : (isBorrow ? 'VD: Ứng tiền đóng học cho con...' : 'VD: Trả nợ tiền mặt trực tiếp...'));
       }
 
       renderDebtTxLiveMeta();
@@ -5491,6 +5630,13 @@
         quickBox.innerHTML =
           (changeHeld > 0 ? `<button type="button" onclick="setInputVal('dtx-amount', ${changeHeld})" class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-extrabold">Chi hết (${fmtMoney(changeHeld)})</button>` : '') +
           presets.map(v => `<button type="button" onclick="setInputVal('dtx-amount', ${v})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">${v / 1000}k</button>`).join('');
+      } else if (type === 'giu_tien_le_cu') {
+        quickBox.innerHTML = `
+          <button type="button" onclick="setInputVal('dtx-amount', 10000)" class="px-2.5 py-1 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-800 text-xs font-bold">10k</button>
+          <button type="button" onclick="setInputVal('dtx-amount', 20000)" class="px-2.5 py-1 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-800 text-xs font-bold">20k</button>
+          <button type="button" onclick="setInputVal('dtx-amount', 50000)" class="px-2.5 py-1 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-800 text-xs font-bold">50k</button>
+          <button type="button" onclick="setInputVal('dtx-amount', 100000)" class="px-2.5 py-1 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-800 text-xs font-bold">100k</button>
+          <button type="button" onclick="setInputVal('dtx-amount', 200000)" class="px-2.5 py-1 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-800 text-xs font-bold">200k</button>`;
       } else if (type === 'tra_rieng') {
         const presets = [100000, 200000, 500000].filter(v => v < debtOwed);
         quickBox.innerHTML =
@@ -5517,9 +5663,15 @@
         return;
       }
       const curDebt = Math.round(Number(w.debt) || 0);
-      const delta = type === 'tra_rieng' ? -amt : amt;
+      const delta = (type === 'tra_rieng' || type === 'giu_tien_le_cu') ? -amt : amt;
       const nextDebt = curDebt + delta;
-      if (type === 'muon' && curDebt < 0) {
+      if (type === 'giu_tien_le_cu') {
+        hint.className = 'text-[11px] font-bold mt-2 px-2.5 py-1.5 rounded-lg bg-violet-50 border border-violet-200 text-violet-900';
+        hint.textContent = curDebt > 0
+          ? `Tự cấn trừ vào nợ cũ ${fmtMoney(curDebt)} → Sau khi ghi: ${formatWorkerBalanceShort(nextDebt)}`
+          : `Cộng dồn tiền lẻ kho giữ cho thợ (không ảnh hưởng dòng tiền thu-chi hôm nay) → Sau khi ghi: ${formatWorkerBalanceShort(nextDebt)}`;
+        hint.classList.remove('hidden');
+      } else if (type === 'muon' && curDebt < 0) {
         hint.className = 'text-[11px] font-bold mt-2 px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900';
         hint.textContent = `Tự cấn trừ ${fmtMoney(-curDebt)} tiền lẻ kho đang giữ → Sau giao dịch: ${formatWorkerBalanceShort(nextDebt)}`;
         hint.classList.remove('hidden');
@@ -5572,15 +5724,20 @@
           return;
         }
 
-        const delta = type === 'tra_rieng' ? -amount : amount;
+        const delta = (type === 'tra_rieng' || type === 'giu_tien_le_cu') ? -amount : amount;
         const defaultNote = type === 'muon'
           ? (curDebt < 0 ? `Ứng tiền mặt (tự cấn trừ ${fmtMoney(Math.min(amount, -curDebt))} tiền lẻ kho giữ)` : 'Ứng / mượn tiền mặt')
-          : (type === 'chi_tien_le' ? 'Chi trả tiền lẻ tích lũy cho thợ' : 'Trả nợ tiền mặt trực tiếp');
+          : (type === 'chi_tien_le'
+              ? 'Chi trả tiền lẻ tích lũy cho thợ'
+              : (type === 'giu_tien_le_cu'
+                  ? (curDebt > 0 ? `Tiền lẻ cũ trước khi dùng web (tự cấn trừ ${fmtMoney(Math.min(amount, curDebt))} nợ cũ)` : 'Tiền lẻ cũ kho giữ trước khi dùng web')
+                  : 'Trả nợ tiền mặt trực tiếp'));
         const logData = {
           workerId: w.id,
           workerName: w.name,
           date,
           type,
+          ...(type === 'giu_tien_le_cu' ? { isOpeningChange: true } : {}),
           amount,
           note: note || defaultNote,
           createdAt: Date.now()
@@ -5615,7 +5772,11 @@
         closeModal('modal-debt-tx');
         showToast(type === 'muon'
           ? (curDebt < 0 ? `Đã ghi ứng tiền & tự cấn trừ tiền lẻ (${formatWorkerBalanceShort(targetDebt)})!` : 'Đã ghi nhận mượn tiền!')
-          : (type === 'chi_tien_le' ? 'Đã chi trả tiền lẻ cho thợ!' : 'Đã ghi nhận trả nợ!'));
+          : (type === 'chi_tien_le'
+              ? 'Đã chi trả tiền lẻ cho thợ!'
+              : (type === 'giu_tien_le_cu'
+                  ? `Đã cập nhật tiền lẻ cũ (${formatWorkerBalanceShort(targetDebt)})!`
+                  : 'Đã ghi nhận trả nợ!')));
       });
     };
 
@@ -5651,6 +5812,10 @@
             badge = '<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">Giữ tiền lẻ</span>';
             amtCls = 'text-indigo-700';
             amtTxt = `Kho giữ +${fmtMoney(l.amount)}`;
+          } else if (l.type === 'giu_tien_le_cu') {
+            badge = '<span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 text-[10px] font-extrabold">Tiền lẻ cũ (Nhập tay)</span>';
+            amtCls = 'text-violet-700';
+            amtTxt = `Kho giữ +${fmtMoney(l.amount)}`;
           } else if (l.type === 'tra_tien_le_tu_phieu') {
             badge = '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-extrabold">Trả lẻ kèm phiếu</span>';
             amtCls = 'text-sky-700';
@@ -5661,7 +5826,7 @@
             amtTxt = `Kho trả -${fmtMoney(l.amount)}`;
           }
 
-          const canCancel = l.type === 'muon' || l.type === 'tra_rieng' || l.type === 'chi_tien_le';
+          const canCancel = l.type === 'muon' || l.type === 'tra_rieng' || l.type === 'chi_tien_le' || l.type === 'giu_tien_le_cu';
           return `
             <div class="p-3 rounded-xl border border-slate-200 flex items-start justify-between gap-2">
               <div class="min-w-0">
@@ -5684,18 +5849,20 @@
 
     window.cancelWorkerDebtLog = async function(logId) {
       const log = state.debtLogs.find(x => x.id === logId);
-      if (!log || (log.type !== 'muon' && log.type !== 'tra_rieng' && log.type !== 'chi_tien_le')) return;
+      if (!log || (log.type !== 'muon' && log.type !== 'tra_rieng' && log.type !== 'chi_tien_le' && log.type !== 'giu_tien_le_cu')) return;
       const w = state.workers.find(x => x.id === log.workerId);
       if (!w) return;
 
       const curDebt = Math.round(Number(w.debt) || 0);
       const amt = Math.round(Number(log.amount) || 0);
-      const delta = log.type === 'tra_rieng' ? amt : -amt;
+      const delta = (log.type === 'tra_rieng' || log.type === 'giu_tien_le_cu') ? amt : -amt;
       const previewNext = curDebt + delta;
 
       const titleTxt = log.type === 'muon'
         ? 'Hủy khoản mượn / ứng này?'
-        : (log.type === 'chi_tien_le' ? 'Hủy khoản chi trả tiền lẻ này?' : 'Hủy khoản trả nợ riêng này?');
+        : (log.type === 'chi_tien_le'
+            ? 'Hủy khoản chi trả tiền lẻ này?'
+            : (log.type === 'giu_tien_le_cu' ? 'Hủy khoản tiền lẻ cũ đã nhập này?' : 'Hủy khoản trả nợ riêng này?'));
       const ok = await showConfirm(
         titleTxt,
         `Xóa mục ${fmtMoney(amt)} ngày ${fmtDateVN(log.date)}. Số dư của ${w.name} sẽ đổi từ ${formatWorkerBalanceShort(curDebt)} → ${formatWorkerBalanceShort(previewNext)}.`
@@ -5706,7 +5873,7 @@
         const liveLog = state.debtLogs.find(x => x.id === logId);
         const liveW = state.workers.find(x => x.id === log.workerId);
         if (!liveLog || !liveW) return;
-        const liveDelta = liveLog.type === 'tra_rieng' ? amt : -amt;
+        const liveDelta = (liveLog.type === 'tra_rieng' || liveLog.type === 'giu_tien_le_cu') ? amt : -amt;
         const targetDebt = Math.round(Number(liveW.debt) || 0) + liveDelta;
 
         if (!useLocalFallback) {
@@ -5856,7 +6023,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v17_3_prod',
+        version: 'v17_6_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -6150,7 +6317,7 @@
         const slipIdSet = new Set(slips.map(s => s.id));
         const debtLogs = state.debtLogs.filter(l => {
           if (l.slipId && slipIdSet.has(l.slipId)) return true;
-          if (includeLogs && inRange(l.date) && (l.type === 'muon' || l.type === 'tra_rieng' || l.type === 'chi_tien_le')) return true;
+          if (includeLogs && inRange(l.date) && (l.type === 'muon' || l.type === 'tra_rieng' || l.type === 'chi_tien_le' || l.type === 'giu_tien_le_cu')) return true;
           return false;
         });
 
@@ -6171,7 +6338,7 @@
             const amt = Math.round(Number(l.amount) || 0);
             if (l.type === 'muon' || l.type === 'chi_tien_le') {
               workerDebtDelta[l.workerId] = (workerDebtDelta[l.workerId] || 0) - amt;
-            } else if (l.type === 'tra_rieng') {
+            } else if (l.type === 'tra_rieng' || l.type === 'giu_tien_le_cu') {
               workerDebtDelta[l.workerId] = (workerDebtDelta[l.workerId] || 0) + amt;
             }
           }
@@ -6904,7 +7071,7 @@
         .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0));
       const totalDebt = unpaidOrders.reduce((s, o) => s + getOrderCarrierRemain(o), 0);
       const totalKgUnpaid = Math.round(unpaidOrders.reduce((s, o) => s + (Number(o.totalKg) || 0), 0) * 100) / 100;
-      const totalBagsUnpaid = unpaidOrders.reduce((s, o) => s + (Number(o.totalBags) || 0), 0);
+      const totalBagsUnpaid = unpaidOrders.reduce((s, o) => s + getOrderTotalBags(o), 0);
       return { key, unpaidOrders, totalDebt, totalKgUnpaid, totalBagsUnpaid };
     }
 
@@ -7184,11 +7351,76 @@
       return true;
     }
 
+    function getItemStdBagCount(it) {
+      if (!it || it.packType === 'le') return 0;
+      return Math.max(0, Math.floor(Number(it.bagCount) || 0));
+    }
+
+    function getItemLooseKg(it) {
+      if (!it) return 0;
+      return it.packType === 'le'
+        ? Math.max(0, Number(it.totalKg) || Number(it.looseKg) || 0)
+        : Math.max(0, Number(it.looseKg) || 0);
+    }
+
+    function getItemLooseBagCount(it) {
+      const lKg = getItemLooseKg(it);
+      if (lKg <= 0) return 0;
+      if (it.looseKgExpr !== undefined && String(it.looseKgExpr).trim()) {
+        const d = parseWeightDetails(it.looseKgExpr);
+        if (d.count > 0) return d.count;
+      }
+      if (Number(it.looseBagCount) > 0) return Math.floor(Number(it.looseBagCount));
+      return 1;
+    }
+
+    function getItemTotalBags(it) {
+      return getItemStdBagCount(it) + getItemLooseBagCount(it);
+    }
+
+    function getOrderTotalBags(order) {
+      if (Array.isArray(order?.items) && order.items.length > 0) {
+        return order.items.reduce((sum, it) => sum + getItemTotalBags(it), 0);
+      }
+      return Math.max(0, Math.floor(Number(order?.totalBags) || 0));
+    }
+
+    function formatOrderItemPackText(it) {
+      const stdBags = getItemStdBagCount(it);
+      const looseKg = getItemLooseKg(it);
+      const looseBags = getItemLooseBagCount(it);
+      const totalKg = Number(it.totalKg) || 0;
+
+      if (stdBags > 0 && looseBags > 0) {
+        const looseStr = looseBags === 1
+          ? `1 bọc lẻ ${fmtKg(looseKg)}kg`
+          : `${looseBags} bọc lẻ ${fmtKg(looseKg)}kg`;
+        return `${stdBags} bọc ${it.packType}kg + ${looseStr} (${fmtKg(totalKg)} kg)`;
+      }
+      if (stdBags > 0) {
+        return `${stdBags} bọc ${it.packType}kg (${fmtKg(totalKg)} kg)`;
+      }
+      if (looseBags > 0) {
+        if (looseBags === 1) {
+          return `1 bọc lẻ ${fmtKg(totalKg)}kg`;
+        }
+        const expr = String(it.looseKgExpr || '').trim();
+        const showExpr = expr && expr.includes('+');
+        return showExpr
+          ? `${looseBags} bọc lẻ ${expr} (${fmtKg(totalKg)} kg)`
+          : `${looseBags} bọc lẻ (${fmtKg(totalKg)} kg)`;
+      }
+      return `${fmtKg(totalKg)} kg`;
+    }
+
     function formatOrderItemLine(it) {
-      const packStr = it.packType === 'le'
-        ? `${fmtKg(it.totalKg)} kg lẻ`
-        : `${it.bagCount || 0} bọc ${it.packType}kg${(Number(it.looseKg) || 0) > 0 ? ` + ${fmtKg(it.looseKg)}kg lẻ` : ''} (${fmtKg(it.totalKg)} kg)`;
-      return `${escapeHtml(it.productName)}: ${packStr}`;
+      return `${escapeHtml(it.productName)}: ${escapeHtml(formatOrderItemPackText(it))}`;
+    }
+
+    function getSortedPackBagSizes(bagsObj) {
+      return Object.keys(bagsObj || {})
+        .filter(sz => (Number(bagsObj[sz]) || 0) > 0)
+        .sort((a, b) => (Number(b) || 0) - (Number(a) || 0) || a.localeCompare(b));
     }
 
     function renderSalesOrdersTab() {
@@ -7225,18 +7457,22 @@
         if (state.salesStage === 'cho_thu') {
           const byCust = {};
           for (const o of state.salesOrders) {
-            if (o.status === 'cho_thu') {
-              if (!byCust[o.customerId]) byCust[o.customerId] = { name: getCustomerDisplayName(o), count: 0, remain: 0 };
+            if (o.status === 'cho_thu' && state.customers.some(c => c.id === o.customerId)) {
+              if (!byCust[o.customerId]) byCust[o.customerId] = { name: getCustomerDisplayName(o), count: 0 };
               byCust[o.customerId].count++;
-              byCust[o.customerId].remain += Math.max(0, (Number(o.customerReceivable) || 0) - (Number(o.paidAmount) || 0));
             }
           }
-          const multi = Object.entries(byCust).filter(([, g]) => g.count >= 2);
+          const multi = Object.entries(byCust)
+            .map(([cid, g]) => {
+              const st = getCustomerDebtStats(cid);
+              return [cid, { ...g, openingRemain: st.openingRemain, totalDebt: st.totalDebt }];
+            })
+            .filter(([, g]) => g.totalDebt > 0 && (g.count >= 2 || (g.count >= 1 && g.openingRemain > 0)));
           if (multi.length > 0) {
             batchBanner.classList.remove('hidden');
             batchBtns.innerHTML = multi.map(([cid, g]) => `
               <button onclick="openCustPayModal('${cid}')" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5">
-                <span>${escapeHtml(g.name)} (${g.count} đơn • Còn ${fmtMoney(g.remain)})</span>
+                <span>${escapeHtml(g.name)} (${g.count} đơn${g.openingRemain > 0 ? ' + nợ cũ' : ''} • Tổng ${fmtMoney(g.totalDebt)})</span>
               </button>`).join('');
           } else {
             batchBanner.classList.add('hidden');
@@ -7281,16 +7517,17 @@
             for (const it of (o.items || [])) {
               if (!packAgg[it.productKey]) {
                 const pInfo = getProductInfo(it.productKey);
-                packAgg[it.productKey] = { name: pInfo.name, color: pInfo.color, bags: { '20': 0, '30': 0, '35': 0 }, looseKg: 0, totalKg: 0 };
+                packAgg[it.productKey] = { name: pInfo.name, color: pInfo.color, bags: {}, looseBags: 0, looseKg: 0, totalKg: 0 };
               }
               const pa = packAgg[it.productKey];
-              if (it.packType !== 'le' && (Number(it.bagCount) || 0) > 0) {
-                pa.bags[it.packType] = (pa.bags[it.packType] || 0) + Number(it.bagCount);
+              const stdB = getItemStdBagCount(it);
+              if (stdB > 0) {
+                pa.bags[it.packType] = (pa.bags[it.packType] || 0) + stdB;
               }
-              if (it.packType === 'le') {
-                pa.looseKg += Number(it.totalKg) || 0;
-              } else if ((Number(it.looseKg) || 0) > 0) {
-                pa.looseKg += Number(it.looseKg) || 0;
+              const lKg = getItemLooseKg(it);
+              if (lKg > 0) {
+                pa.looseBags += getItemLooseBagCount(it);
+                pa.looseKg += lKg;
               }
               pa.totalKg += Number(it.totalKg) || 0;
             }
@@ -7300,10 +7537,10 @@
             packBanner.classList.remove('hidden');
             packList.innerHTML = packEntries.map(pa => {
               const parts = [];
-              ['35', '30', '20'].forEach(sz => {
-                if (pa.bags[sz] > 0) parts.push(`<b>${pa.bags[sz]}</b> bọc ${sz}kg`);
+              getSortedPackBagSizes(pa.bags).forEach(sz => {
+                parts.push(`<b>${pa.bags[sz]}</b> bọc ${escapeHtml(sz)}kg`);
               });
-              if (pa.looseKg > 0) parts.push(`<b>${fmtKg(pa.looseKg)}kg</b> lẻ`);
+              if (pa.looseKg > 0) parts.push(`<b>${pa.looseBags}</b> bọc lẻ (${fmtKg(pa.looseKg)}kg)`);
               return `
                 <div class="bg-white rounded-xl border border-emerald-200 px-3 py-2 flex items-center justify-between gap-2 text-xs">
                   <div class="min-w-0">
@@ -7328,7 +7565,7 @@
       if (summaryBar) {
         if (filtered.length > 0) {
           summaryBar.classList.remove('hidden');
-          const sumBags = filtered.reduce((s, o) => s + (Number(o.totalBags) || 0), 0);
+          const sumBags = filtered.reduce((s, o) => s + getOrderTotalBags(o), 0);
           const sumKg = filtered.reduce((s, o) => s + (Number(o.totalKg) || 0), 0);
           const sumRecv = filtered.reduce((s, o) => s + (Number(o.customerReceivable) || 0), 0);
           const sumRemain = filtered.reduce((s, o) => s + Math.max(0, (Number(o.customerReceivable) || 0) - (Number(o.paidAmount) || 0)), 0);
@@ -7466,7 +7703,7 @@
                   <p class="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-1.5">
                     <span>${fmtDateVN(o.date)}</span>
                     <span>&bull;</span>
-                    <span class="font-bold text-slate-700">${o.totalBags || 0} bọc / ${fmtKg(o.totalKg)} kg</span>
+                    <span class="font-bold text-slate-700">${getOrderTotalBags(o)} bọc / ${fmtKg(o.totalKg)} kg</span>
                     ${o.vehicleName ? `<span>&bull;</span><span class="font-semibold text-lotus-700">Xe: ${escapeHtml(o.vehicleName)}</span>` : ''}
                   </p>
                 </div>
@@ -7521,16 +7758,20 @@
       const packAgg = {};
       let sumBags = 0, sumKg = 0;
       for (const o of filtered) {
-        sumBags += Number(o.totalBags) || 0;
+        sumBags += getOrderTotalBags(o);
         sumKg += Number(o.totalKg) || 0;
         for (const it of (o.items || [])) {
           if (!packAgg[it.productKey]) {
-            packAgg[it.productKey] = { name: getProductInfo(it.productKey).name, bags: { '20': 0, '30': 0, '35': 0 }, looseKg: 0, totalKg: 0 };
+            packAgg[it.productKey] = { name: getProductInfo(it.productKey).name, bags: {}, looseBags: 0, looseKg: 0, totalKg: 0 };
           }
           const pa = packAgg[it.productKey];
-          if (it.packType !== 'le' && (Number(it.bagCount) || 0) > 0) pa.bags[it.packType] = (pa.bags[it.packType] || 0) + Number(it.bagCount);
-          if (it.packType === 'le') pa.looseKg += Number(it.totalKg) || 0;
-          else if ((Number(it.looseKg) || 0) > 0) pa.looseKg += Number(it.looseKg) || 0;
+          const stdB = getItemStdBagCount(it);
+          if (stdB > 0) pa.bags[it.packType] = (pa.bags[it.packType] || 0) + stdB;
+          const lKg = getItemLooseKg(it);
+          if (lKg > 0) {
+            pa.looseBags += getItemLooseBagCount(it);
+            pa.looseKg += lKg;
+          }
           pa.totalKg += Number(it.totalKg) || 0;
         }
       }
@@ -7541,19 +7782,15 @@
       ];
       for (const pa of Object.values(packAgg)) {
         const parts = [];
-        ['35', '30', '20'].forEach(sz => { if (pa.bags[sz] > 0) parts.push(`${pa.bags[sz]} bọc ${sz}kg`); });
-        if (pa.looseKg > 0) parts.push(`${fmtKg(pa.looseKg)}kg lẻ`);
+        getSortedPackBagSizes(pa.bags).forEach(sz => { parts.push(`${pa.bags[sz]} bọc ${sz}kg`); });
+        if (pa.looseKg > 0) parts.push(`${pa.looseBags} bọc lẻ (${fmtKg(pa.looseKg)}kg)`);
         lines.push(`• ${pa.name}: ${parts.join(' + ')} (= ${fmtKg(pa.totalKg)} kg)`);
       }
       lines.push('------------------------');
       lines.push('CHI TIẾT THEO MỐI / XE:');
       for (const o of filtered) {
         const veh = o.vehicleName ? ` [Xe: ${o.vehicleName}]` : '';
-        const itemDesc = (o.items || []).map(it =>
-          it.packType === 'le'
-            ? `${it.productName} ${fmtKg(it.totalKg)}kg`
-            : `${it.productName} ${it.bagCount}b(${it.packType}kg)${it.looseKg > 0 ? `+${fmtKg(it.looseKg)}kg` : ''}`
-        ).join(', ');
+        const itemDesc = (o.items || []).map(it => `${it.productName} ${formatOrderItemPackText(it)}`).join(', ');
         lines.push(`- ${getCustomerDisplayName(o)}${veh}: ${itemDesc}`);
       }
       await copyTextToClipboard(lines.join('\n'), 'Đã chép danh sách đóng hàng! Dán vào Zalo cho kho.');
@@ -7568,28 +7805,7 @@
         </button>`).join('');
     }
 
-    window.openSalesOrderModal = function(orderId = null, duplicateFromId = null) {
-      if (state.customers.length === 0) {
-        showToast('Vui lòng thêm ít nhất 1 mối mua (Khách hàng) trước!', 'error');
-        switchTab('sales_customers');
-        openCustomerModal();
-        return;
-      }
-
-      const sourceOrder = duplicateFromId
-        ? state.salesOrders.find(o => o.id === duplicateFromId)
-        : (orderId ? state.salesOrders.find(o => o.id === orderId) : null);
-      const isDuplicate = Boolean(duplicateFromId && sourceOrder);
-      const order = isDuplicate ? null : sourceOrder;
-      state.editingOrder = order;
-
-      document.getElementById('modal-so-title').textContent = isDuplicate
-        ? `Nhân Bản Đơn Mới • ${getCustomerDisplayName(sourceOrder)}`
-        : (order ? `Sửa Đơn Hàng • ${getCustomerDisplayName(order)}` : 'Tạo Đơn Bán Hàng Mới');
-
-      populateSalesSelects();
-      renderSalesOrderProductChips();
-
+    function applySalesOrderLockUI(order) {
       const soCustEl = document.getElementById('so-customer');
       const lockCust = Boolean(order && (Number(order.paidAmount) || 0) > 0);
       if (soCustEl) {
@@ -7615,31 +7831,69 @@
           lockNote.classList.add('hidden');
         }
       }
+    }
+
+    window.openSalesOrderModal = function(orderId = null, duplicateFromId = null) {
+      if (state.customers.length === 0) {
+        showToast('Vui lòng thêm ít nhất 1 mối mua (Khách hàng) trước!', 'error');
+        switchTab('sales_customers');
+        openCustomerModal();
+        return;
+      }
+
+      const sourceOrder = duplicateFromId
+        ? state.salesOrders.find(o => o.id === duplicateFromId)
+        : (orderId ? state.salesOrders.find(o => o.id === orderId) : null);
+      const isDuplicate = Boolean(duplicateFromId && sourceOrder);
+      const order = isDuplicate ? null : sourceOrder;
+      state.editingOrder = order;
+
+      document.getElementById('modal-so-title').textContent = isDuplicate
+        ? `Nhân Bản Đơn Mới • ${getCustomerDisplayName(sourceOrder)}`
+        : (order ? `Sửa Đơn Hàng • ${getCustomerDisplayName(order)}` : 'Tạo Đơn Bán Hàng Mới');
+
+      populateSalesSelects();
+      renderSalesOrderProductChips();
+
+      applySalesOrderLockUI(order);
 
       const actionBox = document.getElementById('so-action-buttons');
       if (sourceOrder) {
         document.getElementById('so-date').value = isDuplicate ? getDateStr(0) : sourceOrder.date;
-        if (state.customers.some(c => c.id === sourceOrder.customerId)) {
+        const origCustExists = state.customers.some(c => c.id === sourceOrder.customerId);
+        if (origCustExists) {
           document.getElementById('so-customer').value = sourceOrder.customerId;
         } else {
           document.getElementById('so-customer').selectedIndex = 0;
         }
-        document.getElementById('so-vehicle').value = sourceOrder.vehicleName || '';
-        syncVehicleSelectFromInput('so-vehicle', 'so-vehicle-select');
         document.getElementById('so-note').value = isDuplicate ? '' : (sourceOrder.note || '');
         setSalesOrderSource(sourceOrder.orderSource || 'khach_dat');
         setSalesShippingPayer(sourceOrder.shippingPayer || 'khach');
         setSalesShippingMode(sourceOrder.shippingCalcMode || 'per_kg');
-        document.getElementById('so-ship-rate').value = sourceOrder.shippingRatePerKg || 0;
-        document.getElementById('so-ship-flat').value = sourceOrder.shippingCalcMode === 'flat' ? (sourceOrder.shippingFee || 0) : 0;
 
-        state.soItems = (sourceOrder.items || []).map(it => ({
-          productKey: it.productKey,
-          packType: it.packType || '30',
-          bagCount: it.bagCount || 0,
-          looseKgExpr: it.looseKgExpr !== undefined ? it.looseKgExpr : (it.packType === 'le' ? String(it.totalKg || '') : (it.looseKg ? String(it.looseKg) : '')),
-          unitPrice: (it.unitPrice !== undefined && it.unitPrice !== null) ? Number(it.unitPrice) : getDefaultSalePrice(it.productKey)
-        }));
+        state.soItems = (sourceOrder.items || []).map(it => {
+          const savedExpr = String(it.looseKgExpr ?? '').trim();
+          const fallbackExpr = it.packType === 'le'
+            ? (Number(it.totalKg) > 0 ? String(it.totalKg) : (Number(it.looseKg) > 0 ? String(it.looseKg) : ''))
+            : (Number(it.looseKg) > 0 ? String(it.looseKg) : '');
+          return {
+            productKey: it.productKey,
+            packType: it.packType || '30',
+            bagCount: it.bagCount || 0,
+            looseKgExpr: savedExpr || fallbackExpr,
+            unitPrice: (it.unitPrice !== undefined && it.unitPrice !== null) ? Number(it.unitPrice) : getDefaultSalePrice(it.productKey)
+          };
+        });
+
+        if (isDuplicate && !origCustExists) {
+          onSalesOrderCustomerChange();
+          showToast('Khách hàng cũ đã bị xóa — đã chọn mối đầu danh sách cùng xe mặc định, vui lòng kiểm tra lại!', 'info');
+        } else {
+          document.getElementById('so-vehicle').value = sourceOrder.vehicleName || '';
+          syncVehicleSelectFromInput('so-vehicle', 'so-vehicle-select');
+          document.getElementById('so-ship-rate').value = sourceOrder.shippingRatePerKg || 0;
+          document.getElementById('so-ship-flat').value = sourceOrder.shippingCalcMode === 'flat' ? (sourceOrder.shippingFee || 0) : 0;
+        }
 
         if (order && order.status === 'cho_thu') {
           actionBox.className = 'flex justify-end gap-2';
@@ -7881,6 +8135,8 @@
       const looseKg = looseDetails.total;
       const bagSize = item.packType === 'le' ? 0 : Number(item.packType) || 30;
       const bagCount = item.packType === 'le' ? 0 : Math.max(0, Math.floor(Number(item.bagCount) || 0));
+      const looseBagCount = looseKg > 0 ? Math.max(1, looseDetails.count) : 0;
+      const totalBagCount = bagCount + looseBagCount;
       const totalKg = Math.round(Number((bagCount * bagSize + looseKg).toFixed(4)) * 100) / 100;
       const unitPrice = Math.max(0, Math.round(Number(item.unitPrice) || 0));
       const subtotal = calcLineMoney(totalKg, unitPrice);
@@ -7889,6 +8145,8 @@
         productName: p.name,
         packType: item.packType,
         bagCount,
+        looseBagCount,
+        totalBagCount,
         looseKg,
         looseKgExpr: item.looseKgExpr || '',
         totalKg,
@@ -7959,7 +8217,7 @@
                 </div>
               `}
               <div class="${isLe ? 'col-span-2 sm:col-span-2' : 'col-span-2 sm:col-span-1'}">
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">Giá bán (đ/kg) • <span id="so-row-kg-${idx}" class="text-lotus-700">${fmtKg(m.totalKg)}kg</span></label>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">Giá bán (đ/kg) • <span id="so-row-kg-${idx}" class="text-lotus-700">${m.totalBagCount} bọc / ${fmtKg(m.totalKg)}kg</span></label>
                 <input type="number" inputmode="numeric" min="0" step="1" value="${it.unitPrice}" oninput="updateSalesOrderItem(${idx}, 'unitPrice', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm" />
                 ${showLastPriceHint ? `<button type="button" onclick="applySalesItemPrice(${idx}, ${lastCustPrice})" class="mt-1 text-[11px] font-extrabold text-sky-700 hover:underline">↳ Dùng giá gần nhất khách này: ${fmtMoney(lastCustPrice)}</button>` : ''}
               </div>
@@ -7971,17 +8229,19 @@
 
     window.updateSalesOrderPreview = function() {
       let totalBags = 0, totalKg = 0, goodsTotal = 0;
+      let hasInvalidLoose = false;
       state.soItems.forEach((it, idx) => {
         const m = computeOrderItemMetrics(it);
-        totalBags += m.bagCount;
+        totalBags += m.totalBagCount;
         totalKg += m.totalKg;
         goodsTotal += m.subtotal;
         const looseBad = parseWeightDetails(it.looseKgExpr).hasInvalid;
+        if (looseBad) hasInvalidLoose = true;
         const subEl = document.getElementById(`so-row-sub-${idx}`);
         const kgEl = document.getElementById(`so-row-kg-${idx}`);
         if (subEl) subEl.textContent = looseBad ? 'Lỗi số!' : fmtMoney(m.subtotal);
         if (kgEl) {
-          kgEl.textContent = looseBad ? 'Sai định dạng!' : `${fmtKg(m.totalKg)}kg`;
+          kgEl.textContent = looseBad ? 'Sai định dạng!' : `${m.totalBagCount} bọc / ${fmtKg(m.totalKg)}kg`;
           kgEl.className = looseBad ? 'text-rose-600 font-black' : 'text-lotus-700';
         }
       });
@@ -8007,6 +8267,43 @@
             : 'Phí xe (Khách tự trả tài xế — ko cộng HĐ, ko nợ xe):');
       document.getElementById('so-prev-ship').textContent = fmtMoney(shippingFee);
       document.getElementById('so-prev-total').textContent = fmtMoney(customerReceivable);
+
+      // Cảnh báo trực tiếp & khóa nút Lưu nếu số liệu không hợp lệ hoặc thấp hơn mức đã thu/đã trả xe
+      const liveOrd = state.editingOrder ? (state.salesOrders.find(x => x.id === state.editingOrder.id) || state.editingOrder) : null;
+      const livePaid = liveOrd ? Math.max(0, Number(liveOrd.paidAmount) || 0) : 0;
+      const liveShipPaid = liveOrd ? Math.max(0, Number(liveOrd.shippingPaidAmount) || 0) : 0;
+      let errMsg = '';
+      if (hasInvalidLoose) {
+        errMsg = 'Có dòng sản phẩm nhập số ký lẻ sai định dạng (chỉ nhập số, dấu chấm và dấu +)!';
+      } else if (livePaid > 0 && customerReceivable < livePaid) {
+        errMsg = `Tổng hóa đơn mới (${fmtMoney(customerReceivable)}) nhỏ hơn số tiền khách đã gối đầu (${fmtMoney(livePaid)})!`;
+      } else if (liveShipPaid > 0 && state.soShippingPayer === 'khach_tu_tra') {
+        errMsg = `Đơn đã trả nhà xe ${fmtMoney(liveShipPaid)}, không thể đổi sang "Khách tự trả tài xế"!`;
+      } else if (liveShipPaid > 0 && shippingFee < liveShipPaid) {
+        errMsg = `Phí xe mới (${fmtMoney(shippingFee)}) nhỏ hơn số tiền đã trả nhà xe (${fmtMoney(liveShipPaid)})!`;
+      }
+
+      const warnEl = document.getElementById('so-edit-warning');
+      const warnTxt = document.getElementById('so-edit-warning-text');
+      if (warnEl && warnTxt) {
+        if (errMsg) {
+          warnTxt.textContent = errMsg;
+          warnEl.classList.remove('hidden');
+        } else {
+          warnEl.classList.add('hidden');
+        }
+      }
+      if (!actionLocks.has('save_sales_order')) {
+        const hasErr = Boolean(errMsg);
+        ['btn-so-draft', 'btn-so-deliver'].forEach(bid => {
+          const b = document.getElementById(bid);
+          if (b) {
+            b.disabled = hasErr;
+            b.classList.toggle('opacity-50', hasErr);
+            b.classList.toggle('cursor-not-allowed', hasErr);
+          }
+        });
+      }
     };
 
     window.handleSaveSalesOrder = async function(targetStatus) {
@@ -8036,7 +8333,7 @@
         if (!okZero) return;
       }
 
-      const totalBags = computedItems.reduce((s, i) => s + i.bagCount, 0);
+      const totalBags = computedItems.reduce((s, i) => s + i.totalBagCount, 0);
       const totalKg = Math.round(computedItems.reduce((s, i) => s + i.totalKg, 0) * 100) / 100;
       const goodsTotal = computedItems.reduce((s, i) => s + i.subtotal, 0);
 
@@ -8229,7 +8526,7 @@
       if (!o || o.status !== 'dat_hang') return;
       const ok = await showConfirm(
         'Chốt lên xe giao đơn này?',
-        `Đơn ${getCustomerDisplayName(o)} (${o.totalBags} bọc / ${fmtKg(o.totalKg)} kg - ${fmtMoney(o.customerReceivable)}) sẽ chuyển sang mục "Lên xe / Chờ thu".`
+        `Đơn ${getCustomerDisplayName(o)} (${getOrderTotalBags(o)} bọc / ${fmtKg(o.totalKg)} kg - ${fmtMoney(o.customerReceivable)}) sẽ chuyển sang mục "Lên xe / Chờ thu".`
       );
       if (!ok) return;
       await withActionLock('deliver_so_' + orderId, null, async () => {
@@ -8597,7 +8894,7 @@
               <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCustPayOrder('${o.id}')" class="rounded text-sky-600 shrink-0" />
               <div class="min-w-0">
                 <span class="font-extrabold text-slate-800">${fmtDateVN(o.date)}</span>
-                <span class="text-slate-500">• ${o.totalBags} bọc / ${fmtKg(o.totalKg)}kg</span>
+                <span class="text-slate-500">• ${getOrderTotalBags(o)} bọc / ${fmtKg(o.totalKg)}kg</span>
                 ${o.paidAmount > 0 ? `<span class="text-amber-700 font-bold"> (đã trả ${fmtMoney(o.paidAmount)})</span>` : ''}
               </div>
             </div>
@@ -9156,7 +9453,7 @@
       const prodAgg = {};
 
       for (const o of selected) {
-        totalBags += Number(o.totalBags) || 0;
+        totalBags += getOrderTotalBags(o);
         totalKg += Number(o.totalKg) || 0;
         totalGoods += Number(o.goodsTotal) || 0;
         if (o.shippingPayer === 'khach') totalShipCust += Number(o.shippingFee) || 0;
@@ -9165,7 +9462,7 @@
         totalPaidSelected += o.status === 'da_thu' ? oRecv : Math.min(oRecv, Math.max(0, Number(o.paidAmount) || 0));
         for (const it of (o.items || [])) {
           if (!prodAgg[it.productKey]) prodAgg[it.productKey] = { name: it.productName, bags: 0, kg: 0, amount: 0 };
-          prodAgg[it.productKey].bags += Number(it.bagCount) || 0;
+          prodAgg[it.productKey].bags += getItemTotalBags(it);
           prodAgg[it.productKey].kg += Number(it.totalKg) || 0;
           prodAgg[it.productKey].amount += Number(it.subtotal) || 0;
         }
@@ -9304,10 +9601,7 @@
 
         lines.push(`📅 ${fmtDateVN(o.date)}${o.vehicleName ? ` (Xe: ${o.vehicleName})` : ''}:`);
         for (const it of (o.items || [])) {
-          const packStr = it.packType === 'le'
-            ? `${fmtKg(it.totalKg)}kg lẻ`
-            : `${it.bagCount} bọc ${it.packType}kg${it.looseKg > 0 ? ` + ${fmtKg(it.looseKg)}kg` : ''} (${fmtKg(it.totalKg)}kg)`;
-          lines.push(`  • ${it.productName}: ${packStr} × ${fmtMoney(it.unitPrice)} = ${fmtMoney(it.subtotal)}`);
+          lines.push(`  • ${it.productName}: ${formatOrderItemPackText(it)} × ${fmtMoney(it.unitPrice)} = ${fmtMoney(it.subtotal)}`);
           if (!prodAgg[it.productKey]) prodAgg[it.productKey] = { name: it.productName, kg: 0, amount: 0 };
           prodAgg[it.productKey].kg += Number(it.totalKg) || 0;
           prodAgg[it.productKey].amount += Number(it.subtotal) || 0;
@@ -9370,14 +9664,11 @@
       ];
       let totalBags = 0, totalKg = 0;
       for (const o of selected) {
-        totalBags += Number(o.totalBags) || 0;
+        totalBags += getOrderTotalBags(o);
         totalKg += Number(o.totalKg) || 0;
         lines.push(`📅 ${fmtDateVN(o.date)}${o.vehicleName ? ` • Xe: ${o.vehicleName}` : ''}:`);
         for (const it of (o.items || [])) {
-          const packStr = it.packType === 'le'
-            ? `${fmtKg(it.totalKg)}kg lẻ`
-            : `${it.bagCount} bọc ${it.packType}kg${it.looseKg > 0 ? ` + ${fmtKg(it.looseKg)}kg lẻ` : ''} (${fmtKg(it.totalKg)}kg)`;
-          lines.push(`  • ${it.productName}: ${packStr}`);
+          lines.push(`  • ${it.productName}: ${formatOrderItemPackText(it)}`);
         }
         if (o.note) lines.push(`  Ghi chú: ${o.note}`);
       }
@@ -9526,19 +9817,31 @@
       const defaultFlatFee = Math.max(0, Math.round(Number(document.getElementById('veh-flat').value) || 0));
       const note = document.getElementById('veh-note').value.trim();
       if (!name) return;
-      if (normalizeVehicleKey(name) === '__none__') {
+      const newVehKey = normalizeVehicleKey(name);
+      if (newVehKey === '__none__') {
         showToast('Tên nhà xe không hợp lệ vì trùng khóa mặc định hệ thống! Vui lòng đặt tên khác.', 'error');
+        return;
+      }
+
+      const dupKey = state.vehicles.find(v => v.id !== id && normalizeVehicleKey(v.name) === newVehKey);
+      if (dupKey) {
+        showToast(`Nhà xe "${dupKey.name}" đã tồn tại! Không thể lưu trùng tên để tránh trùng lặp sổ công nợ cước xe.`, 'error');
         return;
       }
 
       const dup = state.vehicles.find(v => v.id !== id && normalizeVN(v.name) === normalizeVN(name));
       if (dup) {
-        const okDup = await showConfirm('Trùng tên nhà xe?', `Đã có nhà xe "${dup.name}" trong danh sách. Bạn vẫn muốn lưu?`);
+        const okDup = await showConfirm('Tên nhà xe gần giống nhau?', `Trong sổ đã có nhà xe "${dup.name}" (chỉ khác dấu tiếng Việt). Bạn có chắc đây là 2 nhà xe khác nhau không?`);
         if (!okDup) return;
       }
 
       const retTarget = state.vehicleReturnTarget;
       await withActionLock('save_vehicle', 'btn-save-vehicle', async () => {
+        const liveDupKey = state.vehicles.find(v => v.id !== id && normalizeVehicleKey(v.name) === newVehKey);
+        if (liveDupKey) {
+          showToast(`Nhà xe "${liveDupKey.name}" vừa được tạo trên thiết bị khác!`, 'error');
+          return;
+        }
         if (id) {
           const prevV = state.vehicles.find(x => x.id === id);
           if (!prevV) {
@@ -9729,7 +10032,7 @@
                   ${payerTag}
                 </div>
                 <div class="text-[11px] text-slate-500">
-                  ${o.totalBags || 0} bọc / <b>${fmtKg(o.totalKg)} kg</b> (${o.shippingCalcMode === 'per_kg' ? `${fmtMoney(o.shippingRatePerKg)}/kg` : 'Trọn gói'})${paid > 0 ? ` • <span class="text-sky-700 font-bold">đã trả ${fmtMoney(paid)}</span>` : ''}
+                  ${getOrderTotalBags(o)} bọc / <b>${fmtKg(o.totalKg)} kg</b> (${o.shippingCalcMode === 'per_kg' ? `${fmtMoney(o.shippingRatePerKg)}/kg` : 'Trọn gói'})${paid > 0 ? ` • <span class="text-sky-700 font-bold">đã trả ${fmtMoney(paid)}</span>` : ''}
                 </div>
               </div>
             </div>
@@ -10199,7 +10502,7 @@
 
       let totalBags = 0, totalKg = 0, totalPayable = 0, totalPaidSel = 0, totalSelfPaid = 0;
       const rowsHtml = selected.map((o, idx) => {
-        totalBags += Number(o.totalBags) || 0;
+        totalBags += getOrderTotalBags(o);
         totalKg += Number(o.totalKg) || 0;
         const owes = isWarehouseOwesCarrier(o);
         const fee = Number(o.shippingFee) || 0;
@@ -10218,7 +10521,7 @@
           <tr class="border-b border-slate-200 align-top">
             <td class="py-2 pr-2 font-bold text-slate-700 whitespace-nowrap">${idx + 1}. ${fmtDateVN(o.date)}</td>
             <td class="py-2 pr-2 font-semibold text-slate-900">${escapeHtml(getCustomerDisplayName(o))}</td>
-            <td class="py-2 pr-2 text-right whitespace-nowrap">${o.totalBags || 0} bọc / <b>${fmtKg(o.totalKg)} kg</b></td>
+            <td class="py-2 pr-2 text-right whitespace-nowrap">${getOrderTotalBags(o)} bọc / <b>${fmtKg(o.totalKg)} kg</b></td>
             <td class="py-2 pr-2 text-right whitespace-nowrap text-slate-600">${rateTxt}</td>
             <td class="py-2 pr-2 text-right font-extrabold whitespace-nowrap">${owes ? fmtMoney(fee) : `<span class="text-slate-400">0đ</span>`}</td>
             <td class="py-2 text-right whitespace-nowrap text-[11px]">${statusTxt}</td>
@@ -10299,7 +10602,8 @@
 
       let totalBags = 0, totalKg = 0, totalPayable = 0, totalPaidSel = 0;
       for (const o of selected) {
-        totalBags += Number(o.totalBags) || 0;
+        const oBags = getOrderTotalBags(o);
+        totalBags += oBags;
         totalKg += Number(o.totalKg) || 0;
         const owes = isWarehouseOwesCarrier(o);
         const fee = Number(o.shippingFee) || 0;
@@ -10308,7 +10612,7 @@
           totalPaidSel += Math.min(fee, Math.max(0, Number(o.shippingPaidAmount) || 0));
         }
         const rateTxt = o.shippingCalcMode === 'per_kg' ? `${fmtMoney(o.shippingRatePerKg)}/kg` : 'Trọn gói';
-        lines.push(`• ${fmtDateVN(o.date)} | ${getCustomerDisplayName(o)}: ${o.totalBags || 0}b / ${fmtKg(o.totalKg)}kg × ${rateTxt} = ${owes ? fmtMoney(fee) : 'Khách tự trả'}`);
+        lines.push(`• ${fmtDateVN(o.date)} | ${getCustomerDisplayName(o)}: ${oBags}b / ${fmtKg(o.totalKg)}kg × ${rateTxt} = ${owes ? fmtMoney(fee) : 'Khách tự trả'}`);
       }
 
       const debtStats = getVehicleDebtStats(vKey);
@@ -10369,9 +10673,9 @@
             orderSource: 'kho_chia', vehicleName: 'Xe Tấn Tài',
             items: [
               { productKey: 'sen_loai_2', productName: 'Sen loại 2', packType: '35', bagCount: 2, looseKg: 0, looseKgExpr: '', totalKg: 70, unitPrice: 28000, subtotal: 1960000 },
-              { productKey: 'bot_sen', productName: 'Bột sen', packType: 'le', bagCount: 0, looseKg: 10, looseKgExpr: '10', totalKg: 10, unitPrice: 120000, subtotal: 1200000 }
+              { productKey: 'bot_sen', productName: 'Bột sen', packType: 'le', bagCount: 0, looseBagCount: 1, totalBagCount: 1, looseKg: 10, looseKgExpr: '10', totalKg: 10, unitPrice: 120000, subtotal: 1200000 }
             ],
-            totalBags: 2, totalKg: 80, goodsTotal: 3160000,
+            totalBags: 3, totalKg: 80, goodsTotal: 3160000,
             shippingPayer: 'nha', shippingCalcMode: 'per_kg', shippingRatePerKg: 1000, shippingFee: 80000,
             customerReceivable: 3160000, paidAmount: 0, shippingPaidAmount: 0, shippingPaidDate: '', status: 'cho_thu', paidDate: '', note: 'Nhà mình hỗ trợ tiền xe', createdAt: now - 3000
           },
@@ -10489,7 +10793,7 @@
 
       for (const o of orders) {
         const relevantItems = prodKey === 'all' ? (o.items || []) : (o.items || []).filter(i => i.productKey === prodKey);
-        const oBags = relevantItems.reduce((s, i) => s + (Number(i.bagCount) || 0), 0);
+        const oBags = relevantItems.reduce((s, i) => s + getItemTotalBags(i), 0);
         const oKg = relevantItems.reduce((s, i) => s + (Number(i.totalKg) || 0), 0);
         const oGoods = relevantItems.reduce((s, i) => s + (Number(i.subtotal) || 0), 0);
 
@@ -10510,7 +10814,7 @@
 
         for (const it of relevantItems) {
           if (prodStats[it.productKey]) {
-            prodStats[it.productKey].bags += Number(it.bagCount) || 0;
+            prodStats[it.productKey].bags += getItemTotalBags(it);
             prodStats[it.productKey].kg += Number(it.totalKg) || 0;
             prodStats[it.productKey].revenue += Number(it.subtotal) || 0;
           }
@@ -10710,7 +11014,7 @@
         const vName = getCanonicalVehicleName(o.vehicleName);
         if (!vehMap[vKey]) vehMap[vKey] = { key: vKey, name: vName, trips: 0, bags: 0, kg: 0, shipCust: 0, shipOwn: 0, shipSelf: 0 };
         vehMap[vKey].trips++;
-        vehMap[vKey].bags += Number(o.totalBags) || 0;
+        vehMap[vKey].bags += getOrderTotalBags(o);
         vehMap[vKey].kg += Number(o.totalKg) || 0;
         if (o.shippingPayer === 'khach') vehMap[vKey].shipCust += Number(o.shippingFee) || 0;
         else if (o.shippingPayer === 'nha') vehMap[vKey].shipOwn += Number(o.shippingFee) || 0;
@@ -10887,9 +11191,9 @@
             o.orderSource === 'kho_chia' ? 'Kho chia' : 'Khách đặt',
             o.vehicleName || '',
             it.productName,
-            it.packType === 'le' ? 'Ký lẻ' : `Bọc ${it.packType}kg`,
-            it.bagCount || 0,
-            it.looseKg || 0,
+            getItemStdBagCount(it) > 0 ? `Bọc ${it.packType}kg` : 'Bọc lẻ',
+            getItemTotalBags(it),
+            getItemLooseKg(it),
             it.totalKg || 0,
             it.unitPrice || 0,
             it.subtotal || 0,
