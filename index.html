@@ -503,7 +503,7 @@
       <!-- Hidden Pending Filter Notice -->
       <div id="hidden-pending-notice" class="hidden bg-amber-50 border border-amber-300 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
         <span id="hidden-pending-text" class="font-bold"></span>
-        <button onclick="setOpDateFilter('all')" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold">Xem tất cả phiếu chờ</button>
+        <button onclick="setOpDateFilter('all')" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold">Xem tất cả ngày</button>
       </div>
 
       <!-- Group Merge Banner (Only shown in Chờ trả tiền if workers have multiple pending slips) -->
@@ -810,7 +810,7 @@
       <!-- Hidden Unpaid Orders Notice -->
       <div id="sales-hidden-notice" class="hidden bg-amber-50 border border-amber-300 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
         <span id="sales-hidden-text" class="font-bold"></span>
-        <button onclick="setSalesDateFilter('all')" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold">Xem tất cả đơn chờ thu</button>
+        <button onclick="setSalesDateFilter('all')" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold">Xem tất cả ngày</button>
       </div>
 
       <!-- Quick Batch Collect Banner -->
@@ -4759,40 +4759,35 @@
     }
 
     // ==================== UI NAVIGATION & REFRESH ====================
-    function updateAllBadges() {
-      const cntBi = state.weighings.filter(s => s.status === 'cho_can_bi').length;
-      const cntPay = state.weighings.filter(s => s.status === 'cho_tra_tien').length;
-      const cntDone = state.weighings.filter(s => s.status === 'da_tra').length;
-      const elBi = document.getElementById('count-cho_can_bi');
-      const elPay = document.getElementById('count-cho_tra_tien');
-      const elDone = document.getElementById('count-da_tra');
-      if (elBi) elBi.textContent = cntBi;
-      if (elPay) elPay.textContent = cntPay;
-      if (elDone) elDone.textContent = cntDone;
+    function applyStageBadgeCount(elId, count, activeClass) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = count;
+      el.className = `px-2 py-0.5 rounded-full text-xs font-black transition ${
+        count > 0 ? activeClass : 'bg-slate-100 text-slate-400'
+      }`;
+    }
 
+    function updateAllBadges() {
+      const globalPay = state.weighings.filter(s => s.status === 'cho_tra_tien').length;
       ['nav-badge-pay', 'mob-badge-pay'].forEach(id => {
         const b = document.getElementById(id);
         if (!b) return;
-        if (cntPay > 0) { b.textContent = cntPay; b.classList.remove('hidden'); }
+        if (globalPay > 0) { b.textContent = globalPay; b.classList.remove('hidden'); }
         else b.classList.add('hidden');
       });
 
-      const cntDraft = state.salesOrders.filter(o => o.status === 'dat_hang').length;
-      const cntUnpaid = state.salesOrders.filter(o => o.status === 'cho_thu').length;
-      const cntPaid = state.salesOrders.filter(o => o.status === 'da_thu').length;
-      const elD = document.getElementById('sales-count-dat_hang');
-      const elU = document.getElementById('sales-count-cho_thu');
-      const elP = document.getElementById('sales-count-da_thu');
-      if (elD) elD.textContent = cntDraft;
-      if (elU) elU.textContent = cntUnpaid;
-      if (elP) elP.textContent = cntPaid;
-
+      const globalSalesUnpaid = state.salesOrders.filter(o => o.status === 'cho_thu').length;
       ['mod-badge-sales', 'nav-badge-sales-unpaid', 'mob-badge-sales-unpaid'].forEach(id => {
         const b = document.getElementById(id);
         if (!b) return;
-        if (cntUnpaid > 0) { b.textContent = cntUnpaid; b.classList.remove('hidden'); }
+        if (globalSalesUnpaid > 0) { b.textContent = globalSalesUnpaid; b.classList.remove('hidden'); }
         else b.classList.add('hidden');
       });
+
+      // Cập nhật 6 ô số đếm theo đúng bộ lọc hiện tại (ngày, tìm kiếm, khách, người giới thiệu)
+      updateHarvestStageCounts();
+      updateSalesStageCounts();
     }
 
     function updateMobileFab() {
@@ -5167,13 +5162,25 @@
       }
     }
 
-    window.setOpStage = function(stage) {
-      state.opStage = stage;
-      state.opDoneLimit = 30;
-      if (stage === 'cho_tra_tien' && state.opDateFilter !== 'all') {
-        state.opDateFilter = 'all';
+    function ensureOpDateVisible(targetDate) {
+      if (!targetDate || state.opDateFilter === 'all') return;
+      const today = getDateStr(0);
+      const yesterday = getDateStr(-1);
+      const customVal = document.getElementById('op-date-custom')?.value || '';
+      const visible =
+        (state.opDateFilter === 'today' && targetDate === today) ||
+        (state.opDateFilter === 'yesterday' && targetDate === yesterday) ||
+        (state.opDateFilter === 'custom' && (!customVal || targetDate === customVal));
+      if (!visible) {
+        state.opDateFilter = targetDate === today ? 'today' : (targetDate === yesterday ? 'yesterday' : 'all');
         updateDateFilterButtonsUI();
       }
+    }
+
+    window.setOpStage = function(stage, ensureDate = null) {
+      state.opStage = stage;
+      state.opDoneLimit = 30;
+      if (ensureDate) ensureOpDateVisible(ensureDate);
       const styles = {
         cho_can_bi: 'border-amber-500 bg-amber-50/70 ring-2 ring-amber-200',
         cho_tra_tien: 'border-sky-500 bg-sky-50/70 ring-2 ring-sky-200',
@@ -5198,38 +5205,62 @@
 
     function matchesDateFilter(slip) {
       if (state.opDateFilter === 'all') return true;
-      const targetDate = state.opStage === 'da_tra' ? (slip.paidDate || slip.date) : slip.date;
+      // Dùng chính trạng thái của phiếu để số đếm cả 3 ô bước luôn khớp 100% khi bấm qua lại
+      const targetDate = slip.status === 'da_tra' ? (slip.paidDate || slip.date) : slip.date;
       if (state.opDateFilter === 'today') return targetDate === getDateStr(0);
       if (state.opDateFilter === 'yesterday') return targetDate === getDateStr(-1);
       if (state.opDateFilter === 'custom') {
-        const target = document.getElementById('op-date-custom').value;
+        const target = document.getElementById('op-date-custom')?.value || '';
         return !target || targetDate === target;
       }
       return true;
     }
 
-    function renderOperationsTab() {
+    function matchesOpSearch(slip, q) {
+      if (!q) return true;
+      const hay = normalizeVN(`${getSlipWorkerNames(slip).join(' ')} ${getPondDisplayName(slip)} ${slip.note || ''}`);
+      return hay.includes(q);
+    }
+
+    function updateHarvestStageCounts() {
       const q = normalizeVN(document.getElementById('op-search')?.value || '');
-      const today = getDateStr(0);
+      let fBi = 0, fPay = 0, fDone = 0;
+      let sBi = 0, sPay = 0, gPay = 0;
 
-      const allCountBi = state.weighings.filter(s => s.status === 'cho_can_bi').length;
-      const allCountPay = state.weighings.filter(s => s.status === 'cho_tra_tien').length;
-      const allCountDone = state.weighings.filter(s => s.status === 'da_tra').length;
+      for (const s of state.weighings) {
+        if (s.status === 'cho_tra_tien') gPay++;
+        if (!matchesOpSearch(s, q)) continue;
+        if (s.status === 'cho_can_bi') sBi++;
+        else if (s.status === 'cho_tra_tien') sPay++;
 
-      document.getElementById('count-cho_can_bi').textContent = allCountBi;
-      document.getElementById('count-cho_tra_tien').textContent = allCountPay;
-      document.getElementById('count-da_tra').textContent = allCountDone;
+        if (!matchesDateFilter(s)) continue;
+        if (s.status === 'cho_can_bi') fBi++;
+        else if (s.status === 'cho_tra_tien') fPay++;
+        else if (s.status === 'da_tra') fDone++;
+      }
+
+      applyStageBadgeCount('count-cho_can_bi', fBi, 'bg-amber-100 text-amber-800');
+      applyStageBadgeCount('count-cho_tra_tien', fPay, 'bg-rose-500 text-white');
+      applyStageBadgeCount('count-da_tra', fDone, 'bg-emerald-100 text-emerald-800');
 
       ['nav-badge-pay', 'mob-badge-pay'].forEach(id => {
         const b = document.getElementById(id);
         if (!b) return;
-        if (allCountPay > 0) {
-          b.textContent = allCountPay;
+        if (gPay > 0) {
+          b.textContent = gPay;
           b.classList.remove('hidden');
         } else {
           b.classList.add('hidden');
         }
       });
+
+      return { fBi, fPay, fDone, sBi, sPay, gPay };
+    }
+
+    function renderOperationsTab() {
+      const q = normalizeVN(document.getElementById('op-search')?.value || '');
+      const today = getDateStr(0);
+      const counts = updateHarvestStageCounts();
 
       // Render batch-pay quick buttons when viewing "cho_tra_tien"
       const batchBanner = document.getElementById('batch-pay-banner');
@@ -5243,7 +5274,11 @@
             bySoloWorker[wid].slips.push(s);
           }
         }
-        const multiGroups = Object.entries(bySoloWorker).filter(([, g]) => g.slips.length >= 2);
+        const multiGroups = Object.entries(bySoloWorker).filter(([, g]) => {
+          if (g.slips.length < 2) return false;
+          if (q && !g.slips.some(s => matchesOpSearch(s, q))) return false;
+          return true;
+        });
         if (multiGroups.length > 0) {
           batchBanner.classList.remove('hidden');
           batchBtns.innerHTML = multiGroups.map(([wid, g]) => {
@@ -5262,20 +5297,25 @@
       const filtered = state.weighings.filter(s => {
         if (s.status !== state.opStage) return false;
         if (!matchesDateFilter(s)) return false;
-        if (q) {
-          const hay = normalizeVN(`${getSlipWorkerNames(s).join(' ')} ${getPondDisplayName(s)} ${s.note || ''}`);
-          if (!hay.includes(q)) return false;
-        }
+        if (!matchesOpSearch(s, q)) return false;
         return true;
       });
 
       const hiddenNotice = document.getElementById('hidden-pending-notice');
       if (hiddenNotice) {
-        const hiddenCount = state.opStage === 'cho_tra_tien' && state.opDateFilter !== 'all'
-          ? Math.max(0, allCountPay - state.weighings.filter(s => s.status === 'cho_tra_tien' && matchesDateFilter(s)).length)
-          : 0;
+        let hiddenCount = 0;
+        let hiddenLabel = '';
+        if (state.opDateFilter !== 'all') {
+          if (state.opStage === 'cho_tra_tien') {
+            hiddenCount = Math.max(0, counts.sPay - counts.fPay);
+            hiddenLabel = `Đang có ${hiddenCount} phiếu chờ trả tiền ở ngày khác bị ẩn bởi bộ lọc ngày.`;
+          } else if (state.opStage === 'cho_can_bi') {
+            hiddenCount = Math.max(0, counts.sBi - counts.fBi);
+            hiddenLabel = `Đang có ${hiddenCount} phiếu chờ cân bì ở ngày khác bị ẩn bởi bộ lọc ngày.`;
+          }
+        }
         if (hiddenCount > 0) {
-          document.getElementById('hidden-pending-text').textContent = `Đang có ${hiddenCount} phiếu chờ trả tiền ở ngày khác bị ẩn bởi bộ lọc ngày.`;
+          document.getElementById('hidden-pending-text').textContent = hiddenLabel;
           hiddenNotice.classList.remove('hidden');
         } else {
           hiddenNotice.classList.add('hidden');
@@ -6075,7 +6115,7 @@
         }
 
         closeModal('modal-weighing');
-        setOpStage('cho_can_bi');
+        setOpStage('cho_can_bi', date);
       });
     };
 
@@ -6239,7 +6279,7 @@
           openPayModalDirect([updatedSlip]);
         } else {
           showToast('Đã chốt bì! Phiếu đã chuyển sang mục Chờ trả tiền.');
-          setOpStage('cho_tra_tien');
+          setOpStage('cho_tra_tien', live.date);
         }
       });
     };
@@ -6267,7 +6307,7 @@
         };
         await dbUpdate('weighings', slipId, patch);
         showToast('Đã hoàn phiếu về Bước 1 (Chờ cân bì)!', 'info');
-        setOpStage('cho_can_bi');
+        setOpStage('cho_can_bi', live.date);
       });
     };
 
@@ -6812,7 +6852,7 @@
 
         closeModal('modal-pay');
         showToast('Đã xác nhận trả tiền và cập nhật sổ nợ / tiền lẻ!');
-        setOpStage('da_tra');
+        setOpStage('da_tra', paidDate);
       });
     };
 
@@ -7830,7 +7870,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v32_prod',
+        version: 'v33_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -9350,13 +9390,25 @@
       }
     }
 
-    window.setSalesStage = function(stage) {
-      state.salesStage = stage;
-      state.salesDoneLimit = 30;
-      if (stage === 'cho_thu' && state.salesDateFilter !== 'all') {
-        state.salesDateFilter = 'all';
+    function ensureSalesDateVisible(targetDate) {
+      if (!targetDate || state.salesDateFilter === 'all') return;
+      const today = getDateStr(0);
+      const yesterday = getDateStr(-1);
+      const customVal = document.getElementById('so-date-custom')?.value || '';
+      const visible =
+        (state.salesDateFilter === 'today' && targetDate === today) ||
+        (state.salesDateFilter === 'yesterday' && targetDate === yesterday) ||
+        (state.salesDateFilter === 'custom' && (!customVal || targetDate === customVal));
+      if (!visible) {
+        state.salesDateFilter = targetDate === today ? 'today' : (targetDate === yesterday ? 'yesterday' : 'all');
         updateSalesDateButtonsUI();
       }
+    }
+
+    window.setSalesStage = function(stage, ensureDate = null) {
+      state.salesStage = stage;
+      state.salesDoneLimit = 30;
+      if (ensureDate) ensureSalesDateVisible(ensureDate);
       const styles = {
         dat_hang: 'border-amber-500 bg-amber-50/70 ring-2 ring-amber-200',
         cho_thu: 'border-sky-500 bg-sky-50/70 ring-2 ring-sky-200',
@@ -9381,14 +9433,64 @@
 
     function matchesSalesDateFilter(order) {
       if (state.salesDateFilter === 'all') return true;
-      const targetDate = state.salesStage === 'da_thu' ? (order.paidDate || order.date) : order.date;
+      // Dùng chính trạng thái của đơn hàng để số đếm cả 3 ô bước Bán Hàng luôn khớp 100% khi bấm qua lại
+      const targetDate = order.status === 'da_thu' ? (order.paidDate || order.date) : order.date;
       if (state.salesDateFilter === 'today') return targetDate === getDateStr(0);
       if (state.salesDateFilter === 'yesterday') return targetDate === getDateStr(-1);
       if (state.salesDateFilter === 'custom') {
-        const target = document.getElementById('so-date-custom')?.value;
+        const target = document.getElementById('so-date-custom')?.value || '';
         return !target || targetDate === target;
       }
       return true;
+    }
+
+    function matchesSalesNonDateFilters(order, custFilter, refFilter, q) {
+      if (custFilter !== 'all' && order.customerId !== custFilter) return false;
+      if (!matchesReferrerFilter(order.referrerName, refFilter)) return false;
+      if (q) {
+        const prodNames = (order.items || []).map(i => i.productName).join(' ');
+        const hay = normalizeVN(`${getCustomerDisplayName(order)} ${order.vehicleName || ''} ${order.referrerName || ''} ${prodNames} ${order.note || ''}`);
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function updateSalesStageCounts() {
+      const q = normalizeVN(document.getElementById('so-search')?.value || '');
+      const custFilter = document.getElementById('so-filter-customer')?.value || 'all';
+      const refFilter = document.getElementById('so-filter-referrer')?.value || 'all';
+
+      let fDraft = 0, fUnpaid = 0, fPaid = 0;
+      let sDraft = 0, sUnpaid = 0, gUnpaid = 0;
+
+      for (const o of state.salesOrders) {
+        if (o.status === 'cho_thu') gUnpaid++;
+        if (!matchesSalesNonDateFilters(o, custFilter, refFilter, q)) continue;
+        if (o.status === 'dat_hang') sDraft++;
+        else if (o.status === 'cho_thu') sUnpaid++;
+
+        if (!matchesSalesDateFilter(o)) continue;
+        if (o.status === 'dat_hang') fDraft++;
+        else if (o.status === 'cho_thu') fUnpaid++;
+        else if (o.status === 'da_thu') fPaid++;
+      }
+
+      applyStageBadgeCount('sales-count-dat_hang', fDraft, 'bg-amber-100 text-amber-800');
+      applyStageBadgeCount('sales-count-cho_thu', fUnpaid, 'bg-rose-500 text-white');
+      applyStageBadgeCount('sales-count-da_thu', fPaid, 'bg-emerald-100 text-emerald-800');
+
+      ['mod-badge-sales', 'nav-badge-sales-unpaid', 'mob-badge-sales-unpaid'].forEach(id => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        if (gUnpaid > 0) {
+          b.textContent = gUnpaid;
+          b.classList.remove('hidden');
+        } else {
+          b.classList.add('hidden');
+        }
+      });
+
+      return { fDraft, fUnpaid, fPaid, sDraft, sUnpaid, gUnpaid };
     }
 
     function getItemStdBagCount(it) {
@@ -9468,42 +9570,26 @@
       const custFilter = document.getElementById('so-filter-customer')?.value || 'all';
       const refFilter = document.getElementById('so-filter-referrer')?.value || 'all';
       const today = getDateStr(0);
+      const sCounts = updateSalesStageCounts();
 
-      const cntDraft = state.salesOrders.filter(o => o.status === 'dat_hang').length;
-      const cntUnpaid = state.salesOrders.filter(o => o.status === 'cho_thu').length;
-      const cntPaid = state.salesOrders.filter(o => o.status === 'da_thu').length;
-
-      const elD = document.getElementById('sales-count-dat_hang');
-      const elU = document.getElementById('sales-count-cho_thu');
-      const elP = document.getElementById('sales-count-da_thu');
-      if (elD) elD.textContent = cntDraft;
-      if (elU) elU.textContent = cntUnpaid;
-      if (elP) elP.textContent = cntPaid;
-
-      ['mod-badge-sales', 'nav-badge-sales-unpaid', 'mob-badge-sales-unpaid'].forEach(id => {
-        const b = document.getElementById(id);
-        if (!b) return;
-        if (cntUnpaid > 0) {
-          b.textContent = cntUnpaid;
-          b.classList.remove('hidden');
-        } else {
-          b.classList.add('hidden');
-        }
-      });
-
-      // Batch collect banner in cho_thu
+      // Batch collect banner in cho_thu (lọc khớp theo khách / người giới thiệu / từ khóa tìm kiếm, vẫn giữ đúng tổng nợ thật của khách)
       const batchBanner = document.getElementById('sales-batch-banner');
       const batchBtns = document.getElementById('sales-batch-buttons');
       if (batchBanner && batchBtns) {
         if (state.salesStage === 'cho_thu') {
           const byCust = {};
+          const matchedCustIds = new Set();
           for (const o of state.salesOrders) {
             if (o.status === 'cho_thu' && state.customers.some(c => c.id === o.customerId)) {
               if (!byCust[o.customerId]) byCust[o.customerId] = { name: getCustomerDisplayName(o), count: 0 };
               byCust[o.customerId].count++;
+              if (matchesSalesNonDateFilters(o, custFilter, refFilter, q)) {
+                matchedCustIds.add(o.customerId);
+              }
             }
           }
           const multi = Object.entries(byCust)
+            .filter(([cid]) => matchedCustIds.has(cid))
             .map(([cid, g]) => {
               const st = getCustomerDebtStats(cid);
               return [cid, { ...g, openingRemain: st.openingRemain, totalDebt: st.totalDebt }];
@@ -9526,29 +9612,25 @@
       const filtered = state.salesOrders.filter(o => {
         if (o.status !== state.salesStage) return false;
         if (!matchesSalesDateFilter(o)) return false;
-        if (custFilter !== 'all' && o.customerId !== custFilter) return false;
-        if (!matchesReferrerFilter(o.referrerName, refFilter)) return false;
-        if (q) {
-          const prodNames = (o.items || []).map(i => i.productName).join(' ');
-          const hay = normalizeVN(`${getCustomerDisplayName(o)} ${o.vehicleName || ''} ${o.referrerName || ''} ${prodNames} ${o.note || ''}`);
-          if (!hay.includes(q)) return false;
-        }
+        if (!matchesSalesNonDateFilters(o, custFilter, refFilter, q)) return false;
         return true;
       });
 
       const hiddenNotice = document.getElementById('sales-hidden-notice');
       if (hiddenNotice) {
-        const scopedUnpaidAll = state.salesOrders.filter(o =>
-          o.status === 'cho_thu' &&
-          (custFilter === 'all' || o.customerId === custFilter) &&
-          matchesReferrerFilter(o.referrerName, refFilter)
-        );
-        const scopedUnpaidInDate = scopedUnpaidAll.filter(o => matchesSalesDateFilter(o));
-        const hiddenCnt = state.salesStage === 'cho_thu' && state.salesDateFilter !== 'all'
-          ? Math.max(0, scopedUnpaidAll.length - scopedUnpaidInDate.length)
-          : 0;
+        let hiddenCnt = 0;
+        let hiddenTxt = '';
+        if (state.salesDateFilter !== 'all') {
+          if (state.salesStage === 'cho_thu') {
+            hiddenCnt = Math.max(0, sCounts.sUnpaid - sCounts.fUnpaid);
+            hiddenTxt = `Đang có ${hiddenCnt} đơn chờ thu ở ngày khác bị ẩn bởi bộ lọc ngày.`;
+          } else if (state.salesStage === 'dat_hang') {
+            hiddenCnt = Math.max(0, sCounts.sDraft - sCounts.fDraft);
+            hiddenTxt = `Đang có ${hiddenCnt} đơn đặt / chờ đóng ở ngày khác bị ẩn bởi bộ lọc ngày.`;
+          }
+        }
         if (hiddenCnt > 0) {
-          document.getElementById('sales-hidden-text').textContent = `Đang có ${hiddenCnt} đơn chờ thu ở ngày khác bị ẩn bởi bộ lọc ngày.`;
+          document.getElementById('sales-hidden-text').textContent = hiddenTxt;
           hiddenNotice.classList.remove('hidden');
         } else {
           hiddenNotice.classList.add('hidden');
@@ -9798,15 +9880,11 @@
     window.copyPackingSummaryZalo = async function() {
       const q = normalizeVN(document.getElementById('so-search')?.value || '');
       const custFilter = document.getElementById('so-filter-customer')?.value || 'all';
+      const refFilter = document.getElementById('so-filter-referrer')?.value || 'all';
       const filtered = state.salesOrders.filter(o => {
         if (o.status !== 'dat_hang') return false;
         if (!matchesSalesDateFilter(o)) return false;
-        if (custFilter !== 'all' && o.customerId !== custFilter) return false;
-        if (q) {
-          const prodNames = (o.items || []).map(i => i.productName).join(' ');
-          const hay = normalizeVN(`${getCustomerDisplayName(o)} ${o.vehicleName || ''} ${prodNames} ${o.note || ''}`);
-          if (!hay.includes(q)) return false;
-        }
+        if (!matchesSalesNonDateFilters(o, custFilter, refFilter, q)) return false;
         return true;
       });
       if (filtered.length === 0) {
@@ -10085,7 +10163,7 @@
         }
         await dbUpdate('salesOrders', orderId, { status: 'dat_hang', paidDate: '' });
         showToast('Đã hoàn đơn về mục Đặt / Chờ đóng!', 'info');
-        setSalesStage('dat_hang');
+        setSalesStage('dat_hang', live.date);
       });
     };
 
@@ -10703,7 +10781,7 @@
           }
           showToast(finalStatus === 'da_thu' ? 'Đơn đã khớp số tiền đã thu và chuyển sang Đã thu xong!' : (finalStatus === 'cho_thu' ? 'Đã cập nhật đơn giao hàng!' : 'Đã cập nhật đơn đặt hàng!'));
           closeModal('modal-sales-order');
-          setSalesStage(finalStatus);
+          setSalesStage(finalStatus, finalStatus === 'da_thu' ? orderPatch.paidDate : date);
         } else {
           const finalNewStatus = (targetStatus === 'cho_thu' && customerReceivable <= 0) ? 'da_thu' : targetStatus;
           await dbAdd('salesOrders', {
@@ -10719,7 +10797,7 @@
             ? 'Đơn 0đ đã chốt giao và tự chuyển sang Đã thu xong!'
             : (finalNewStatus === 'cho_thu' ? 'Đã chốt lên xe giao hàng!' : 'Đã lưu đơn đặt hàng (Chờ đóng)!'));
           closeModal('modal-sales-order');
-          setSalesStage(finalNewStatus);
+          setSalesStage(finalNewStatus, date);
         }
       });
     };
@@ -10742,7 +10820,7 @@
         const patch = nextSt === 'da_thu' ? { status: 'da_thu', paidDate: getDateStr(0) } : { status: 'cho_thu' };
         await dbUpdate('salesOrders', orderId, patch);
         showToast(nextSt === 'da_thu' ? 'Đơn 0đ đã chốt giao và hoàn tất!' : 'Đã chốt lên xe giao hàng!');
-        setSalesStage(nextSt);
+        setSalesStage(nextSt, nextSt === 'da_thu' ? patch.paidDate : live.date);
       });
     };
 
