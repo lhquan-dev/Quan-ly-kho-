@@ -2071,7 +2071,7 @@
 
           <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 pt-1 border-t border-slate-200">
             <input type="checkbox" id="vst-opt-include-self" onchange="onVehStatementFilterChange()" class="rounded text-amber-600" />
-            <span>Hiển thị thêm đơn "Khách tự trả tài xế" để đối chiếu tổng ký trên xe (tính 0đ kho phải trả)</span>
+            <span>Hiển thị thêm đơn "Khách tự trả tài xế" hoặc cước 0đ để đối chiếu tổng ký trên xe (tính 0đ kho phải trả)</span>
           </label>
 
           <div class="pt-2 border-t border-slate-200 space-y-1.5">
@@ -2472,15 +2472,21 @@
       return val.toLocaleString('vi-VN') + 'đ';
     }
 
+    // Chuẩn hóa làm tròn số ký (2 chữ số thập phân) chống sai số dấu phẩy động IEEE-754
+    function roundKg(n) {
+      const num = Number(n);
+      if (!Number.isFinite(num)) return 0;
+      const val = Math.round(Number(num.toFixed(4)) * 100) / 100;
+      return Object.is(val, -0) ? 0 : val;
+    }
+
     function fmtKg(n) {
-      const val = Math.round((Number(n) || 0) * 100) / 100;
-      return val.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+      return roundKg(n).toLocaleString('vi-VN', { maximumFractionDigits: 2 });
     }
 
     // Hàm tính toán chuẩn chống sai số dấu phẩy động IEEE-754
     function calcNetKg(gross, tare) {
-      const diff = (Number(gross) || 0) - (Number(tare) || 0);
-      return Math.max(0, Math.round(Number(diff.toFixed(4)) * 100) / 100);
+      return Math.max(0, roundKg((Number(gross) || 0) - (Number(tare) || 0)));
     }
 
     function calcLineMoney(kg, price) {
@@ -2512,7 +2518,7 @@
           hasInvalid = true;
         }
       }
-      return { total: Math.round(total * 100) / 100, count, hasInvalid };
+      return { total: roundKg(total), count, hasInvalid };
     }
 
     function parseWeightExpr(raw) {
@@ -4895,10 +4901,16 @@
         ? 'text-xs font-black text-rose-700 bg-rose-100 px-2 py-0.5 rounded-lg'
         : 'text-xs font-black text-teal-700 bg-teal-100 px-2 py-0.5 rounded-lg';
 
-      const fuelPer = Math.max(0, Number(document.getElementById('w-fuel-per-person').value) || 0);
-      const count = state.digMode === 'group' ? Math.max(1, state.selectedGroupWorkerIds.length) : 1;
-      const totalFuel = fuelPer * count;
-      document.getElementById('w-fuel-calc-text').textContent = `Tổng xăng: ${fmtMoney(totalFuel)} (${count} người)`;
+      const fuelPer = Math.max(0, Math.round(Number(document.getElementById('w-fuel-per-person').value) || 0));
+      if (state.digMode === 'group') {
+        const grpCnt = state.selectedGroupWorkerIds.length;
+        const totalFuel = fuelPer * grpCnt;
+        document.getElementById('w-fuel-calc-text').textContent = grpCnt === 0
+          ? 'Tổng xăng: 0đ (chưa chọn người đào chung)'
+          : `Tổng xăng: ${fmtMoney(totalFuel)} (${grpCnt} người${grpCnt < 2 ? ' — cần ít nhất 2 người' : ''})`;
+      } else {
+        document.getElementById('w-fuel-calc-text').textContent = `Tổng xăng: ${fmtMoney(fuelPer)} (1 người)`;
+      }
 
       const saveBtn = document.getElementById('btn-save-weighing');
       if (saveBtn && !actionLocks.has('save_weighing')) {
@@ -5609,38 +5621,42 @@
         const now = Date.now();
         let logSeq = 0;
 
+        const lastSlipIdxByWorker = {};
+        liveSlips.forEach((sl, sIdx) => {
+          for (const wid of (sl.workerIds || [])) {
+            lastSlipIdxByWorker[wid] = sIdx;
+          }
+        });
+
         for (let idx = 0; idx < liveSlips.length; idx++) {
           const s = liveSlips[idx];
-          const isLastSlip = idx === liveSlips.length - 1;
           const slipDeductions = [];
           let slipDebtSum = 0;
           let slipHoldSum = 0;
           let slipPayoutSum = 0;
 
-          // 1. Gắn các khoản trả kèm tiền lẻ cũ (nếu có) trước — trên phiếu cuối (hoặc phiếu duy nhất)
-          if (isLastSlip) {
-            for (const wid of (s.workerIds || [])) {
-              const payOut = pendingPayout[wid] || 0;
-              if (payOut > 0) {
-                const w = state.workers.find(x => x.id === wid);
-                const wName = w?.name || 'Nhân công';
-                slipDeductions.push({ workerId: wid, workerName: wName, amount: payOut, kind: 'payout' });
-                slipPayoutSum += payOut;
-                pendingPayout[wid] = 0;
-                runningWorkerDebt[wid] += payOut;
-                workerDebtDelta[wid] = (workerDebtDelta[wid] || 0) + payOut;
+          // 1. Gắn các khoản trả kèm tiền lẻ cũ (nếu có) vào đúng phiếu cuối cùng có mặt nhân công đó
+          for (const wid of (s.workerIds || [])) {
+            const payOut = pendingPayout[wid] || 0;
+            if (payOut > 0 && lastSlipIdxByWorker[wid] === idx) {
+              const w = state.workers.find(x => x.id === wid);
+              const wName = w?.name || 'Nhân công';
+              slipDeductions.push({ workerId: wid, workerName: wName, amount: payOut, kind: 'payout' });
+              slipPayoutSum += payOut;
+              pendingPayout[wid] = 0;
+              runningWorkerDebt[wid] += payOut;
+              workerDebtDelta[wid] = (workerDebtDelta[wid] || 0) + payOut;
 
-                newDebtLogs.push({
-                  workerId: wid,
-                  workerName: wName,
-                  date: paidDate,
-                  type: 'tra_tien_le_tu_phieu',
-                  amount: payOut,
-                  slipId: s.id,
-                  note: `Trả kèm tiền lẻ cũ cùng phiếu ngày ${fmtDateVN(s.date)} (${getPondDisplayName(s)})`,
-                  createdAt: now + (logSeq++)
-                });
-              }
+              newDebtLogs.push({
+                workerId: wid,
+                workerName: wName,
+                date: paidDate,
+                type: 'tra_tien_le_tu_phieu',
+                amount: payOut,
+                slipId: s.id,
+                note: `Trả kèm tiền lẻ cũ cùng phiếu ngày ${fmtDateVN(s.date)} (${getPondDisplayName(s)})`,
+                createdAt: now + (logSeq++)
+              });
             }
           }
 
@@ -6766,7 +6782,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v20_prod',
+        version: 'v21_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -6800,50 +6816,177 @@
       try {
         const text = await file.text();
         const data = JSON.parse(text);
-        if (!Array.isArray(data.workers) || !Array.isArray(data.ponds) || !Array.isArray(data.weighings)) {
+        if (!data || typeof data !== 'object' || !Array.isArray(data.workers) || !Array.isArray(data.ponds) || !Array.isArray(data.weighings)) {
           showToast('File sao lưu không đúng định dạng!', 'error');
           return;
         }
         const ok = await showConfirm('Khôi phục dữ liệu?', 'Dữ liệu hiện tại sẽ được thay thế toàn bộ bằng bản sao lưu này.');
         if (!ok) return;
 
+        // Chuẩn hóa kiểu số, ID duy nhất và cấu trúc bản ghi (tương thích ngược cả file sao lưu bản cũ)
+        const sanitizeRestoredList = (arr, prefix, mapper) => {
+          const seenIds = new Set();
+          const baseStamp = Date.now().toString(36);
+          return (Array.isArray(arr) ? arr : [])
+            .filter(x => x && typeof x === 'object')
+            .map((x, idx) => {
+              let id = String(x.id || '').trim();
+              if (!id || seenIds.has(id)) id = `${prefix}_${baseStamp}_${idx}`;
+              seenIds.add(id);
+              return { ...mapper(x), id };
+            });
+        };
+        const toNonNegInt = (v) => Math.max(0, Math.round(Number(v) || 0));
+        const toSignedInt = (v) => Math.round(Number(v) || 0);
+
         await withActionLock('restore_json', 'btn-restore-json', async () => {
           const settingsData = {
-            cuSenPrice: Number(data.settings?.cuSenPrice) || 4000,
-            senGiongPrice: Number(data.settings?.senGiongPrice) || 5000,
+            cuSenPrice: toNonNegInt(data.settings?.cuSenPrice) || 4000,
+            senGiongPrice: toNonNegInt(data.settings?.senGiongPrice) || 5000,
             initialized: true
           };
 
           const hasSalesData = Array.isArray(data.customers) || Array.isArray(data.salesOrders);
-          const salesCfgData = data.salesConfig ? {
-            prices: { ...DEFAULT_SALES_PRICES, ...(data.salesConfig.prices || {}) },
-            shopName: data.salesConfig.shopName || 'KHO CỦ SEN TƯƠI',
-            shopPhone: data.salesConfig.shopPhone || '',
-            bankInfo: data.salesConfig.bankInfo || '',
-            salesInitialized: true
-          } : null;
+          let salesCfgData = null;
+          if (data.salesConfig && typeof data.salesConfig === 'object') {
+            const normPrices = {};
+            for (const p of SALES_PRODUCTS) {
+              const rawP = data.salesConfig.prices?.[p.key];
+              normPrices[p.key] = (rawP !== undefined && rawP !== null && rawP !== '' && Number.isFinite(Number(rawP)))
+                ? toNonNegInt(rawP)
+                : DEFAULT_SALES_PRICES[p.key];
+            }
+            salesCfgData = {
+              prices: normPrices,
+              shopName: String(data.salesConfig.shopName || 'KHO CỦ SEN TƯƠI').trim() || 'KHO CỦ SEN TƯƠI',
+              shopPhone: String(data.salesConfig.shopPhone || '').trim(),
+              bankInfo: String(data.salesConfig.bankInfo || '').trim(),
+              salesInitialized: true
+            };
+          }
+
+          const nextPonds = sanitizeRestoredList(data.ponds, 'p', x => ({
+            ...x,
+            name: String(x.name || 'Hầm sen').trim(),
+            defaultFuel: toNonNegInt(x.defaultFuel),
+            note: String(x.note || '')
+          }));
+          const nextWorkers = sanitizeRestoredList(data.workers, 'w', x => ({
+            ...x,
+            name: String(x.name || 'Nhân công').trim(),
+            phone: String(x.phone || ''),
+            debt: toSignedInt(x.debt),
+            note: String(x.note || '')
+          }));
+          const nextWeighings = sanitizeRestoredList(data.weighings, 'wg', x => ({
+            ...x,
+            workerIds: Array.isArray(x.workerIds) ? x.workerIds : [],
+            workerNames: Array.isArray(x.workerNames) ? x.workerNames : [],
+            fuelPerPerson: toNonNegInt(x.fuelPerPerson),
+            fuelTotal: toNonNegInt(x.fuelTotal),
+            cuSenGross: roundKg(x.cuSenGross),
+            cuSenTare: roundKg(x.cuSenTare),
+            cuSenNet: roundKg(x.cuSenNet),
+            cuSenPrice: toNonNegInt(x.cuSenPrice),
+            senGiongGross: roundKg(x.senGiongGross),
+            senGiongTare: roundKg(x.senGiongTare),
+            senGiongNet: roundKg(x.senGiongNet),
+            senGiongPrice: toNonNegInt(x.senGiongPrice),
+            senTotal: toNonNegInt(x.senTotal),
+            totalPay: toNonNegInt(x.totalPay),
+            totalDeducted: toNonNegInt(x.totalDeducted),
+            totalChangeHeld: toNonNegInt(x.totalChangeHeld),
+            totalChangePaid: toNonNegInt(x.totalChangePaid),
+            finalCashPaid: toNonNegInt(x.finalCashPaid),
+            deductions: Array.isArray(x.deductions) ? x.deductions : []
+          }));
+          const nextDebtLogs = sanitizeRestoredList(data.debtLogs, 'l', x => ({
+            ...x,
+            amount: toNonNegInt(x.amount),
+            note: String(x.note || '')
+          }));
+
+          const nextCustomers = hasSalesData ? sanitizeRestoredList(data.customers, 'c', x => ({
+            ...x,
+            name: String(x.name || 'Khách hàng').trim(),
+            phone: String(x.phone || ''),
+            payCycle: x.payCycle || 'ngay',
+            defaultVehicle: String(x.defaultVehicle || ''),
+            openingDebt: toNonNegInt(x.openingDebt),
+            openingDebtPaid: toNonNegInt(x.openingDebtPaid),
+            note: String(x.note || '')
+          })) : null;
+          const nextVehicles = hasSalesData ? sanitizeRestoredList(data.vehicles, 'v', x => ({
+            ...x,
+            name: String(x.name || 'Nhà xe').trim(),
+            driverPhone: String(x.driverPhone || ''),
+            defaultRatePerKg: toNonNegInt(x.defaultRatePerKg),
+            defaultFlatFee: toNonNegInt(x.defaultFlatFee),
+            note: String(x.note || '')
+          })) : null;
+          const nextSalesOrders = hasSalesData ? sanitizeRestoredList(data.salesOrders, 'so', x => {
+            const normItems = (Array.isArray(x.items) ? x.items : []).map(it => {
+              const stdB = getItemStdBagCount(it);
+              const lKg = roundKg(getItemLooseKg(it));
+              const lBags = getItemLooseBagCount(it);
+              const tBags = stdB + lBags;
+              return {
+                ...it,
+                bagCount: stdB,
+                looseBagCount: lBags,
+                totalBagCount: tBags,
+                looseKg: lKg,
+                totalKg: roundKg(it.totalKg),
+                unitPrice: toNonNegInt(it.unitPrice),
+                subtotal: toNonNegInt(it.subtotal)
+              };
+            });
+            return {
+              ...x,
+              items: normItems,
+              totalBags: normItems.length > 0 ? normItems.reduce((s, it) => s + it.totalBagCount, 0) : toNonNegInt(x.totalBags),
+              totalKg: roundKg(x.totalKg),
+              goodsTotal: toNonNegInt(x.goodsTotal),
+              shippingRatePerKg: toNonNegInt(x.shippingRatePerKg),
+              shippingFee: toNonNegInt(x.shippingFee),
+              shippingPaidAmount: toNonNegInt(x.shippingPaidAmount),
+              customerReceivable: toNonNegInt(x.customerReceivable),
+              paidAmount: toNonNegInt(x.paidAmount)
+            };
+          }) : null;
+          const nextCustPayments = hasSalesData ? sanitizeRestoredList(data.customerPayments, 'cp', x => ({
+            ...x,
+            amount: toNonNegInt(x.amount),
+            openingDebtAllocated: toNonNegInt(x.openingDebtAllocated),
+            allocations: Array.isArray(x.allocations) ? x.allocations : []
+          })) : null;
+          const nextVehPayments = hasSalesData ? sanitizeRestoredList(data.vehiclePayments, 'vp', x => ({
+            ...x,
+            amount: toNonNegInt(x.amount),
+            allocations: Array.isArray(x.allocations) ? x.allocations : []
+          })) : null;
 
           if (useLocalFallback) {
-            state.weighings = data.weighings.map(x => ({ ...x, id: x.id || ('wg_' + Math.random().toString(36).slice(2, 9)) }));
-            state.debtLogs = (data.debtLogs || []).map(x => ({ ...x, id: x.id || ('l_' + Math.random().toString(36).slice(2, 9)) }));
-            state.workers = data.workers.map(x => ({ ...x, id: x.id || ('w_' + Math.random().toString(36).slice(2, 9)) }));
-            state.ponds = data.ponds.map(x => ({ ...x, id: x.id || ('p_' + Math.random().toString(36).slice(2, 9)) }));
+            state.ponds = nextPonds;
+            state.workers = nextWorkers;
+            state.weighings = nextWeighings;
+            state.debtLogs = nextDebtLogs;
             state.settings = settingsData;
             if (hasSalesData) {
-              state.customers = (data.customers || []).map(x => ({ ...x, id: x.id || ('c_' + Math.random().toString(36).slice(2, 9)) }));
-              state.vehicles = (data.vehicles || []).map(x => ({ ...x, id: x.id || ('v_' + Math.random().toString(36).slice(2, 9)) }));
-              state.salesOrders = (data.salesOrders || []).map(x => ({ ...x, id: x.id || ('so_' + Math.random().toString(36).slice(2, 9)) }));
-              state.customerPayments = (data.customerPayments || []).map(x => ({ ...x, id: x.id || ('cp_' + Math.random().toString(36).slice(2, 9)) }));
-              state.vehiclePayments = (data.vehiclePayments || []).map(x => ({ ...x, id: x.id || ('vp_' + Math.random().toString(36).slice(2, 9)) }));
+              state.customers = nextCustomers;
+              state.vehicles = nextVehicles;
+              state.salesOrders = nextSalesOrders;
+              state.customerPayments = nextCustPayments;
+              state.vehiclePayments = nextVehPayments;
               if (salesCfgData) state.salesConfig = salesCfgData;
             }
             saveLocalStore();
             refreshAllUI();
           } else {
             if (!currentUser) {
-            showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
-            return;
-          }
+              showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
+              return;
+            }
             const deleteOps = [
               ...state.weighings.map(x => ({ type: 'delete', ref: docRef('weighings', x.id) })),
               ...state.debtLogs.map(x => ({ type: 'delete', ref: docRef('debtLogs', x.id) })),
@@ -6860,17 +7003,6 @@
               );
             }
             await runChunkedBatch(deleteOps);
-
-            const normList = (arr, prefix) => (arr || []).map((x, idx) => ({ ...x, id: x.id || (`${prefix}_${Date.now().toString(36)}_${idx}`) }));
-            const nextPonds = normList(data.ponds, 'p');
-            const nextWorkers = normList(data.workers, 'w');
-            const nextWeighings = normList(data.weighings, 'wg');
-            const nextDebtLogs = normList(data.debtLogs, 'l');
-            const nextCustomers = hasSalesData ? normList(data.customers, 'c') : null;
-            const nextVehicles = hasSalesData ? normList(data.vehicles, 'v') : null;
-            const nextSalesOrders = hasSalesData ? normList(data.salesOrders, 'so') : null;
-            const nextCustPayments = hasSalesData ? normList(data.customerPayments, 'cp') : null;
-            const nextVehPayments = hasSalesData ? normList(data.vehiclePayments, 'vp') : null;
 
             const writeOps = [
               { type: 'set', ref: docRef('settings', 'prices'), data: settingsData, opts: { merge: true } },
@@ -6906,7 +7038,7 @@
             refreshAllUI();
           }
 
-          showToast('Đã khôi phục dữ liệu thành công!');
+          showToast('Đã khôi phục & chuẩn hóa dữ liệu thành công!');
         });
       } catch (err) {
         console.error(err);
@@ -7389,6 +7521,15 @@
               }
             }
 
+            // Gộp các bản vá trên cùng 1 đơn hàng thành duy nhất 1 lệnh update nguyên tử
+            const mergedOrdPatches = {};
+            for (const [oid, patch] of Object.entries(targetOrdPaidPatches)) {
+              mergedOrdPatches[oid] = { ...(mergedOrdPatches[oid] || {}), ...patch };
+            }
+            for (const [oid, patch] of Object.entries(targetOrdShipPatches)) {
+              mergedOrdPatches[oid] = { ...(mergedOrdPatches[oid] || {}), ...patch };
+            }
+
             if (!useLocalFallback) {
               ops.push(
                 ...livePlan.orders.map(o => ({ type: 'delete', ref: docRef('salesOrders', o.id) })),
@@ -7397,29 +7538,22 @@
                 ...livePlan.vehPaymentsToDelete.map(vp => ({ type: 'delete', ref: docRef('vehiclePayments', vp.id) })),
                 ...livePlan.vehPaymentsToPatch.map(vpp => ({ type: 'update', ref: docRef('vehiclePayments', vpp.id), data: vpp.patch }))
               );
-              for (const [oid, patch] of Object.entries(targetOrdPaidPatches)) {
+              for (const [oid, patch] of Object.entries(mergedOrdPatches)) {
                 ops.push({ type: 'update', ref: docRef('salesOrders', oid), data: patch });
               }
               for (const [cid, nextOpenPaid] of Object.entries(targetCustOpenPaid)) {
                 ops.push({ type: 'update', ref: docRef('customers', cid), data: { openingDebtPaid: nextOpenPaid } });
               }
-              for (const [oid, patch] of Object.entries(targetOrdShipPatches)) {
-                ops.push({ type: 'update', ref: docRef('salesOrders', oid), data: patch });
-              }
               if (currentUser && ops.length > 0) await runChunkedBatch(ops);
             }
 
-            for (const [oid, patch] of Object.entries(targetOrdPaidPatches)) {
+            for (const [oid, patch] of Object.entries(mergedOrdPatches)) {
               const ordNow = state.salesOrders.find(x => x.id === oid);
               if (ordNow) Object.assign(ordNow, patch);
             }
             for (const [cid, nextOpenPaid] of Object.entries(targetCustOpenPaid)) {
               const cNow = state.customers.find(x => x.id === cid);
               if (cNow) cNow.openingDebtPaid = nextOpenPaid;
-            }
-            for (const [oid, patch] of Object.entries(targetOrdShipPatches)) {
-              const ordNow = state.salesOrders.find(x => x.id === oid);
-              if (ordNow) Object.assign(ordNow, patch);
             }
             for (const pp of livePlan.paymentsToPatch) {
               const pObj = state.customerPayments.find(x => x.id === pp.id);
@@ -7514,8 +7648,8 @@
 
       let cuKg = 0, giongKg = 0, totalPay = 0, fuelPay = 0, pendingPay = 0, pendingCount = 0;
       for (const s of slips) {
-        cuKg += Number(s.cuSenNet) || 0;
-        giongKg += Number(s.senGiongNet) || 0;
+        cuKg = roundKg(cuKg + (Number(s.cuSenNet) || 0));
+        giongKg = roundKg(giongKg + (Number(s.senGiongNet) || 0));
         totalPay += Number(s.totalPay) || 0;
         fuelPay += Number(s.fuelTotal) || 0;
         if (s.status === 'cho_tra_tien') {
@@ -7589,8 +7723,8 @@
         const key = getPondDisplayName(s) || 'Khác';
         if (!pondMap[key]) pondMap[key] = { count: 0, cu: 0, giong: 0, pay: 0 };
         pondMap[key].count++;
-        pondMap[key].cu += Number(s.cuSenNet) || 0;
-        pondMap[key].giong += Number(s.senGiongNet) || 0;
+        pondMap[key].cu = roundKg(pondMap[key].cu + (Number(s.cuSenNet) || 0));
+        pondMap[key].giong = roundKg(pondMap[key].giong + (Number(s.senGiongNet) || 0));
         pondMap[key].pay += Number(s.totalPay) || 0;
       }
 
@@ -7706,14 +7840,14 @@
           s.digMode === 'group' ? 'Đào chung' : '1 người',
           (s.workerIds || []).length,
           getSlipWorkerNames(s).join(' + '),
-          s.cuSenGross || 0,
-          s.cuSenTare || 0,
-          s.cuSenNet || 0,
-          s.cuSenPrice || 0,
-          s.senGiongGross || 0,
-          s.senGiongTare || 0,
-          s.senGiongNet || 0,
-          s.senGiongPrice || 0,
+          roundKg(s.cuSenGross || 0),
+          roundKg(s.cuSenTare || 0),
+          roundKg(s.cuSenNet || 0),
+          Math.round(Number(s.cuSenPrice) || 0),
+          roundKg(s.senGiongGross || 0),
+          roundKg(s.senGiongTare || 0),
+          roundKg(s.senGiongNet || 0),
+          Math.round(Number(s.senGiongPrice) || 0),
           s.senTotal || 0,
           s.fuelTotal || 0,
           s.totalPay || 0,
@@ -7782,6 +7916,21 @@
       if (key === '__none__') return 'Tự giao / Chưa ghi tên xe';
       const found = state.vehicles.find(v => normalizeVehicleKey(v.name) === key);
       return found ? found.name : String(name || '').trim();
+    }
+
+    function isZeroValueCompletedOrder(order) {
+      return Boolean(
+        order &&
+        order.status === 'da_thu' &&
+        (Number(order.customerReceivable) || 0) <= 0 &&
+        (Number(order.paidAmount) || 0) <= 0
+      );
+    }
+
+    function hasOrderPaymentReferences(orderId) {
+      const hasCustRef = state.customerPayments.some(p => (p.allocations || []).some(a => a.orderId === orderId));
+      const hasVehRef = state.vehiclePayments.some(vp => (vp.allocations || []).some(a => a.orderId === orderId));
+      return { hasCustRef, hasVehRef };
     }
 
     function isWarehouseOwesCarrier(order) {
@@ -8421,13 +8570,19 @@
               </button>
             </div>`;
         } else {
+          const isZeroDone = isZeroValueCompletedOrder(o);
+          const refs = isZeroDone ? hasOrderPaymentReferences(o.id) : { hasCustRef: true, hasVehRef: true };
+          const canUndoZero = isZeroDone && shipPaid <= 0 && !refs.hasCustRef && !refs.hasVehRef;
           footerHtml = `
             <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-              <span>Thu xong: <b class="text-emerald-700">${fmtDateVN(o.paidDate || o.date)}</b></span>
+              <span>${isZeroDone ? 'Hoàn tất (0đ):' : 'Thu xong:'} <b class="text-emerald-700">${fmtDateVN(o.paidDate || o.date)}</b></span>
               <div class="flex flex-wrap items-center gap-1.5">
                 <button onclick="duplicateSalesOrder('${o.id}')" class="px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 font-bold text-xs">Tạo lại</button>
                 <button onclick="openSalesInvoiceModal('${o.customerId}', '${o.id}')" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs">Hóa đơn</button>
-                <button onclick="openCustHistoryModal('${o.customerId}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">Sổ thu</button>
+                ${canUndoZero
+                  ? `<button onclick="revertSalesOrderToDraft('${o.id}')" class="px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs" title="Hoàn đơn 0đ về chờ đóng để sửa">Hoàn đóng</button>
+                     <button onclick="deleteSalesOrder('${o.id}')" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600" title="Xóa đơn 0đ"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`
+                  : `<button onclick="openCustHistoryModal('${o.customerId}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">Sổ thu</button>`}
               </div>
             </div>`;
         }
@@ -8681,13 +8836,19 @@
 
     window.revertSalesOrderToDraft = async function(orderId) {
       const o = state.salesOrders.find(x => x.id === orderId);
-      if (!o || o.status !== 'cho_thu') return;
+      const canRevert = o && (o.status === 'cho_thu' || isZeroValueCompletedOrder(o));
+      if (!canRevert) return;
       if ((Number(o.paidAmount) || 0) > 0) {
         showToast('Đơn này đã thu tiền 1 phần nên không thể hoàn về chờ đóng!', 'error');
         return;
       }
       if ((Number(o.shippingPaidAmount) || 0) > 0) {
         showToast('Đơn này đã trả tiền xe cho nhà xe! Hủy phiếu chi xe trong Sổ trả xe trước khi hoàn đóng.', 'error');
+        return;
+      }
+      const refsPre = hasOrderPaymentReferences(orderId);
+      if (refsPre.hasCustRef || refsPre.hasVehRef) {
+        showToast('Đơn này đang gắn với phiếu thu/chi! Vui lòng hủy phiếu liên quan trước khi hoàn đóng.', 'error');
         return;
       }
       const ok = await showConfirm(
@@ -8697,11 +8858,13 @@
       if (!ok) return;
       await withActionLock('revert_so_' + orderId, null, async () => {
         const live = state.salesOrders.find(x => x.id === orderId);
-        if (!live || live.status !== 'cho_thu' || (Number(live.paidAmount) || 0) > 0 || (Number(live.shippingPaidAmount) || 0) > 0) {
+        const refsLive = hasOrderPaymentReferences(orderId);
+        const liveAllowed = live && (live.status === 'cho_thu' || isZeroValueCompletedOrder(live));
+        if (!liveAllowed || (Number(live.paidAmount) || 0) > 0 || (Number(live.shippingPaidAmount) || 0) > 0 || refsLive.hasCustRef || refsLive.hasVehRef) {
           showToast('Đơn này vừa thay đổi trạng thái hoặc đã phát sinh thu/chi tiền xe trên thiết bị khác!', 'error');
           return;
         }
-        await dbUpdate('salesOrders', orderId, { status: 'dat_hang' });
+        await dbUpdate('salesOrders', orderId, { status: 'dat_hang', paidDate: '' });
         showToast('Đã hoàn đơn về mục Đặt / Chờ đóng!', 'info');
         setSalesStage('dat_hang');
       });
@@ -8880,7 +9043,7 @@
       const bagCount = item.packType === 'le' ? 0 : Math.max(0, Math.floor(Number(item.bagCount) || 0));
       const looseBagCount = looseKg > 0 ? Math.max(1, looseDetails.count) : 0;
       const totalBagCount = bagCount + looseBagCount;
-      const totalKg = Math.round(Number((bagCount * bagSize + looseKg).toFixed(4)) * 100) / 100;
+      const totalKg = roundKg(bagCount * bagSize + looseKg);
       const unitPrice = Math.max(0, Math.round(Number(item.unitPrice) || 0));
       const subtotal = calcLineMoney(totalKg, unitPrice);
       return {
@@ -8988,7 +9151,7 @@
           kgEl.className = looseBad ? 'text-rose-600 font-black' : 'text-lotus-700';
         }
       });
-      totalKg = Math.round(totalKg * 100) / 100;
+      totalKg = roundKg(totalKg);
 
       const ratePerKg = Math.max(0, Math.round(Number(document.getElementById('so-ship-rate')?.value) || 0));
       const flatFee = Math.max(0, Math.round(Number(document.getElementById('so-ship-flat')?.value) || 0));
@@ -9077,7 +9240,7 @@
       }
 
       const totalBags = computedItems.reduce((s, i) => s + i.totalBagCount, 0);
-      const totalKg = Math.round(computedItems.reduce((s, i) => s + i.totalKg, 0) * 100) / 100;
+      const totalKg = roundKg(computedItems.reduce((s, i) => s + i.totalKg, 0));
       const goodsTotal = computedItems.reduce((s, i) => s + i.subtotal, 0);
 
       const ratePerKg = Math.max(0, Math.round(Number(document.getElementById('so-ship-rate').value) || 0));
@@ -9289,7 +9452,7 @@
     window.deleteSalesOrder = async function(orderId) {
       const o = state.salesOrders.find(x => x.id === orderId);
       if (!o) return;
-      if ((Number(o.paidAmount) || 0) > 0) {
+      if ((Number(o.paidAmount) || 0) > 0 || (o.status === 'da_thu' && !isZeroValueCompletedOrder(o))) {
         showToast('Đơn này đã có lịch sử thu tiền! Vào "Sổ thu" của khách hủy phiếu thu trước khi xóa.', 'error');
         return;
       }
@@ -9297,12 +9460,19 @@
         showToast('Đơn này đã trả cước cho nhà xe! Vào "Sổ đã trả" của nhà xe hủy phiếu chi trước khi xóa.', 'error');
         return;
       }
+      const refsPre = hasOrderPaymentReferences(orderId);
+      if (refsPre.hasCustRef || refsPre.hasVehRef) {
+        showToast('Đơn này đang liên kết với phiếu thu/chi! Vui lòng hủy phiếu liên quan trước khi xóa.', 'error');
+        return;
+      }
       const ok = await showConfirm('Xóa đơn hàng này?', 'Hành động này sẽ xóa vĩnh viễn đơn hàng khỏi hệ thống.');
       if (!ok) return;
       await withActionLock('delete_so_' + orderId, null, async () => {
         const live = state.salesOrders.find(x => x.id === orderId);
         if (!live) return;
-        if ((Number(live.paidAmount) || 0) > 0 || live.status === 'da_thu' || (Number(live.shippingPaidAmount) || 0) > 0) {
+        const refsLive = hasOrderPaymentReferences(orderId);
+        const blockedDone = live.status === 'da_thu' && !isZeroValueCompletedOrder(live);
+        if ((Number(live.paidAmount) || 0) > 0 || blockedDone || (Number(live.shippingPaidAmount) || 0) > 0 || refsLive.hasCustRef || refsLive.hasVehRef) {
           showToast('Đơn này đã phát sinh thu tiền hoặc trả cước xe trên thiết bị khác nên không thể xóa!', 'error');
           return;
         }
@@ -11211,14 +11381,16 @@
       box.innerHTML = candidates.map(o => {
         const checked = state.vstSelectedOrderIds.includes(o.id);
         const owes = isWarehouseOwesCarrier(o);
+        const isSelfPaid = o.shippingPayer === 'khach_tu_tra';
         const rem = getOrderCarrierRemain(o);
+        const badgeTxt = owes ? fmtMoney(o.shippingFee) : (isSelfPaid ? 'Tự trả' : '0đ (Miễn)');
         return `
           <label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border ${checked ? 'border-amber-400 bg-amber-50/70' : 'border-slate-200 bg-white'} cursor-pointer text-xs">
             <div class="flex items-center gap-2 min-w-0">
               <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleVehStatementOrder('${o.id}')" class="rounded text-amber-600 shrink-0" />
               <span class="font-bold text-slate-800 truncate">${fmtDateVN(o.date)} • ${escapeHtml(getCustomerDisplayName(o))} (${fmtKg(o.totalKg)}kg)</span>
             </div>
-            <span class="font-extrabold ${!owes ? 'text-slate-400' : (rem <= 0 ? 'text-emerald-700' : 'text-rose-600')} shrink-0">${!owes ? 'Tự trả' : fmtMoney(o.shippingFee)}</span>
+            <span class="font-extrabold ${!owes ? 'text-slate-400' : (rem <= 0 ? 'text-emerald-700' : 'text-rose-600')} shrink-0">${badgeTxt}</span>
           </label>`;
       }).join('');
     }
@@ -11248,18 +11420,21 @@
         totalBags += getOrderTotalBags(o);
         totalKg += Number(o.totalKg) || 0;
         const owes = isWarehouseOwesCarrier(o);
+        const isSelfPaid = o.shippingPayer === 'khach_tu_tra';
         const fee = Number(o.shippingFee) || 0;
         const paid = owes ? Math.min(fee, Math.max(0, Number(o.shippingPaidAmount) || 0)) : 0;
         if (owes) {
           totalPayable += fee;
           totalPaidSel += paid;
-        } else {
+        } else if (isSelfPaid) {
           totalSelfPaid += fee;
         }
         const rateTxt = o.shippingCalcMode === 'per_kg' ? `${fmtMoney(o.shippingRatePerKg)}/kg` : 'Trọn gói';
-        const statusTxt = !owes
+        const statusTxt = isSelfPaid
           ? '<span class="text-slate-500">Khách tự trả</span>'
-          : (paid >= fee ? '<span class="text-emerald-700 font-bold">Đã trả</span>' : (paid > 0 ? `<span class="text-sky-700 font-bold">Đã trả ${fmtMoney(paid)}</span>` : '<span class="text-rose-600 font-bold">Chưa trả</span>'));
+          : (!owes
+              ? '<span class="text-slate-400">Miễn cước (0đ)</span>'
+              : (paid >= fee ? '<span class="text-emerald-700 font-bold">Đã trả</span>' : (paid > 0 ? `<span class="text-sky-700 font-bold">Đã trả ${fmtMoney(paid)}</span>` : '<span class="text-rose-600 font-bold">Chưa trả</span>')));
         return `
           <tr class="border-b border-slate-200 align-top">
             <td class="py-2 pr-2 font-bold text-slate-700 whitespace-nowrap">${idx + 1}. ${fmtDateVN(o.date)}</td>
@@ -11354,8 +11529,10 @@
           totalPayable += fee;
           totalPaidSel += Math.min(fee, Math.max(0, Number(o.shippingPaidAmount) || 0));
         }
+        const isSelfPaid = o.shippingPayer === 'khach_tu_tra';
         const rateTxt = o.shippingCalcMode === 'per_kg' ? `${fmtMoney(o.shippingRatePerKg)}/kg` : 'Trọn gói';
-        lines.push(`• ${fmtDateVN(o.date)} | ${getCustomerDisplayName(o)}: ${oBags}b / ${fmtKg(o.totalKg)}kg × ${rateTxt} = ${owes ? fmtMoney(fee) : 'Khách tự trả'}`);
+        const feeTxt = owes ? fmtMoney(fee) : (isSelfPaid ? 'Khách tự trả' : '0đ (Miễn cước)');
+        lines.push(`• ${fmtDateVN(o.date)} | ${getCustomerDisplayName(o)}: ${oBags}b / ${fmtKg(o.totalKg)}kg × ${rateTxt} = ${feeTxt}`);
       }
 
       const debtStats = getVehicleDebtStats(vKey);
@@ -11404,8 +11581,8 @@
             id: 'so_demo_1', date: yesterday, customerId: 'cust_demo_1', customerName: 'Chị Hương (Chợ Bình Điền)', payCycle: 'thang',
             orderSource: 'khach_dat', vehicleName: 'Xe Tấn Tài',
             items: [
-              { productKey: 'sen_loai_1', productName: 'Sen loại 1', packType: '30', bagCount: 3, looseKg: 0, looseKgExpr: '', totalKg: 90, unitPrice: 35000, subtotal: 3150000 },
-              { productKey: 'sen_coi', productName: 'Sen cơi', packType: '20', bagCount: 2, looseKg: 0, looseKgExpr: '', totalKg: 40, unitPrice: 45000, subtotal: 1800000 }
+              { productKey: 'sen_loai_1', productName: 'Sen loại 1', packType: '30', bagCount: 3, looseBagCount: 0, totalBagCount: 3, looseKg: 0, looseKgExpr: '', totalKg: 90, unitPrice: 35000, subtotal: 3150000 },
+              { productKey: 'sen_coi', productName: 'Sen cơi', packType: '20', bagCount: 2, looseBagCount: 0, totalBagCount: 2, looseKg: 0, looseKgExpr: '', totalKg: 40, unitPrice: 45000, subtotal: 1800000 }
             ],
             totalBags: 5, totalKg: 130, goodsTotal: 4950000,
             shippingPayer: 'khach', shippingCalcMode: 'per_kg', shippingRatePerKg: 1000, shippingFee: 130000,
@@ -11415,7 +11592,7 @@
             id: 'so_demo_2', date: today, customerId: 'cust_demo_1', customerName: 'Chị Hương (Chợ Bình Điền)', payCycle: 'thang',
             orderSource: 'kho_chia', vehicleName: 'Xe Tấn Tài',
             items: [
-              { productKey: 'sen_loai_2', productName: 'Sen loại 2', packType: '35', bagCount: 2, looseKg: 0, looseKgExpr: '', totalKg: 70, unitPrice: 28000, subtotal: 1960000 },
+              { productKey: 'sen_loai_2', productName: 'Sen loại 2', packType: '35', bagCount: 2, looseBagCount: 0, totalBagCount: 2, looseKg: 0, looseKgExpr: '', totalKg: 70, unitPrice: 28000, subtotal: 1960000 },
               { productKey: 'bot_sen', productName: 'Bột sen', packType: 'le', bagCount: 0, looseBagCount: 1, totalBagCount: 1, looseKg: 10, looseKgExpr: '10', totalKg: 10, unitPrice: 120000, subtotal: 1200000 }
             ],
             totalBags: 3, totalKg: 80, goodsTotal: 3160000,
@@ -11426,7 +11603,7 @@
             id: 'so_demo_3', date: today, customerId: 'cust_demo_2', customerName: 'Anh Hải (Cần Thơ)', payCycle: 'vai_don',
             orderSource: 'khach_dat', vehicleName: 'Chành Miền Tây',
             items: [
-              { productKey: 'sen_bao', productName: 'Sen bào', packType: '20', bagCount: 2, looseKg: 0, looseKgExpr: '', totalKg: 40, unitPrice: 40000, subtotal: 1600000 }
+              { productKey: 'sen_bao', productName: 'Sen bào', packType: '20', bagCount: 2, looseBagCount: 0, totalBagCount: 2, looseKg: 0, looseKgExpr: '', totalKg: 40, unitPrice: 40000, subtotal: 1600000 }
             ],
             totalBags: 2, totalKg: 40, goodsTotal: 1600000,
             shippingPayer: 'khach_tu_tra', shippingCalcMode: 'per_kg', shippingRatePerKg: 1000, shippingFee: 40000,
@@ -11537,11 +11714,11 @@
       for (const o of orders) {
         const relevantItems = prodKey === 'all' ? (o.items || []) : (o.items || []).filter(i => i.productKey === prodKey);
         const oBags = relevantItems.reduce((s, i) => s + getItemTotalBags(i), 0);
-        const oKg = relevantItems.reduce((s, i) => s + (Number(i.totalKg) || 0), 0);
+        const oKg = roundKg(relevantItems.reduce((s, i) => s + (Number(i.totalKg) || 0), 0));
         const oGoods = relevantItems.reduce((s, i) => s + (Number(i.subtotal) || 0), 0);
 
         sumBags += oBags;
-        sumKg += oKg;
+        sumKg = roundKg(sumKg + oKg);
         sumGoods += oGoods;
         sumReceivable += prodKey === 'all' ? (Number(o.customerReceivable) || 0) : oGoods;
         if (prodKey === 'all') {
@@ -11558,7 +11735,7 @@
         for (const it of relevantItems) {
           if (prodStats[it.productKey]) {
             prodStats[it.productKey].bags += getItemTotalBags(it);
-            prodStats[it.productKey].kg += Number(it.totalKg) || 0;
+            prodStats[it.productKey].kg = roundKg(prodStats[it.productKey].kg + (Number(it.totalKg) || 0));
             prodStats[it.productKey].revenue += Number(it.subtotal) || 0;
           }
         }
@@ -11567,7 +11744,7 @@
           custStats[o.customerId] = { name: getCustomerDisplayName(o), trips: 0, kg: 0, recv: 0, paid: 0 };
         }
         custStats[o.customerId].trips++;
-        custStats[o.customerId].kg += oKg;
+        custStats[o.customerId].kg = roundKg(custStats[o.customerId].kg + oKg);
         const oRecvVal = Number(o.customerReceivable) || 0;
         custStats[o.customerId].recv += prodKey === 'all' ? oRecvVal : oGoods;
         custStats[o.customerId].paid += o.status === 'da_thu' ? oRecvVal : Math.min(oRecvVal, Math.max(0, Number(o.paidAmount) || 0));
@@ -11629,8 +11806,8 @@
         return true;
       });
 
-      const recKgIn = harvestInPeriod.reduce((s, w) => s + (Number(w.cuSenNet) || 0) + (Number(w.senGiongNet) || 0), 0);
-      const recKgOut = allSalesInPeriod.reduce((s, o) => s + (Number(o.totalKg) || 0), 0);
+      const recKgIn = roundKg(harvestInPeriod.reduce((s, w) => s + (Number(w.cuSenNet) || 0) + (Number(w.senGiongNet) || 0), 0));
+      const recKgOut = roundKg(allSalesInPeriod.reduce((s, o) => s + (Number(o.totalKg) || 0), 0));
       const recMoneyIn = allPaymentsInPeriod.reduce((s, p) => s + (Number(p.amount) || 0), 0);
       const workerChangePayoutInPeriod = state.debtLogs
         .filter(l => {
@@ -11664,8 +11841,7 @@
 
       document.getElementById('rec-kg-in').textContent = `${fmtKg(recKgIn)} kg`;
       document.getElementById('rec-kg-out').textContent = `${fmtKg(recKgOut)} kg`;
-      const rawKgDiff = Math.round(Number((recKgIn - recKgOut).toFixed(4)) * 100) / 100;
-      const kgDiff = rawKgDiff === 0 ? 0 : rawKgDiff;
+      const kgDiff = roundKg(recKgIn - recKgOut);
       document.getElementById('rec-kg-diff').textContent = `${kgDiff > 0 ? '+' : ''}${fmtKg(kgDiff)} kg`;
       document.getElementById('rec-money-in').textContent = fmtMoney(recMoneyIn);
       document.getElementById('rec-money-out').textContent = fmtMoney(recMoneyOut);
@@ -11936,10 +12112,10 @@
             it.productName,
             getItemStdBagCount(it) > 0 ? `Bọc ${it.packType}kg` : 'Bọc lẻ',
             getItemTotalBags(it),
-            getItemLooseKg(it),
-            it.totalKg || 0,
-            it.unitPrice || 0,
-            it.subtotal || 0,
+            roundKg(getItemLooseKg(it)),
+            roundKg(it.totalKg || 0),
+            Math.round(Number(it.unitPrice) || 0),
+            Math.round(Number(it.subtotal) || 0),
             idx === 0 ? (o.goodsTotal || 0) : '',
             idx === 0 ? shipFeeVal : '',
             idx === 0 ? getShippingPayerLabel(o.shippingPayer) : '',
