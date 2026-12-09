@@ -2368,6 +2368,7 @@
       addDoc,
       setDoc,
       getDoc,
+      getDocFromServer,
       updateDoc,
       deleteDoc,
       onSnapshot,
@@ -2400,6 +2401,7 @@
     let isBootstrappingSeed = false;
     let authAttemptPromise = null;
     let collectionsSubscribed = false;
+    const initializedCols = new Set();
 
     const viCollator = new Intl.Collator('vi', { sensitivity: 'base' });
     const cmpNameVi = (a, b) => viCollator.compare(a?.name || '', b?.name || '');
@@ -2478,7 +2480,7 @@
     }
 
     function isCloudReady() {
-      return Boolean(db) && !useLocalFallback && (Boolean(currentUser) || hasServerSync);
+      return Boolean(db) && !useLocalFallback && (Boolean(currentUser) || hasServerSync || (cloudAuthOptional && hasAnySnapshot));
     }
 
     const SALES_PRODUCTS = [
@@ -3633,13 +3635,42 @@
       }
     }
 
-    function armSyncWatchdog(delayMs = 9500) {
+    function markCloudSyncedNow() {
+      hasServerSync = true;
+      clearSyncWatchdog();
+      if (cloudErrorReason) {
+        cloudErrorReason = '';
+        updateNetworkBanner();
+      }
+      updateSync('Đã đồng bộ đám mây', 'bg-emerald-400');
+    }
+
+    async function verifyServerSync(timeoutMs = 6000) {
+      if (!db || useLocalFallback || !navigator.onLine) return { ok: false, code: 'offline' };
+      try {
+        await withTimeout(getDocFromServer(docRef('settings', 'prices')), timeoutMs, 'serverPing');
+        markCloudSyncedNow();
+        return { ok: true, code: '' };
+      } catch (err) {
+        const code = err?.code || '';
+        // Nếu quyền bị chặn thì báo thẳng; còn lỗi khác trả mã lỗi để xử lý chính xác
+        return { ok: false, code, err };
+      }
+    }
+
+    function armSyncWatchdog(delayMs = 10000) {
       clearSyncWatchdog();
       if (useLocalFallback || hasServerSync || !navigator.onLine) return;
-      syncWatchdogTimer = setTimeout(() => {
+      syncWatchdogTimer = setTimeout(async () => {
         syncWatchdogTimer = null;
         if (useLocalFallback || hasServerSync || !navigator.onLine) return;
-        if (hasAnySnapshot) {
+        // Kiểm tra trực tiếp máy chủ trước khi cảnh báo — tránh 100% báo giả khi dữ liệu đệm đã khớp sẵn
+        const probe = await verifyServerSync(5500);
+        if (probe.ok || useLocalFallback || hasServerSync || !navigator.onLine) return;
+        if (probe.code === 'permission-denied') {
+          updateSync('Bị chặn quyền truy cập', 'bg-rose-400');
+          cloudErrorReason = 'Firebase từ chối quyền đọc/ghi (kiểm tra Anonymous Auth hoặc Firestore Rules trong Firebase Console).';
+        } else if (hasAnySnapshot) {
           updateSync('Đang dùng bộ nhớ đệm • Chạm thử lại', 'bg-amber-400');
           cloudErrorReason = 'Mạng chậm hoặc sóng yếu — đang hiển thị dữ liệu tạm lưu trên máy. Bấm "Kết nối lại" để đồng bộ đám mây.';
         } else {
@@ -3662,19 +3693,20 @@
     function handleSnapshotMeta(snap) {
       hasAnySnapshot = true;
       const fromCache = Boolean(snap?.metadata?.fromCache);
+      const hasPending = Boolean(snap?.metadata?.hasPendingWrites);
       if (!navigator.onLine) {
         clearSyncWatchdog();
         updateSync('Ngoại tuyến (tạm lưu máy)', 'bg-amber-400');
         return;
       }
       if (!fromCache) {
-        hasServerSync = true;
-        clearSyncWatchdog();
-        if (cloudErrorReason) {
-          cloudErrorReason = '';
-          updateNetworkBanner();
+        if (hasPending) {
+          hasServerSync = true;
+          clearSyncWatchdog();
+          updateSync('Đang đẩy thay đổi lên mây...', 'bg-emerald-300 animate-pulse');
+        } else {
+          markCloudSyncedNow();
         }
-        updateSync('Đã đồng bộ đám mây', 'bg-emerald-400');
       } else if (!hasServerSync) {
         updateSync('Đang đồng bộ...', 'bg-amber-300 animate-pulse');
       }
@@ -3765,12 +3797,18 @@
         if (!collectionsSubscribed && db) {
           subscribeSharedCollections();
         }
-        if (hasServerSync) {
-          clearSyncWatchdog();
-          updateSync('Đã đồng bộ đám mây', 'bg-emerald-400');
+        const probe = hasServerSync ? { ok: true } : await verifyServerSync(6000);
+        if (probe.ok || hasServerSync) {
+          markCloudSyncedNow();
           if (!silent) showToast('Đã kết nối và đồng bộ đám mây thành công!');
+        } else if (probe.code === 'permission-denied') {
+          clearSyncWatchdog();
+          updateSync('Bị chặn quyền truy cập', 'bg-rose-400');
+          cloudErrorReason = 'Firebase từ chối quyền đọc/ghi (kiểm tra Anonymous Auth hoặc Firestore Rules trong Firebase Console).';
+          updateNetworkBanner();
+          if (!silent) showToast('Firebase từ chối quyền truy cập (permission-denied)!', 'error');
         } else if (!silent) {
-          showToast('Đã gửi yêu cầu kết nối lại đám mây...', 'info');
+          showToast('Chưa nhận phản hồi từ máy chủ đám mây, hãy kiểm tra sóng mạng!', 'info');
         }
       } catch (err) {
         console.error('Retry cloud error:', err);
@@ -3782,12 +3820,18 @@
       if (collectionsSubscribed || !db) return;
       collectionsSubscribed = true;
 
+      const metaOpts = { includeMetadataChanges: true };
       const listen = (name) => {
-        onSnapshot(colRef(name), snap => {
-          state[name] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          markCollectionDirty(name);
+        onSnapshot(colRef(name), metaOpts, snap => {
           handleSnapshotMeta(snap);
-          scheduleRefreshUI();
+          const isFirst = !initializedCols.has(name);
+          const hasDataDelta = isFirst || snap.docChanges().length > 0 || snap.docs.length !== state[name].length;
+          if (hasDataDelta) {
+            initializedCols.add(name);
+            state[name] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            markCollectionDirty(name);
+            scheduleRefreshUI();
+          }
         }, err => handleSnapshotError(name, err));
       };
       listen('workers');
@@ -3800,32 +3844,38 @@
       listen('customerPayments');
       listen('vehiclePayments');
 
-      onSnapshot(colRef('settings'), snap => {
+      onSnapshot(colRef('settings'), metaOpts, snap => {
         handleSnapshotMeta(snap);
         const cfg = snap.docs.find(d => d.id === 'prices');
-        if (cfg) {
-          state.settings = {
-            cuSenPrice: Number(cfg.data().cuSenPrice) || 4000,
-            senGiongPrice: Number(cfg.data().senGiongPrice) || 5000,
-            initialized: Boolean(cfg.data().initialized)
-          };
-          const cuEl = document.getElementById('set-cu-price');
-          const giEl = document.getElementById('set-giong-price');
-          if (cuEl && document.activeElement !== cuEl) cuEl.value = state.settings.cuSenPrice;
-          if (giEl && document.activeElement !== giEl) giEl.value = state.settings.senGiongPrice;
-          scheduleRefreshUI();
-        }
         const scfg = snap.docs.find(d => d.id === 'salesConfig');
-        if (scfg) {
-          const d = scfg.data();
-          state.salesConfig = {
-            prices: { ...DEFAULT_SALES_PRICES, ...(d.prices || {}) },
-            shopName: d.shopName || 'KHO CỦ SEN TƯƠI',
-            shopPhone: d.shopPhone || '',
-            bankInfo: d.bankInfo || '',
-            salesInitialized: Boolean(d.salesInitialized)
-          };
-          scheduleRefreshUI();
+        const isFirst = !initializedCols.has('settings');
+        const hasDataDelta = isFirst || snap.docChanges().length > 0;
+
+        if (hasDataDelta) {
+          initializedCols.add('settings');
+          if (cfg) {
+            state.settings = {
+              cuSenPrice: Number(cfg.data().cuSenPrice) || 4000,
+              senGiongPrice: Number(cfg.data().senGiongPrice) || 5000,
+              initialized: Boolean(cfg.data().initialized)
+            };
+            const cuEl = document.getElementById('set-cu-price');
+            const giEl = document.getElementById('set-giong-price');
+            if (cuEl && document.activeElement !== cuEl) cuEl.value = state.settings.cuSenPrice;
+            if (giEl && document.activeElement !== giEl) giEl.value = state.settings.senGiongPrice;
+            scheduleRefreshUI();
+          }
+          if (scfg) {
+            const d = scfg.data();
+            state.salesConfig = {
+              prices: { ...DEFAULT_SALES_PRICES, ...(d.prices || {}) },
+              shopName: d.shopName || 'KHO CỦ SEN TƯƠI',
+              shopPhone: d.shopPhone || '',
+              bankInfo: d.bankInfo || '',
+              salesInitialized: Boolean(d.salesInitialized)
+            };
+            scheduleRefreshUI();
+          }
         }
 
         // Chỉ kiểm tra tạo dữ liệu mẫu 1 lần duy nhất khi ĐÃ xác nhận từ máy chủ (không tạo nhầm khi đang đọc cache/offline)
@@ -7224,7 +7274,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v27_prod',
+        version: 'v28_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
