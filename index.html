@@ -128,14 +128,11 @@
         </button>
       </nav>
 
-      <!-- Desktop Navigation: Bán Hàng (5 Tabs) -->
+      <!-- Desktop Navigation: Bán Hàng (4 Tabs) -->
       <nav id="nav-sales" class="hidden items-center gap-1 bg-lotus-900/60 p-1 rounded-xl">
         <button onclick="switchTab('sales_orders')" data-tab="sales_orders" class="nav-btn px-3 py-2 rounded-lg text-xs xl:text-sm font-semibold transition flex items-center gap-1.5">
           <i data-lucide="shopping-bag" class="w-4 h-4"></i> Đơn Hàng
           <span id="nav-badge-sales-unpaid" class="hidden ml-0.5 px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-rose-500 text-white">0</span>
-        </button>
-        <button onclick="switchTab('sales_inventory')" data-tab="sales_inventory" class="nav-btn px-3 py-2 rounded-lg text-xs xl:text-sm font-semibold transition flex items-center gap-1.5">
-          <i data-lucide="boxes" class="w-4 h-4"></i> Tồn Kho
         </button>
         <button onclick="switchTab('sales_customers')" data-tab="sales_customers" class="nav-btn px-3 py-2 rounded-lg text-xs xl:text-sm font-semibold transition flex items-center gap-1.5">
           <i data-lucide="contact" class="w-4 h-4"></i> Khách &amp; Nợ
@@ -315,7 +312,7 @@
                 <i data-lucide="upload" class="w-4 h-4"></i> Khôi phục (.json)
               </button>
               <button id="btn-clear-all" onclick="clearAllData()" class="px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center justify-center gap-1.5">
-                <i data-lucide="trash-2" class="w-4 h-4"></i> Xóa trắng kho
+                <i data-lucide="trash-2" class="w-4 h-4"></i> Xóa dữ liệu thu hoạch
               </button>
             </div>
             <input type="file" id="restore-json-input" accept=".json" onchange="handleRestoreJSON(event)" class="hidden" />
@@ -343,11 +340,11 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div>
             <label class="block text-[11px] font-bold text-slate-500 mb-1">Từ ngày</label>
-            <input type="date" id="rep-from" onchange="setReportRange('custom')" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
+            <input type="date" id="rep-from" onchange="onDateRangeChange('rep', 'from')" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-500 mb-1">Đến ngày</label>
-            <input type="date" id="rep-to" onchange="setReportRange('custom')" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
+            <input type="date" id="rep-to" onchange="onDateRangeChange('rep', 'to')" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-500 mb-1">Hầm sen</label>
@@ -437,7 +434,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
         <div>
           <h2 class="text-lg sm:text-xl font-extrabold text-slate-800">Bán Hàng &amp; Giao Mối</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Đóng bọc 20/30/35kg &rarr; Lên xe trừ tồn kho &rarr; Thu tiền ngày hoặc chốt gối đầu tháng</p>
+          <p class="text-xs sm:text-sm text-slate-500">Đóng bọc 20/30/35kg &rarr; Chốt lên xe giao &rarr; Thu tiền theo ngày, vài đơn hoặc chốt tháng</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <button onclick="openSalesInvoiceModal()" class="flex-1 sm:flex-none px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5">
@@ -466,7 +463,7 @@
             <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide text-sky-700">2. Lên xe / Chờ thu</span>
             <span id="sales-count-cho_thu" class="px-2 py-0.5 rounded-full text-xs font-black bg-rose-500 text-white">0</span>
           </div>
-          <p class="text-[11px] text-slate-500 mt-1 hidden sm:block">Đã trừ tồn, chờ khách thanh toán</p>
+          <p class="text-[11px] text-slate-500 mt-1 hidden sm:block">Đã giao hàng, chờ khách thanh toán</p>
         </button>
 
         <button onclick="setSalesStage('da_thu')" id="sales-stage-btn-da_thu" class="sales-stage-tab p-3 sm:p-4 rounded-2xl border-2 text-left transition flex flex-col justify-between bg-white">
@@ -511,60 +508,24 @@
         <div id="sales-batch-buttons" class="flex flex-wrap gap-2"></div>
       </div>
 
+      <!-- Packing Summary Banner (Only shown in 1. Đặt / Chờ đóng) -->
+      <div id="sales-packing-banner" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs font-extrabold text-emerald-900 uppercase">
+            <i data-lucide="package-check" class="w-4 h-4 text-emerald-600"></i> Bảng Gom Hàng Cần Đóng (Theo Loại Sen &amp; Cỡ Bọc)
+          </div>
+          <button type="button" onclick="copyPackingSummaryZalo()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold flex items-center gap-1 shadow-sm">
+            <i data-lucide="copy" class="w-3 h-3"></i> Chép gửi kho đóng
+          </button>
+        </div>
+        <div id="sales-packing-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+      </div>
+
       <!-- Live Sales Summary Bar -->
       <div id="so-summary-bar" class="hidden bg-slate-900 text-white rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm"></div>
 
       <!-- Sales Orders List -->
       <div id="sales-orders-container" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
-    </section>
-
-    <!-- ==================== SALES TAB 2: TỒN KHO & PHÂN LOẠI 7 LOẠI ==================== -->
-    <section id="tab-sales_inventory" class="tab-section hidden space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-        <div>
-          <h2 class="text-lg sm:text-xl font-extrabold text-slate-800">Tồn Kho &amp; Sơ Chế Phân Loại</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Củ sen thu hoạch &rarr; Nhập phân loại 6 loại thành phẩm (Sen giống tự cộng từ thu hoạch) &rarr; Tự trừ khi giao xe</p>
-        </div>
-        <div class="flex flex-wrap gap-2 shrink-0">
-          <button onclick="openSortingModal('dieu_chinh')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Điều Chỉnh Tồn
-          </button>
-          <button onclick="openSortingModal('phan_loai')" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5">
-            <i data-lucide="package-plus" class="w-4 h-4"></i> Nhập Phân Loại
-          </button>
-        </div>
-      </div>
-
-      <!-- Raw Harvest vs Sorted Summary -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <p class="text-[11px] font-bold text-slate-500 uppercase">Củ Sen Thu Hoạch (Đầu Vào)</p>
-          <p id="inv-raw-harvested" class="text-2xl font-black text-slate-800 mt-1">0 kg</p>
-          <p id="inv-raw-sub" class="text-[11px] text-slate-500 mt-0.5">Chưa phân loại: 0 kg</p>
-        </div>
-        <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200 shadow-sm">
-          <p class="text-[11px] font-bold text-emerald-700 uppercase">Tổng Tồn Thành Phẩm (7 Loại)</p>
-          <p id="inv-total-available" class="text-2xl font-black text-emerald-800 mt-1">0 kg</p>
-          <p id="inv-total-reserved" class="text-[11px] text-emerald-700 mt-0.5">Đang đặt chờ đóng: 0 kg</p>
-        </div>
-        <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200 shadow-sm">
-          <p class="text-[11px] font-bold text-sky-700 uppercase">Tổng Đã Bán (Lên Xe)</p>
-          <p id="inv-total-sold" class="text-2xl font-black text-sky-800 mt-1">0 kg</p>
-          <p id="inv-yield-rate" class="text-[11px] text-sky-700 mt-0.5">Đã phân loại 6 loại: 0 kg</p>
-        </div>
-      </div>
-
-      <!-- 7 Product Stock Cards -->
-      <div id="inv-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-
-      <!-- Sorting & Adjustment History -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-          <h3 class="text-sm font-extrabold text-slate-800">Lịch Sử Nhập Phân Loại &amp; Điều Chỉnh Tồn Kho</h3>
-          <span id="inv-logs-count" class="text-xs font-bold text-slate-500">0 phiếu</span>
-        </div>
-        <div id="inv-logs-list" class="divide-y divide-slate-100"></div>
-      </div>
     </section>
 
     <!-- ==================== SALES TAB 3: KHÁCH HÀNG & CÔNG NỢ ==================== -->
@@ -591,8 +552,9 @@
             <input type="text" id="cust-search" oninput="renderSalesCustomersTab()" placeholder="Tìm tên khách, SĐT, tên xe..." class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-lotus-500" />
           </div>
           <select id="cust-filter-cycle" onchange="renderSalesCustomersTab()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold bg-white">
-            <option value="all">Tất cả chu kỳ trả</option>
+            <option value="all">Tất cả hình thức trả</option>
             <option value="ngay">Khách trả theo ngày</option>
+            <option value="vai_don">Khách vài đơn trả 1 lần</option>
             <option value="thang">Khách trả theo tháng</option>
             <option value="debt_only">Chỉ khách đang nợ</option>
           </select>
@@ -698,11 +660,11 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div>
             <label class="block text-[11px] font-bold text-slate-500 mb-1">Từ ngày</label>
-            <input type="date" id="srep-from" onchange="setSalesReportRange('custom')" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
+            <input type="date" id="srep-from" onchange="onDateRangeChange('srep', 'from')" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-500 mb-1">Đến ngày</label>
-            <input type="date" id="srep-to" onchange="setSalesReportRange('custom')" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
+            <input type="date" id="srep-to" onchange="onDateRangeChange('srep', 'to')" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-500 mb-1">Khách hàng</label>
@@ -799,7 +761,7 @@
       <!-- Product Summary Table -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-slate-100">
-          <h3 class="text-sm font-extrabold text-slate-800">Tổng Hợp Bán Hàng &amp; Tồn Kho Theo Từng Loại Sen</h3>
+          <h3 class="text-sm font-extrabold text-slate-800">Tổng Hợp Bán Hàng Theo Từng Loại Sen</h3>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs sm:text-sm">
@@ -810,7 +772,6 @@
                 <th class="px-4 py-3 text-right">Ký Bán (Trong Kỳ)</th>
                 <th class="px-4 py-3 text-right">Giá TB</th>
                 <th class="px-4 py-3 text-right">Doanh Thu</th>
-                <th class="px-4 py-3 text-right">Tồn Kho Hiện Tại</th>
               </tr>
             </thead>
             <tbody id="srep-product-table" class="divide-y divide-slate-100"></tbody>
@@ -888,26 +849,22 @@
     </button>
   </nav>
 
-  <!-- ==================== MOBILE BOTTOM NAV: BÁN HÀNG (5 TABS) ==================== -->
-  <nav id="mob-nav-sales" class="hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] grid grid-cols-5 h-16">
-    <button onclick="switchTab('sales_orders')" data-tab="sales_orders" class="mob-nav-btn relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-500">
+  <!-- ==================== MOBILE BOTTOM NAV: BÁN HÀNG (4 TABS) ==================== -->
+  <nav id="mob-nav-sales" class="hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] grid grid-cols-4 h-16">
+    <button onclick="switchTab('sales_orders')" data-tab="sales_orders" class="mob-nav-btn relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-slate-500">
       <i data-lucide="shopping-bag" class="w-5 h-5"></i>
-      <span>Đơn</span>
-      <span id="mob-badge-sales-unpaid" class="hidden absolute top-1.5 right-2 px-1.5 py-0.5 leading-none rounded-full bg-rose-500 text-white text-[10px] font-black">0</span>
+      <span>Đơn Hàng</span>
+      <span id="mob-badge-sales-unpaid" class="hidden absolute top-1.5 right-3 px-1.5 py-0.5 leading-none rounded-full bg-rose-500 text-white text-[10px] font-black">0</span>
     </button>
-    <button onclick="switchTab('sales_inventory')" data-tab="sales_inventory" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-500">
-      <i data-lucide="boxes" class="w-5 h-5"></i>
-      <span>Tồn Kho</span>
-    </button>
-    <button onclick="switchTab('sales_customers')" data-tab="sales_customers" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-500">
+    <button onclick="switchTab('sales_customers')" data-tab="sales_customers" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-slate-500">
       <i data-lucide="contact" class="w-5 h-5"></i>
-      <span>Khách</span>
+      <span>Khách &amp; Nợ</span>
     </button>
-    <button onclick="switchTab('sales_settings')" data-tab="sales_settings" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-500">
+    <button onclick="switchTab('sales_settings')" data-tab="sales_settings" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-slate-500">
       <i data-lucide="truck" class="w-5 h-5"></i>
       <span>Giá &amp; Xe</span>
     </button>
-    <button onclick="switchTab('sales_reports')" data-tab="sales_reports" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-500">
+    <button onclick="switchTab('sales_reports')" data-tab="sales_reports" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-slate-500">
       <i data-lucide="pie-chart" class="w-5 h-5"></i>
       <span>Đối Chiếu</span>
     </button>
@@ -1463,43 +1420,10 @@
             Lưu Đặt Hàng (Chờ Đóng)
           </button>
           <button type="button" id="btn-so-deliver" onclick="handleSaveSalesOrder('cho_thu')" class="py-3 px-4 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-sm shadow-sm">
-            Chốt Lên Xe &amp; Trừ Tồn Kho
+            Chốt Lên Xe Giao Hàng
           </button>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- MODAL NHẬP PHÂN LOẠI / ĐIỀU CHỈNH TỒN KHO -->
-  <div id="modal-sorting" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white rounded-2xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-      <div id="modal-sort-header" class="px-5 py-4 bg-lotus-800 text-white flex items-center justify-between shrink-0">
-        <div>
-          <h3 id="modal-sort-title" class="text-base sm:text-lg font-extrabold">Nhập Phân Loại Thành Phẩm</h3>
-          <p id="modal-sort-sub" class="text-xs text-emerald-100 mt-0.5">Điền số ký thu được sau khi sơ chế phân loại củ sen</p>
-        </div>
-        <button onclick="closeModal('modal-sorting')" class="p-1.5 rounded-xl hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <form onsubmit="handleSaveSorting(event)" class="p-4 sm:p-5 overflow-y-auto space-y-4">
-        <input type="hidden" id="sort-type" value="phan_loai" />
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Ngày nhập / điều chỉnh</label>
-          <input type="date" id="sort-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-sm" />
-        </div>
-        <div id="sort-inputs-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Ghi chú</label>
-          <input type="text" id="sort-note" placeholder="VD: Phân loại mẻ sáng, hoặc trừ hao hụt..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
-        </div>
-        <div class="flex items-center justify-between bg-slate-100 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700">
-          <span>Tổng ký phiếu này:</span>
-          <span id="sort-total-preview" class="text-base font-black text-lotus-700">0 kg</span>
-        </div>
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" onclick="closeModal('modal-sorting')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Hủy</button>
-          <button type="submit" id="btn-save-sorting" class="px-6 py-2.5 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-sm">Lưu Vào Tồn Kho</button>
-        </div>
-      </form>
     </div>
   </div>
 
@@ -1525,6 +1449,7 @@
             <label class="block text-xs font-bold text-slate-600 mb-1">Hình thức thanh toán</label>
             <select id="cust-cycle" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 font-bold text-sm bg-white">
               <option value="ngay">Trả theo ngày</option>
+              <option value="vai_don">Vài đơn trả 1 lần</option>
               <option value="thang">Trả theo tháng</option>
             </select>
           </div>
@@ -1708,20 +1633,20 @@
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-500 mb-1">Từ ngày</label>
-              <input type="date" id="inv-from" onchange="onInvoiceFilterChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
+              <input type="date" id="inv-from" onchange="onDateRangeChange('inv', 'from')" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-500 mb-1">Đến ngày</label>
-              <input type="date" id="inv-to" onchange="onInvoiceFilterChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
+              <input type="date" id="inv-to" onchange="onDateRangeChange('inv', 'to')" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" onclick="setInvoiceQuickRange('today')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 text-xs font-bold text-slate-700">Hôm nay</button>
-            <button type="button" onclick="setInvoiceQuickRange('week')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 text-xs font-bold text-slate-700">7 ngày qua</button>
-            <button type="button" onclick="setInvoiceQuickRange('month')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 text-xs font-bold text-slate-700">Tháng này</button>
-            <button type="button" onclick="setInvoiceQuickRange('last_month')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 text-xs font-bold text-slate-700">Tháng trước</button>
-            <button type="button" onclick="setInvoiceQuickRange('unpaid')" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-xs font-bold text-rose-700">Tất cả đơn chưa thu</button>
+            <button type="button" data-invr="today" onclick="setInvoiceQuickRange('today')" class="inv-qr-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 text-xs font-bold text-slate-700">Hôm nay</button>
+            <button type="button" data-invr="week" onclick="setInvoiceQuickRange('week')" class="inv-qr-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 text-xs font-bold text-slate-700">7 ngày qua</button>
+            <button type="button" data-invr="month" onclick="setInvoiceQuickRange('month')" class="inv-qr-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 text-xs font-bold text-slate-700">Tháng này</button>
+            <button type="button" data-invr="last_month" onclick="setInvoiceQuickRange('last_month')" class="inv-qr-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 text-xs font-bold text-slate-700">Tháng trước</button>
+            <button type="button" data-invr="unpaid" onclick="setInvoiceQuickRange('unpaid')" class="inv-qr-btn px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-xs font-bold text-rose-700">Tất cả đơn chưa thu</button>
             <span class="mx-1 text-slate-300">|</span>
             <button type="button" onclick="toggleAllInvoiceOrders(true)" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">Chọn hết</button>
             <button type="button" onclick="toggleAllInvoiceOrders(false)" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold">Bỏ chọn</button>
@@ -1747,12 +1672,15 @@
       </div>
 
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-end gap-2 shrink-0 no-print">
-        <button onclick="closeModal('modal-sales-invoice')" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">Đóng</button>
-        <button onclick="copySalesInvoiceZalo()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center gap-1.5">
-          <i data-lucide="copy" class="w-4 h-4"></i> Chép gửi Zalo
+        <button onclick="closeModal('modal-sales-invoice')" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">Đóng</button>
+        <button onclick="copyTruckManifestZalo()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm flex items-center gap-1.5" title="Chỉ chép số bọc &amp; ký, không hiện giá tiền">
+          <i data-lucide="truck" class="w-4 h-4"></i> Gửi Nhà Xe (ko giá)
         </button>
-        <button onclick="printElement('sales-invoice-print')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm flex items-center gap-1.5">
-          <i data-lucide="printer" class="w-4 h-4"></i> In Hóa Đơn / Lưu PDF
+        <button onclick="copySalesInvoiceZalo()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center gap-1.5">
+          <i data-lucide="copy" class="w-4 h-4"></i> Chép gửi Khách
+        </button>
+        <button onclick="printElement('sales-invoice-print')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm flex items-center gap-1.5">
+          <i data-lucide="printer" class="w-4 h-4"></i> In / Lưu PDF
         </button>
       </div>
     </div>
@@ -1778,7 +1706,7 @@
   </div>
 
   <!-- TOAST NOTIFICATION -->
-  <div id="toast-box" class="fixed top-20 right-4 z-[70] space-y-2 pointer-events-none"></div>
+  <div id="toast-box" class="fixed top-20 right-3 left-3 sm:left-auto sm:right-4 sm:max-w-sm z-[70] space-y-2 pointer-events-none"></div>
 
   <!-- TOP-LEVEL PRINT MOUNT FOR MULTI-PAGE PDF/PRINT -->
   <div id="print-mount" class="hidden"></div>
@@ -1868,7 +1796,6 @@
       vehicles: [],
       salesOrders: [],
       customerPayments: [],
-      sortingLogs: [],
       salesConfig: {
         prices: { ...DEFAULT_SALES_PRICES },
         shopName: 'KHO CỦ SEN TƯƠI',
@@ -1997,6 +1924,36 @@
       }[m]));
     }
 
+    function normalizeVN(s) {
+      return String(s || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .trim();
+    }
+
+    async function copyTextToClipboard(text, successMsg) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        showToast(successMsg);
+      } catch (err) {
+        console.error('Copy error:', err);
+        showToast('Không thể sao chép tự động trên trình duyệt này.', 'error');
+      }
+    }
+
     function showToast(msg, type = 'success') {
       const box = document.getElementById('toast-box');
       const el = document.createElement('div');
@@ -2036,6 +1993,18 @@
         cancelBtn.onclick = () => cleanup(false);
       });
     }
+
+    window.onDateRangeChange = function(prefix, changed) {
+      const fromEl = document.getElementById(`${prefix}-from`);
+      const toEl = document.getElementById(`${prefix}-to`);
+      if (fromEl && toEl && fromEl.value && toEl.value && fromEl.value > toEl.value) {
+        if (changed === 'from') toEl.value = fromEl.value;
+        else fromEl.value = toEl.value;
+      }
+      if (prefix === 'rep') setReportRange('custom');
+      else if (prefix === 'srep') setSalesReportRange('custom');
+      else if (prefix === 'inv') onInvoiceDateManualChange();
+    };
 
     window.closeModal = function(id) {
       document.getElementById(id).classList.add('hidden');
@@ -2086,7 +2055,6 @@
           vehicles: state.vehicles,
           salesOrders: state.salesOrders,
           customerPayments: state.customerPayments,
-          sortingLogs: state.sortingLogs,
           salesConfig: state.salesConfig
         }));
       } catch (e) {
@@ -2112,7 +2080,6 @@
         state.vehicles = Array.isArray(parsed.vehicles) ? parsed.vehicles : [];
         state.salesOrders = Array.isArray(parsed.salesOrders) ? parsed.salesOrders : [];
         state.customerPayments = Array.isArray(parsed.customerPayments) ? parsed.customerPayments : [];
-        state.sortingLogs = Array.isArray(parsed.sortingLogs) ? parsed.sortingLogs : [];
         if (parsed.salesConfig) {
           state.salesConfig = {
             prices: { ...DEFAULT_SALES_PRICES, ...(parsed.salesConfig.prices || {}) },
@@ -2243,7 +2210,6 @@
       listen('vehicles');
       listen('salesOrders');
       listen('customerPayments');
-      listen('sortingLogs');
 
       onSnapshot(colRef('settings'), snap => {
         const cfg = snap.docs.find(d => d.id === 'prices');
@@ -2253,8 +2219,11 @@
             senGiongPrice: Number(cfg.data().senGiongPrice) || 5000,
             initialized: Boolean(cfg.data().initialized)
           };
-          document.getElementById('set-cu-price').value = state.settings.cuSenPrice;
-          document.getElementById('set-giong-price').value = state.settings.senGiongPrice;
+          const cuEl = document.getElementById('set-cu-price');
+          const giEl = document.getElementById('set-giong-price');
+          if (cuEl && document.activeElement !== cuEl) cuEl.value = state.settings.cuSenPrice;
+          if (giEl && document.activeElement !== giEl) giEl.value = state.settings.senGiongPrice;
+          scheduleRefreshUI();
         }
         const scfg = snap.docs.find(d => d.id === 'salesConfig');
         if (scfg) {
@@ -2534,7 +2503,6 @@
       state.vehicles.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'vi'));
       state.salesOrders.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
       state.customerPayments.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
-      state.sortingLogs.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
 
       populateSelects();
       populateSalesSelects();
@@ -2545,7 +2513,6 @@
       renderReportsTab();
 
       renderSalesOrdersTab();
-      renderSalesInventoryTab();
       renderSalesCustomersTab();
       renderSalesSettingsTab();
       renderSalesReportsTab();
@@ -2586,7 +2553,7 @@
       if (navH) navH.className = isSales ? 'hidden items-center gap-1 bg-lotus-900/60 p-1 rounded-xl' : 'hidden lg:flex items-center gap-1 bg-lotus-900/60 p-1 rounded-xl';
       if (navS) navS.className = isSales ? 'hidden lg:flex items-center gap-1 bg-lotus-900/60 p-1 rounded-xl' : 'hidden items-center gap-1 bg-lotus-900/60 p-1 rounded-xl';
       if (mobH) mobH.className = isSales ? 'hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 grid grid-cols-4 h-16' : 'lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] grid grid-cols-4 h-16';
-      if (mobS) mobS.className = isSales ? 'lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] grid grid-cols-5 h-16' : 'hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 grid grid-cols-5 h-16';
+      if (mobS) mobS.className = isSales ? 'lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] grid grid-cols-4 h-16' : 'hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 grid grid-cols-4 h-16';
 
       const targetTab = isSales
         ? (keepTab ? state.lastSalesTab : 'sales_orders')
@@ -2611,8 +2578,7 @@
 
       document.querySelectorAll('.mob-nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tabName;
-        const textSize = tabName.startsWith('sales_') || (btn.dataset.tab || '').startsWith('sales_') ? 'text-[10px]' : 'text-[11px]';
-        btn.className = `mob-nav-btn relative flex flex-col items-center justify-center gap-0.5 ${textSize} font-bold ${
+        btn.className = `mob-nav-btn relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold ${
           active ? 'text-lotus-700' : 'text-slate-500'
         }`;
       });
@@ -2652,6 +2618,17 @@
       if (curRepWk) repWorkerSel.value = curRepWk;
     }
 
+    function getPondDisplayName(slip) {
+      return state.ponds.find(p => p.id === slip.pondId)?.name || slip.pondName || 'Hầm sen';
+    }
+
+    function getSlipWorkerNames(slip) {
+      const ids = Array.isArray(slip.workerIds) ? slip.workerIds : [];
+      const fallbackNames = Array.isArray(slip.workerNames) ? slip.workerNames : [];
+      if (ids.length === 0) return fallbackNames;
+      return ids.map((id, idx) => state.workers.find(w => w.id === id)?.name || fallbackNames[idx] || 'Nhân công');
+    }
+
     // ==================== TAB 1: OPERATIONS (3 STEPS) ====================
     function updateDateFilterButtonsUI() {
       document.querySelectorAll('.op-df-btn').forEach(btn => {
@@ -2660,6 +2637,12 @@
           active ? 'bg-lotus-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
         }`;
       });
+      const customEl = document.getElementById('op-date-custom');
+      if (customEl) {
+        customEl.classList.toggle('ring-2', state.opDateFilter === 'custom');
+        customEl.classList.toggle('ring-lotus-600', state.opDateFilter === 'custom');
+        customEl.classList.toggle('bg-lotus-50', state.opDateFilter === 'custom');
+      }
     }
 
     window.setOpStage = function(stage) {
@@ -2702,7 +2685,7 @@
     }
 
     function renderOperationsTab() {
-      const q = (document.getElementById('op-search')?.value || '').trim().toLowerCase();
+      const q = normalizeVN(document.getElementById('op-search')?.value || '');
       const today = getDateStr(0);
 
       const allCountBi = state.weighings.filter(s => s.status === 'cho_can_bi').length;
@@ -2732,7 +2715,7 @@
         for (const s of state.weighings) {
           if (s.status === 'cho_tra_tien' && s.digMode === 'solo' && s.workerIds?.length === 1) {
             const wid = s.workerIds[0];
-            if (!bySoloWorker[wid]) bySoloWorker[wid] = { name: s.workerNames[0], slips: [] };
+            if (!bySoloWorker[wid]) bySoloWorker[wid] = { name: getSlipWorkerNames(s)[0] || s.workerNames?.[0] || 'Nhân công', slips: [] };
             bySoloWorker[wid].slips.push(s);
           }
         }
@@ -2756,7 +2739,7 @@
         if (s.status !== state.opStage) return false;
         if (!matchesDateFilter(s)) return false;
         if (q) {
-          const hay = `${(s.workerNames || []).join(' ')} ${s.pondName || ''} ${s.note || ''}`.toLowerCase();
+          const hay = normalizeVN(`${getSlipWorkerNames(s).join(' ')} ${getPondDisplayName(s)} ${s.note || ''}`);
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -2836,7 +2819,8 @@
       container.innerHTML = filtered.map(s => {
         const isGroup = s.digMode === 'group' || (s.workerIds && s.workerIds.length > 1);
         const isOldPending = s.status === 'cho_tra_tien' && s.date < today;
-        const workerLabel = (s.workerNames || []).join(' + ');
+        const workerLabel = getSlipWorkerNames(s).join(' + ');
+        const pondLabel = getPondDisplayName(s);
         const borderCol = s.status === 'cho_can_bi'
           ? 'border-l-amber-500'
           : s.status === 'cho_tra_tien'
@@ -2869,9 +2853,10 @@
             </div>`;
         } else if (s.status === 'cho_tra_tien') {
           footerHtml = `
-            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1">
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1">
                 <button onclick="openTareModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Sửa bì</button>
+                <button onclick="revertSlipToTareWait('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold" title="Đưa về bước 1 để sửa cân thô, giá hoặc người đào">Hoàn chờ bì</button>
                 <button onclick="deleteSlip('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Xóa</button>
               </div>
               <button onclick="openPayModal(['${s.id}'])" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5">
@@ -2909,7 +2894,7 @@
                     ${isOldPending ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold">Tồn từ ${fmtShortDate(s.date)}</span>` : ''}
                   </div>
                   <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-2">
-                    <span class="font-semibold text-lotus-700">${escapeHtml(s.pondName)}</span>
+                    <span class="font-semibold text-lotus-700">${escapeHtml(pondLabel)}</span>
                     <span>&bull;</span>
                     <span>${fmtDateVN(s.date)}</span>
                   </p>
@@ -2938,8 +2923,16 @@
 
     // ==================== BƯỚC 1: WEIGHING MODAL ====================
     window.openWeighingModal = function(slipId = null) {
-      if (state.workers.length === 0 || state.ponds.length === 0) {
-        showToast('Vui lòng thêm ít nhất 1 nhân công và 1 hầm sen trước!', 'error');
+      if (state.ponds.length === 0) {
+        showToast('Vui lòng thêm ít nhất 1 hầm sen trước!', 'error');
+        switchTab('settings');
+        openPondModal();
+        return;
+      }
+      if (state.workers.length === 0) {
+        showToast('Vui lòng thêm ít nhất 1 nhân công trước!', 'error');
+        switchTab('workers');
+        openWorkerModal();
         return;
       }
 
@@ -2952,7 +2945,11 @@
 
       if (slip) {
         document.getElementById('w-date').value = slip.date;
-        document.getElementById('w-pond').value = slip.pondId;
+        if (state.ponds.some(p => p.id === slip.pondId)) {
+          document.getElementById('w-pond').value = slip.pondId;
+        } else {
+          document.getElementById('w-pond').selectedIndex = 0;
+        }
         document.getElementById('w-fuel-per-person').value = slip.fuelPerPerson;
         document.getElementById('w-cu-gross').value = slip.cuSenGrossExpr || (slip.cuSenGross || '');
         document.getElementById('w-cu-price').value = slip.cuSenPrice || state.settings.cuSenPrice;
@@ -2960,13 +2957,18 @@
         document.getElementById('w-giong-price').value = slip.senGiongPrice || state.settings.senGiongPrice;
         document.getElementById('w-note').value = slip.note || '';
 
-        if (slip.digMode === 'group' || slip.workerIds.length > 1) {
-          state.selectedGroupWorkerIds = [...slip.workerIds];
+        if (slip.digMode === 'group' || (slip.workerIds || []).length > 1) {
+          state.selectedGroupWorkerIds = (slip.workerIds || []).filter(id => state.workers.some(w => w.id === id));
           setDigMode('group');
         } else {
           state.selectedGroupWorkerIds = [];
           setDigMode('solo');
-          document.getElementById('w-worker-solo').value = slip.workerIds[0] || '';
+          const soloId = (slip.workerIds || [])[0] || '';
+          if (state.workers.some(w => w.id === soloId)) {
+            document.getElementById('w-worker-solo').value = soloId;
+          } else {
+            document.getElementById('w-worker-solo').selectedIndex = 0;
+          }
         }
       } else {
         document.getElementById('w-date').value = getDateStr(0);
@@ -3060,6 +3062,10 @@
     window.handleSaveWeighing = async function(e) {
       e.preventDefault();
       const date = document.getElementById('w-date').value;
+      if (!date) {
+        showToast('Vui lòng chọn ngày cân!', 'error');
+        return;
+      }
       const pondId = document.getElementById('w-pond').value;
       const pond = state.ponds.find(p => p.id === pondId);
       if (!pond) {
@@ -3096,6 +3102,10 @@
 
       const cuPrice = Math.max(0, Math.round(Number(document.getElementById('w-cu-price').value) || 0));
       const giongPrice = Math.max(0, Math.round(Number(document.getElementById('w-giong-price').value) || 0));
+      if ((cuGross > 0 && cuPrice === 0) || (giongGross > 0 && giongPrice === 0)) {
+        const okZero = await showConfirm('Đơn giá đang bằng 0đ?', 'Bạn đang nhập số ký nhưng đơn giá là 0đ/kg. Bạn có chắc muốn lưu phiếu này không?');
+        if (!okZero) return;
+      }
       const fuelPerPerson = Math.max(0, Math.round(Number(document.getElementById('w-fuel-per-person').value) || 0));
       const fuelTotal = fuelPerPerson * workerIds.length;
       const note = document.getElementById('w-note').value.trim();
@@ -3155,7 +3165,7 @@
       state.tareSlip = slip;
 
       document.getElementById('tare-header-sub').textContent =
-        `${(slip.workerNames || []).join(' + ')} • ${slip.pondName} • ${fmtDateVN(slip.date)}`;
+        `${getSlipWorkerNames(slip).join(' + ')} • ${getPondDisplayName(slip)} • ${fmtDateVN(slip.date)}`;
 
       const cuBox = document.getElementById('tare-cu-box');
       const giongBox = document.getElementById('tare-giong-box');
@@ -3224,7 +3234,7 @@
         giongNetEl.className = giongOver ? 'text-sm font-black text-rose-600' : 'text-lg font-black text-teal-700';
       }
 
-      const senTotal = Math.round(cuNet * (s.cuSenPrice || 0) + giongNet * (s.senGiongPrice || 0));
+      const senTotal = Math.round(cuNet * (s.cuSenPrice || 0)) + Math.round(giongNet * (s.senGiongPrice || 0));
       const totalPay = senTotal + (s.fuelTotal || 0);
 
       document.getElementById('tare-preview-sen').textContent = fmtMoney(senTotal);
@@ -3262,7 +3272,7 @@
 
       const cuNet = Math.max(0, Math.round((s.cuSenGross - cuTare) * 100) / 100);
       const giongNet = Math.max(0, Math.round((s.senGiongGross - giongTare) * 100) / 100);
-      const senTotal = Math.round(cuNet * (s.cuSenPrice || 0) + giongNet * (s.senGiongPrice || 0));
+      const senTotal = Math.round(cuNet * (s.cuSenPrice || 0)) + Math.round(giongNet * (s.senGiongPrice || 0));
       const totalPay = senTotal + (s.fuelTotal || 0);
 
       const patch = {
@@ -3279,15 +3289,47 @@
 
       await withActionLock('save_tare_' + s.id, ['btn-tare-wait', 'btn-tare-pay'], async () => {
         await dbUpdate('weighings', s.id, patch);
+        // Cập nhật lạc quan vào state ngay lập tức để "Tính Tiền Luôn" không bị lệch trạng thái chờ Firestore snapshot
+        const localItem = state.weighings.find(x => x.id === s.id);
+        if (localItem) Object.assign(localItem, patch);
         closeModal('modal-tare');
 
         if (payImmediately) {
-          const updatedSlip = { ...s, ...patch };
+          const updatedSlip = localItem ? { ...localItem } : { ...s, ...patch };
           openPayModalDirect([updatedSlip]);
         } else {
           showToast('Đã chốt bì! Phiếu đã chuyển sang mục Chờ trả tiền.');
           setOpStage('cho_tra_tien');
         }
+      });
+    };
+
+    window.revertSlipToTareWait = async function(slipId) {
+      const s = state.weighings.find(x => x.id === slipId);
+      if (!s || s.status !== 'cho_tra_tien') return;
+      const ok = await showConfirm(
+        'Hoàn phiếu về "1. Chờ cân bì"?',
+        `Phiếu của ${getSlipWorkerNames(s).join(' + ')} (${getPondDisplayName(s)}) sẽ quay lại bước 1 để bạn sửa cân thô, đơn giá, hầm hoặc người đào.`
+      );
+      if (!ok) return;
+      await withActionLock('revert_slip_' + slipId, null, async () => {
+        const live = state.weighings.find(x => x.id === slipId);
+        if (!live || live.status !== 'cho_tra_tien') {
+          showToast('Phiếu đã thay đổi trạng thái trên thiết bị khác!', 'error');
+          return;
+        }
+        const patch = {
+          status: 'cho_can_bi',
+          cuSenNet: 0,
+          senGiongNet: 0,
+          senTotal: 0,
+          totalPay: 0
+        };
+        await dbUpdate('weighings', slipId, patch);
+        Object.assign(live, patch);
+        refreshAllUI();
+        showToast('Đã hoàn phiếu về Bước 1 (Chờ cân bì)!', 'info');
+        setOpStage('cho_can_bi');
       });
     };
 
@@ -3314,11 +3356,11 @@
       const totalGross = slips.reduce((sum, s) => sum + (s.totalPay || 0), 0);
 
       document.getElementById('pay-modal-title').textContent = isBatch
-        ? `Trả Gộp ${slips.length} Phiếu • ${first.workerNames[0]}`
-        : `Bước 3: Tính Tiền • ${(first.workerNames || []).join(' + ')}`;
+        ? `Trả Gộp ${slips.length} Phiếu • ${getSlipWorkerNames(first)[0] || ''}`
+        : `Bước 3: Tính Tiền • ${getSlipWorkerNames(first).join(' + ')}`;
       document.getElementById('pay-modal-sub').textContent = isBatch
         ? `Gộp các ngày: ${slips.map(s => fmtShortDate(s.date)).join(', ')}`
-        : `${first.pondName} • Ngày đào ${fmtDateVN(first.date)}`;
+        : `${getPondDisplayName(first)} • Ngày đào ${fmtDateVN(first.date)}`;
 
       // Render breakdown
       document.getElementById('pay-breakdown').innerHTML = slips.map(s => {
@@ -3329,7 +3371,7 @@
         return `
           <div class="pb-2 last:pb-0 border-b last:border-b-0 border-slate-200/80">
             <div class="flex justify-between font-bold text-slate-800">
-              <span>Ngày ${fmtDateVN(s.date)} (${escapeHtml(s.pondName)})</span>
+              <span>Ngày ${fmtDateVN(s.date)} (${escapeHtml(getPondDisplayName(s))})</span>
               <span>${fmtMoney(s.totalPay)}</span>
             </div>
             <div class="text-[11px] text-slate-500 mt-0.5">${lines.join(' &bull; ')}</div>
@@ -3535,7 +3577,7 @@
                 type: 'tra_no_tu_phieu',
                 amount: take,
                 slipId: s.id,
-                note: `Trừ tiền lẻ phiếu đào ngày ${fmtDateVN(s.date)} (${s.pondName})`,
+                note: `Trừ tiền lẻ phiếu đào ngày ${fmtDateVN(s.date)} (${getPondDisplayName(s)})`,
                 createdAt: now + idx
               });
             }
@@ -3584,6 +3626,16 @@
             batch.set(newLogRef, log);
           }
           await batch.commit();
+          // Cập nhật lạc quan để giao diện chuyển mượt tức thì không chờ độ trễ mạng
+          for (const u of slipUpdates) {
+            const item = state.weighings.find(x => x.id === u.id);
+            if (item) Object.assign(item, u.patch);
+          }
+          for (const [wid, deductSum] of Object.entries(totalDeductByWorker)) {
+            const w = state.workers.find(x => x.id === wid);
+            if (w) w.debt = Math.max(0, (Number(w.debt) || 0) - deductSum);
+          }
+          refreshAllUI();
         }
 
         closeModal('modal-pay');
@@ -3642,6 +3694,13 @@
           }
           batch.update(docRef('weighings', live.id), slipResetPatch);
           await batch.commit();
+          for (const [wid, amt] of Object.entries(refundByWorker)) {
+            const w = state.workers.find(x => x.id === wid);
+            if (w) w.debt = (Number(w.debt) || 0) + amt;
+          }
+          state.debtLogs = state.debtLogs.filter(l => l.slipId !== live.id);
+          Object.assign(live, slipResetPatch);
+          refreshAllUI();
         }
 
         showToast('Đã hủy thanh toán và hoàn lại công nợ!', 'info');
@@ -3649,9 +3708,21 @@
     };
 
     window.deleteSlip = async function(slipId) {
+      const s = state.weighings.find(x => x.id === slipId);
+      if (!s) return;
+      if (s.status === 'da_tra') {
+        showToast('Phiếu đã trả tiền không thể xóa trực tiếp! Vui lòng bấm "Hủy trả" trước.', 'error');
+        return;
+      }
       const ok = await showConfirm('Xóa phiếu cân này?', 'Hành động này sẽ xóa vĩnh viễn phiếu khỏi hệ thống.');
       if (!ok) return;
       await withActionLock('delete_slip_' + slipId, null, async () => {
+        const live = state.weighings.find(x => x.id === slipId);
+        if (!live) return;
+        if (live.status === 'da_tra') {
+          showToast('Phiếu này vừa được trả tiền trên thiết bị khác nên không thể xóa!', 'error');
+          return;
+        }
         await dbDelete('weighings', slipId);
         showToast('Đã xóa phiếu cân!', 'info');
       });
@@ -3663,9 +3734,10 @@
       if (!s) return;
       state.receiptSlipId = s.id;
 
-      const deductLines = (s.deductions || []).map(d =>
-        `<div class="flex justify-between text-xs text-rose-700"><span>Trừ nợ (${escapeHtml(d.workerName)}):</span><span>- ${fmtMoney(d.amount)}</span></div>`
-      ).join('');
+      const deductLines = (s.deductions || []).map(d => {
+        const liveWName = state.workers.find(w => w.id === d.workerId)?.name || d.workerName;
+        return `<div class="flex justify-between text-xs text-rose-700"><span>Trừ nợ (${escapeHtml(liveWName)}):</span><span>- ${fmtMoney(d.amount)}</span></div>`;
+      }).join('');
 
       document.getElementById('print-area').innerHTML = `
         <div class="text-center border-b border-dashed border-slate-300 pb-3">
@@ -3673,8 +3745,8 @@
           <p class="text-xs text-slate-500">Ngày đào: ${fmtDateVN(s.date)} &bull; Ngày trả: ${fmtDateVN(s.paidDate || s.date)}</p>
         </div>
         <div class="space-y-1 text-xs">
-          <div class="flex justify-between"><span class="text-slate-500">Người đào:</span><span class="font-bold">${escapeHtml((s.workerNames || []).join(' + '))}</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Hầm sen:</span><span class="font-bold">${escapeHtml(s.pondName)}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Người đào:</span><span class="font-bold">${escapeHtml(getSlipWorkerNames(s).join(' + '))}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Hầm sen:</span><span class="font-bold">${escapeHtml(getPondDisplayName(s))}</span></div>
         </div>
         <div class="border-t border-b border-dashed border-slate-300 py-2.5 space-y-1.5 text-xs">
           ${s.cuSenGross > 0 ? `<div class="flex justify-between"><span>Củ sen: ${fmtKg(s.cuSenNet)} kg × ${fmtMoney(s.cuSenPrice)}</span><span class="font-bold">${fmtMoney(s.cuSenNet * s.cuSenPrice)}</span></div>` : ''}
@@ -3698,8 +3770,8 @@
       const lines = [
         'PHIẾU THANH TOÁN CÔNG ĐÀO SEN',
         `Ngày đào: ${fmtDateVN(s.date)} | Ngày trả: ${fmtDateVN(s.paidDate || s.date)}`,
-        `Người đào: ${(s.workerNames || []).join(' + ')}`,
-        `Hầm sen: ${s.pondName}`,
+        `Người đào: ${getSlipWorkerNames(s).join(' + ')}`,
+        `Hầm sen: ${getPondDisplayName(s)}`,
         '------------------------'
       ];
       if (s.cuSenGross > 0) {
@@ -3714,35 +3786,17 @@
         for (const d of s.deductions) {
           const w = state.workers.find(x => x.id === d.workerId);
           const remainStr = w ? ` (Nợ còn: ${fmtMoney(w.debt)})` : '';
-          lines.push(`Trừ nợ (${d.workerName}): -${fmtMoney(d.amount)}${remainStr}`);
+          lines.push(`Trừ nợ (${w?.name || d.workerName}): -${fmtMoney(d.amount)}${remainStr}`);
         }
       }
       lines.push(`=> THỰC NHẬN: ${fmtMoney(s.finalCashPaid)}`);
 
-      const text = lines.join('\n');
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(text);
-        } else {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
-        }
-        showToast('Đã sao chép phiếu! Dán thẳng vào Zalo để gửi.');
-      } catch (err) {
-        console.error('Copy error:', err);
-        showToast('Không thể sao chép tự động trên trình duyệt này.', 'error');
-      }
+      await copyTextToClipboard(lines.join('\n'), 'Đã sao chép phiếu! Dán thẳng vào Zalo để gửi.');
     };
 
     // ==================== TAB 2: WORKERS & DEBT LEDGER ====================
     function renderWorkersTab() {
-      const q = (document.getElementById('worker-search')?.value || '').trim().toLowerCase();
+      const q = normalizeVN(document.getElementById('worker-search')?.value || '');
       const totalDebt = state.workers.reduce((sum, w) => sum + (Number(w.debt) || 0), 0);
       const debtCount = state.workers.filter(w => (Number(w.debt) || 0) > 0).length;
 
@@ -3752,7 +3806,7 @@
 
       const list = state.workers.filter(w => {
         if (!q) return true;
-        return `${w.name || ''} ${w.phone || ''}`.toLowerCase().includes(q);
+        return normalizeVN(`${w.name || ''} ${w.phone || ''} ${w.note || ''}`).includes(q);
       });
 
       const container = document.getElementById('workers-list');
@@ -3817,6 +3871,12 @@
       const phone = document.getElementById('wk-phone').value.trim();
       const note = document.getElementById('wk-note').value.trim();
       if (!name) return;
+
+      const dup = state.workers.find(w => w.id !== id && normalizeVN(w.name) === normalizeVN(name));
+      if (dup) {
+        const okDup = await showConfirm('Trùng tên nhân công?', `Trong sổ đã có nhân công "${dup.name}". Bạn có chắc muốn lưu trùng tên (nên thêm biệt danh hoặc SĐT để tránh nhầm sổ nợ)?`);
+        if (!okDup) return;
+      }
 
       await withActionLock('save_worker', 'btn-save-worker', async () => {
         if (id) {
@@ -3951,8 +4011,9 @@
             : l.type === 'tra_no_tu_phieu'
               ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">Trừ tiền lẻ</span>'
               : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold">Trả riêng</span>';
+          const canCancel = l.type === 'muon' || l.type === 'tra_rieng';
           return `
-            <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+            <div class="p-3 rounded-xl border border-slate-200 flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   ${badge}
@@ -3960,13 +4021,66 @@
                 </div>
                 <p class="text-xs text-slate-600 mt-1">${escapeHtml(l.note)}</p>
               </div>
-              <div class="text-sm font-black shrink-0 ${isBorrow ? 'text-rose-600' : 'text-emerald-600'}">
-                ${isBorrow ? '+' : '-'}${fmtMoney(l.amount)}
+              <div class="text-right shrink-0 space-y-1">
+                <div class="text-sm font-black ${isBorrow ? 'text-rose-600' : 'text-emerald-600'}">
+                  ${isBorrow ? '+' : '-'}${fmtMoney(l.amount)}
+                </div>
+                ${canCancel
+                  ? `<button onclick="cancelWorkerDebtLog('${l.id}')" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold">Hủy</button>`
+                  : `<div class="text-[10px] text-slate-400">Hủy ở phiếu cân</div>`}
               </div>
             </div>`;
         }).join('');
       }
     }
+
+    window.cancelWorkerDebtLog = async function(logId) {
+      const log = state.debtLogs.find(x => x.id === logId);
+      if (!log || (log.type !== 'muon' && log.type !== 'tra_rieng')) return;
+      const w = state.workers.find(x => x.id === log.workerId);
+      if (!w) return;
+
+      const isBorrow = log.type === 'muon';
+      const curDebt = Number(w.debt) || 0;
+      const amt = Number(log.amount) || 0;
+      if (isBorrow && amt > curDebt) {
+        showToast(`Không thể hủy khoản mượn ${fmtMoney(amt)} vì nợ hiện tại chỉ còn ${fmtMoney(curDebt)} (đã trả bớt)!`, 'error');
+        return;
+      }
+
+      const ok = await showConfirm(
+        isBorrow ? 'Hủy khoản mượn / ứng này?' : 'Hủy khoản trả nợ riêng này?',
+        isBorrow
+          ? `Xóa mục mượn ${fmtMoney(amt)} ngày ${fmtDateVN(log.date)} và trừ lại vào tổng nợ của ${w.name}.`
+          : `Xóa mục trả riêng ${fmtMoney(amt)} ngày ${fmtDateVN(log.date)} và cộng lại vào tổng nợ của ${w.name}.`
+      );
+      if (!ok) return;
+
+      await withActionLock('cancel_dlog_' + logId, null, async () => {
+        const liveLog = state.debtLogs.find(x => x.id === logId);
+        const liveW = state.workers.find(x => x.id === log.workerId);
+        if (!liveLog || !liveW) return;
+        const delta = liveLog.type === 'muon' ? -amt : amt;
+        if (liveLog.type === 'muon' && amt > (Number(liveW.debt) || 0)) {
+          showToast('Số nợ đã thay đổi, không thể hủy khoản mượn này!', 'error');
+          return;
+        }
+
+        if (!useLocalFallback) {
+          if (!currentUser) return;
+          const batch = writeBatch(db);
+          batch.update(docRef('workers', liveW.id), { debt: increment(delta) });
+          batch.delete(docRef('debtLogs', logId));
+          await batch.commit();
+        }
+
+        liveW.debt = Math.max(0, (Number(liveW.debt) || 0) + delta);
+        state.debtLogs = state.debtLogs.filter(x => x.id !== logId);
+        if (useLocalFallback) saveLocalStore();
+        refreshAllUI();
+        showToast('Đã hủy giao dịch sổ nợ và cập nhật số dư!', 'info');
+      });
+    };
 
     window.openDebtHistoryModal = function(workerId) {
       if (!state.workers.some(x => x.id === workerId)) return;
@@ -3977,8 +4091,10 @@
 
     // ==================== TAB 3: PONDS, PRICES & BACKUP ====================
     function renderSettingsTab() {
-      document.getElementById('set-cu-price').value = state.settings.cuSenPrice;
-      document.getElementById('set-giong-price').value = state.settings.senGiongPrice;
+      const cuInput = document.getElementById('set-cu-price');
+      const giongInput = document.getElementById('set-giong-price');
+      if (cuInput && document.activeElement !== cuInput) cuInput.value = state.settings.cuSenPrice;
+      if (giongInput && document.activeElement !== giongInput) giongInput.value = state.settings.senGiongPrice;
 
       const box = document.getElementById('ponds-list');
       if (state.ponds.length === 0) {
@@ -4019,6 +4135,12 @@
       const note = document.getElementById('pd-note').value.trim();
       if (!name) return;
 
+      const dup = state.ponds.find(p => p.id !== id && normalizeVN(p.name) === normalizeVN(name));
+      if (dup) {
+        const okDup = await showConfirm('Trùng tên hầm sen?', `Đã có hầm "${dup.name}" trong danh sách. Bạn vẫn muốn lưu?`);
+        if (!okDup) return;
+      }
+
       await withActionLock('save_pond', 'btn-save-pond', async () => {
         if (id) {
           await dbUpdate('ponds', id, { name, defaultFuel, note });
@@ -4053,7 +4175,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v3_full',
+        version: 'v4_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -4063,8 +4185,7 @@
         customers: state.customers,
         vehicles: state.vehicles,
         salesOrders: state.salesOrders,
-        customerPayments: state.customerPayments,
-        sortingLogs: state.sortingLogs
+        customerPayments: state.customerPayments
       };
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -4121,7 +4242,6 @@
               state.vehicles = (data.vehicles || []).map(x => ({ ...x, id: x.id || ('v_' + Math.random().toString(36).slice(2, 9)) }));
               state.salesOrders = (data.salesOrders || []).map(x => ({ ...x, id: x.id || ('so_' + Math.random().toString(36).slice(2, 9)) }));
               state.customerPayments = (data.customerPayments || []).map(x => ({ ...x, id: x.id || ('cp_' + Math.random().toString(36).slice(2, 9)) }));
-              state.sortingLogs = (data.sortingLogs || []).map(x => ({ ...x, id: x.id || ('sl_' + Math.random().toString(36).slice(2, 9)) }));
               if (salesCfgData) state.salesConfig = salesCfgData;
             }
             saveLocalStore();
@@ -4139,8 +4259,7 @@
                 ...state.customers.map(x => ({ type: 'delete', ref: docRef('customers', x.id) })),
                 ...state.vehicles.map(x => ({ type: 'delete', ref: docRef('vehicles', x.id) })),
                 ...state.salesOrders.map(x => ({ type: 'delete', ref: docRef('salesOrders', x.id) })),
-                ...state.customerPayments.map(x => ({ type: 'delete', ref: docRef('customerPayments', x.id) })),
-                ...state.sortingLogs.map(x => ({ type: 'delete', ref: docRef('sortingLogs', x.id) }))
+                ...state.customerPayments.map(x => ({ type: 'delete', ref: docRef('customerPayments', x.id) }))
               );
             }
             await runChunkedBatch(deleteOps);
@@ -4158,8 +4277,7 @@
                 ...(data.customers || []).map(x => { const { id, ...rest } = x; return { type: 'set', ref: docRef('customers', id || ('c_' + Math.random().toString(36).slice(2, 9))), data: rest }; }),
                 ...(data.vehicles || []).map(x => { const { id, ...rest } = x; return { type: 'set', ref: docRef('vehicles', id || ('v_' + Math.random().toString(36).slice(2, 9))), data: rest }; }),
                 ...(data.salesOrders || []).map(x => { const { id, ...rest } = x; return { type: 'set', ref: docRef('salesOrders', id || ('so_' + Math.random().toString(36).slice(2, 9))), data: rest }; }),
-                ...(data.customerPayments || []).map(x => { const { id, ...rest } = x; return { type: 'set', ref: docRef('customerPayments', id || ('cp_' + Math.random().toString(36).slice(2, 9))), data: rest }; }),
-                ...(data.sortingLogs || []).map(x => { const { id, ...rest } = x; return { type: 'set', ref: docRef('sortingLogs', id || ('sl_' + Math.random().toString(36).slice(2, 9))), data: rest }; })
+                ...(data.customerPayments || []).map(x => { const { id, ...rest } = x; return { type: 'set', ref: docRef('customerPayments', id || ('cp_' + Math.random().toString(36).slice(2, 9))), data: rest }; })
               );
             }
             await runChunkedBatch(writeOps);
@@ -4175,8 +4293,8 @@
 
     window.clearAllData = async function() {
       const ok = await showConfirm(
-        'Xóa trắng toàn bộ dữ liệu kho?',
-        'Tất cả phiếu cân, nhân công, sổ nợ và hầm sen sẽ bị xóa sạch để bạn nhập dữ liệu thật (dữ liệu mẫu sẽ không tự tạo lại).'
+        'Xóa trắng dữ liệu Thu Hoạch?',
+        'Tất cả phiếu cân, nhân công, sổ nợ thợ và hầm sen sẽ bị xóa sạch để bạn nhập dữ liệu thật (dữ liệu Bán Hàng vẫn được giữ nguyên 100%).'
       );
       if (!ok) return;
 
@@ -4314,12 +4432,12 @@
           : 'Trừ qua phiếu trả trong kỳ';
       }
       document.getElementById('kpi-pending-pay').textContent = fmtMoney(pendingPay);
-      document.getElementById('kpi-pending-count').textContent = `${pendingCount} phiếu chưa trả`;
+      document.getElementById('kpi-pending-count').textContent = `${pendingCount} phiếu trong kỳ`;
 
       // Pond Summary Table
       const pondMap = {};
       for (const s of slips) {
-        const key = s.pondName || 'Khác';
+        const key = getPondDisplayName(s) || 'Khác';
         if (!pondMap[key]) pondMap[key] = { count: 0, cu: 0, giong: 0, pay: 0 };
         pondMap[key].count++;
         pondMap[key].cu += Number(s.cuSenNet) || 0;
@@ -4332,6 +4450,10 @@
       if (pondRows.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400 font-semibold">Chưa có dữ liệu đã chốt bì trong khoảng thời gian này.</td></tr>`;
       } else {
+        const totCnt = pondRows.reduce((s, [, d]) => s + d.count, 0);
+        const totCu = pondRows.reduce((s, [, d]) => s + d.cu, 0);
+        const totGi = pondRows.reduce((s, [, d]) => s + d.giong, 0);
+        const totPay = pondRows.reduce((s, [, d]) => s + d.pay, 0);
         tbody.innerHTML = pondRows.map(([name, d]) => `
           <tr class="hover:bg-slate-50">
             <td class="px-4 py-3 font-bold text-slate-800">${escapeHtml(name)}</td>
@@ -4340,7 +4462,15 @@
             <td class="px-4 py-3 text-right font-bold text-teal-700">${fmtKg(d.giong)}</td>
             <td class="px-4 py-3 text-right font-black text-slate-900">${fmtKg(d.cu + d.giong)} kg</td>
             <td class="px-4 py-3 text-right font-extrabold text-lotus-700">${fmtMoney(d.pay)}</td>
-          </tr>`).join('');
+          </tr>`).join('') + `
+          <tr class="bg-slate-100 font-extrabold text-slate-900">
+            <td class="px-4 py-3 uppercase text-xs">Tổng cộng (${pondRows.length} hầm)</td>
+            <td class="px-4 py-3 text-right">${totCnt}</td>
+            <td class="px-4 py-3 text-right text-emerald-800">${fmtKg(totCu)}</td>
+            <td class="px-4 py-3 text-right text-teal-800">${fmtKg(totGi)}</td>
+            <td class="px-4 py-3 text-right font-black">${fmtKg(totCu + totGi)} kg</td>
+            <td class="px-4 py-3 text-right font-black text-lotus-800">${fmtMoney(totPay)}</td>
+          </tr>`;
       }
 
       // Render Charts only if tab is visible to prevent Chart.js sizing issues
@@ -4365,8 +4495,8 @@
         data: {
           labels: dates.map(fmtShortDate),
           datasets: [
-            { label: 'Củ sen (kg)', data: dates.map(d => dailyMap[d].cu), backgroundColor: '#10b981', borderRadius: 6 },
-            { label: 'Sen giống (kg)', data: dates.map(d => dailyMap[d].giong), backgroundColor: '#14b8a6', borderRadius: 6 }
+            { label: 'Củ sen (kg)', data: dates.map(d => Math.round(dailyMap[d].cu * 100) / 100), backgroundColor: '#10b981', borderRadius: 6 },
+            { label: 'Sen giống (kg)', data: dates.map(d => Math.round(dailyMap[d].giong * 100) / 100), backgroundColor: '#14b8a6', borderRadius: 6 }
           ]
         },
         options: {
@@ -4385,8 +4515,8 @@
         data: {
           labels: pondLabels,
           datasets: [
-            { label: 'Củ sen (kg)', data: pondLabels.map(p => pondMap[p].cu), backgroundColor: '#059669', borderRadius: 6 },
-            { label: 'Sen giống (kg)', data: pondLabels.map(p => pondMap[p].giong), backgroundColor: '#0ea5e9', borderRadius: 6 }
+            { label: 'Củ sen (kg)', data: pondLabels.map(p => Math.round(pondMap[p].cu * 100) / 100), backgroundColor: '#059669', borderRadius: 6 },
+            { label: 'Sen giống (kg)', data: pondLabels.map(p => Math.round(pondMap[p].giong * 100) / 100), backgroundColor: '#0ea5e9', borderRadius: 6 }
           ]
         },
         options: {
@@ -4421,10 +4551,10 @@
       const rows = allSlips.map(s => [
         digIdSet.has(s.id) ? 'Đào trong kỳ' : 'Tồn cũ - trả trong kỳ',
         fmtDateVN(s.date),
-        s.pondName,
+        getPondDisplayName(s),
         s.digMode === 'group' ? 'Đào chung' : '1 người',
         (s.workerIds || []).length,
-        (s.workerNames || []).join(' + '),
+        getSlipWorkerNames(s).join(' + '),
         s.cuSenGross || 0,
         s.cuSenTare || 0,
         s.cuSenNet || 0,
@@ -4469,6 +4599,21 @@
       return Number(state.salesConfig?.prices?.[key]) || DEFAULT_SALES_PRICES[key] || 30000;
     }
 
+    function getCustomerDisplayName(order) {
+      return state.customers.find(x => x.id === order.customerId)?.name || order.customerName || 'Khách lẻ';
+    }
+
+    function getLastCustomerProductPrice(customerId, productKey) {
+      if (!customerId || !productKey) return null;
+      for (const o of state.salesOrders) {
+        if (o.customerId !== customerId) continue;
+        if (state.editingOrder && o.id === state.editingOrder.id) continue;
+        const found = (o.items || []).find(it => it.productKey === productKey && (Number(it.unitPrice) || 0) > 0);
+        if (found) return Number(found.unitPrice);
+      }
+      return null;
+    }
+
     function getCustomerDebtStats(customerId) {
       const c = state.customers.find(x => x.id === customerId);
       const openingTotal = Math.max(0, Number(c?.openingDebt) || 0);
@@ -4492,76 +4637,26 @@
       };
     }
 
-    function getProductStockMap() {
-      const map = {};
-      for (const p of SALES_PRODUCTS) {
-        map[p.key] = {
-          ...p,
-          harvestedKg: 0,
-          sortedKg: 0,
-          soldKg: 0,
-          reservedKg: 0,
-          availableKg: 0
-        };
-      }
+    function getPayCycleShortLabel(cycle) {
+      if (cycle === 'thang') return 'Trả tháng';
+      if (cycle === 'vai_don') return 'Vài đơn';
+      return 'Trả ngày';
+    }
 
-      // 1. Thu hoạch: Củ sen thô & Sen giống tự cộng vào tồn Sen giống
-      let rawHarvestedCuSen = 0;
-      for (const w of state.weighings) {
-        if (w.status === 'cho_can_bi') continue;
-        rawHarvestedCuSen += Number(w.cuSenNet) || 0;
-        map.sen_giong.harvestedKg += Number(w.senGiongNet) || 0;
-      }
+    function getPayCycleFullLabel(cycle) {
+      if (cycle === 'thang') return 'Theo tháng';
+      if (cycle === 'vai_don') return 'Vài đơn trả 1 lần';
+      return 'Theo ngày';
+    }
 
-      // 2. Nhập phân loại & điều chỉnh tồn kho
-      let totalSortedSixTypes = 0;
-      for (const log of state.sortingLogs) {
-        const q = log.quantities || {};
-        for (const p of SALES_PRODUCTS) {
-          const val = Number(q[p.key]) || 0;
-          map[p.key].sortedKg += val;
-          if (log.type === 'phan_loai' && p.key !== 'sen_giong' && val > 0) {
-            totalSortedSixTypes += val;
-          }
-        }
+    function getPayCycleBadgeHtml(cycle) {
+      if (cycle === 'thang') {
+        return '<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">Trả tháng</span>';
       }
-
-      // 3. Bán hàng (lên xe trừ tồn; đặt hàng tính là đang đặt dự kiến)
-      for (const o of state.salesOrders) {
-        const items = Array.isArray(o.items) ? o.items : [];
-        for (const it of items) {
-          if (!map[it.productKey]) continue;
-          const kg = Number(it.totalKg) || 0;
-          if (o.status === 'cho_thu' || o.status === 'da_thu') {
-            map[it.productKey].soldKg += kg;
-          } else if (o.status === 'dat_hang') {
-            map[it.productKey].reservedKg += kg;
-          }
-        }
+      if (cycle === 'vai_don') {
+        return '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">Vài đơn trả</span>';
       }
-
-      let totalAvailable = 0, totalSold = 0, totalReserved = 0;
-      for (const p of SALES_PRODUCTS) {
-        const m = map[p.key];
-        m.harvestedKg = Math.round(m.harvestedKg * 100) / 100;
-        m.sortedKg = Math.round(m.sortedKg * 100) / 100;
-        m.soldKg = Math.round(m.soldKg * 100) / 100;
-        m.reservedKg = Math.round(m.reservedKg * 100) / 100;
-        m.availableKg = Math.round((m.harvestedKg + m.sortedKg - m.soldKg) * 100) / 100;
-        totalAvailable += m.availableKg;
-        totalSold += m.soldKg;
-        totalReserved += m.reservedKg;
-      }
-
-      return {
-        products: map,
-        rawHarvestedCuSen: Math.round(rawHarvestedCuSen * 100) / 100,
-        totalSortedSixTypes: Math.round(totalSortedSixTypes * 100) / 100,
-        rawUnsortedCuSen: Math.round((rawHarvestedCuSen - totalSortedSixTypes) * 100) / 100,
-        totalAvailable: Math.round(totalAvailable * 100) / 100,
-        totalSold: Math.round(totalSold * 100) / 100,
-        totalReserved: Math.round(totalReserved * 100) / 100
-      };
+      return '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">Trả ngày</span>';
     }
 
     function populateSalesSelects() {
@@ -4587,7 +4682,7 @@
       if (soCust) {
         const prev = soCust.value;
         soCust.innerHTML = state.customers.length
-          ? state.customers.map(c => `<option value="${c.id}">${escapeHtml(c.name)} (${c.payCycle === 'thang' ? 'Trả tháng' : 'Trả ngày'})</option>`).join('')
+          ? state.customers.map(c => `<option value="${c.id}">${escapeHtml(c.name)} (${getPayCycleShortLabel(c.payCycle)})</option>`).join('')
           : '<option value="">-- Chưa có khách hàng --</option>';
         if (prev && state.customers.some(c => c.id === prev)) soCust.value = prev;
       }
@@ -4621,6 +4716,12 @@
           active ? 'bg-lotus-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
         }`;
       });
+      const customEl = document.getElementById('so-date-custom');
+      if (customEl) {
+        customEl.classList.toggle('ring-2', state.salesDateFilter === 'custom');
+        customEl.classList.toggle('ring-lotus-600', state.salesDateFilter === 'custom');
+        customEl.classList.toggle('bg-lotus-50', state.salesDateFilter === 'custom');
+      }
     }
 
     window.setSalesStage = function(stage) {
@@ -4670,7 +4771,7 @@
     }
 
     function renderSalesOrdersTab() {
-      const q = (document.getElementById('so-search')?.value || '').trim().toLowerCase();
+      const q = normalizeVN(document.getElementById('so-search')?.value || '');
       const custFilter = document.getElementById('so-filter-customer')?.value || 'all';
       const today = getDateStr(0);
 
@@ -4704,7 +4805,7 @@
           const byCust = {};
           for (const o of state.salesOrders) {
             if (o.status === 'cho_thu') {
-              if (!byCust[o.customerId]) byCust[o.customerId] = { name: o.customerName, count: 0, remain: 0 };
+              if (!byCust[o.customerId]) byCust[o.customerId] = { name: getCustomerDisplayName(o), count: 0, remain: 0 };
               byCust[o.customerId].count++;
               byCust[o.customerId].remain += Math.max(0, (Number(o.customerReceivable) || 0) - (Number(o.paidAmount) || 0));
             }
@@ -4730,7 +4831,7 @@
         if (custFilter !== 'all' && o.customerId !== custFilter) return false;
         if (q) {
           const prodNames = (o.items || []).map(i => i.productName).join(' ');
-          const hay = `${o.customerName || ''} ${o.vehicleName || ''} ${prodNames} ${o.note || ''}`.toLowerCase();
+          const hay = normalizeVN(`${getCustomerDisplayName(o)} ${o.vehicleName || ''} ${prodNames} ${o.note || ''}`);
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -4746,6 +4847,59 @@
           hiddenNotice.classList.remove('hidden');
         } else {
           hiddenNotice.classList.add('hidden');
+        }
+      }
+
+      // Packing summary banner when viewing "1. Đặt / Chờ đóng"
+      const packBanner = document.getElementById('sales-packing-banner');
+      const packList = document.getElementById('sales-packing-list');
+      if (packBanner && packList) {
+        if (state.salesStage === 'dat_hang' && filtered.length > 0) {
+          const packAgg = {};
+          for (const o of filtered) {
+            for (const it of (o.items || [])) {
+              if (!packAgg[it.productKey]) {
+                const pInfo = getProductInfo(it.productKey);
+                packAgg[it.productKey] = { name: pInfo.name, color: pInfo.color, bags: { '20': 0, '30': 0, '35': 0 }, looseKg: 0, totalKg: 0 };
+              }
+              const pa = packAgg[it.productKey];
+              if (it.packType !== 'le' && (Number(it.bagCount) || 0) > 0) {
+                pa.bags[it.packType] = (pa.bags[it.packType] || 0) + Number(it.bagCount);
+              }
+              if (it.packType === 'le') {
+                pa.looseKg += Number(it.totalKg) || 0;
+              } else if ((Number(it.looseKg) || 0) > 0) {
+                pa.looseKg += Number(it.looseKg) || 0;
+              }
+              pa.totalKg += Number(it.totalKg) || 0;
+            }
+          }
+          const packEntries = Object.values(packAgg);
+          if (packEntries.length > 0) {
+            packBanner.classList.remove('hidden');
+            packList.innerHTML = packEntries.map(pa => {
+              const parts = [];
+              ['35', '30', '20'].forEach(sz => {
+                if (pa.bags[sz] > 0) parts.push(`<b>${pa.bags[sz]}</b> bọc ${sz}kg`);
+              });
+              if (pa.looseKg > 0) parts.push(`<b>${fmtKg(pa.looseKg)}kg</b> lẻ`);
+              return `
+                <div class="bg-white rounded-xl border border-emerald-200 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0">
+                    <div class="font-extrabold text-slate-800 flex items-center gap-1.5">
+                      <span class="w-2 h-2 rounded-full shrink-0" style="background:${pa.color}"></span>
+                      <span class="truncate">${escapeHtml(pa.name)}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-600 mt-0.5">${parts.join(' + ') || '0 kg'}</div>
+                  </div>
+                  <span class="font-black text-emerald-700 shrink-0">${fmtKg(pa.totalKg)} kg</span>
+                </div>`;
+            }).join('');
+          } else {
+            packBanner.classList.add('hidden');
+          }
+        } else {
+          packBanner.classList.add('hidden');
         }
       }
 
@@ -4799,9 +4953,8 @@
         const isPartial = o.status === 'cho_thu' && (Number(o.paidAmount) || 0) > 0;
         const isOld = o.status === 'cho_thu' && o.date < today;
         const borderCol = o.status === 'dat_hang' ? 'border-l-amber-500' : o.status === 'cho_thu' ? 'border-l-sky-500' : 'border-l-emerald-500';
-        const cycleBadge = o.payCycle === 'thang'
-          ? '<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">Trả tháng</span>'
-          : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">Trả ngày</span>';
+        const liveCycle = state.customers.find(x => x.id === o.customerId)?.payCycle || o.payCycle;
+        const cycleBadge = getPayCycleBadgeHtml(liveCycle);
         const srcBadge = o.orderSource === 'kho_chia'
           ? '<span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px] font-bold">Kho chia</span>'
           : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Khách đặt</span>';
@@ -4829,7 +4982,7 @@
                 <button onclick="deleteSalesOrder('${o.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Xóa</button>
               </div>
               <button onclick="deliverSalesOrder('${o.id}')" class="px-4 py-2 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5">
-                <i data-lucide="truck" class="w-3.5 h-3.5"></i> Chốt Lên Xe (Trừ Tồn)
+                <i data-lucide="truck" class="w-3.5 h-3.5"></i> Chốt Lên Xe
               </button>
             </div>`;
         } else if (o.status === 'cho_thu') {
@@ -4841,7 +4994,7 @@
                   <button onclick="openSalesOrderModal('${o.id}')" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Sửa</button>
                   <button onclick="duplicateSalesOrder('${o.id}')" class="px-2 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-bold" title="Tạo đơn mới giống đơn này">Tạo lại</button>
                   <button onclick="openSalesInvoiceModal('${o.customerId}', '${o.id}')" class="px-2 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">Hóa đơn</button>
-                  ${!isPartial ? `<button onclick="revertSalesOrderToDraft('${o.id}')" class="px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold" title="Hoàn về bước 1 và cộng lại tồn kho">Hoàn chờ đóng</button>` : ''}
+                  ${!isPartial ? `<button onclick="revertSalesOrderToDraft('${o.id}')" class="px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold" title="Hoàn đơn về bước 1 (Đặt / Chờ đóng)">Hoàn chờ đóng</button>` : ''}
                   ${!isPartial ? `<button onclick="deleteSalesOrder('${o.id}')" class="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Xóa</button>` : ''}
                 </div>
                 <button onclick="openCustPayModal('${o.customerId}', '${o.id}')" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5">
@@ -4867,7 +5020,7 @@
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5">
-                    <h4 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${escapeHtml(o.customerName)}</h4>
+                    <h4 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${escapeHtml(getCustomerDisplayName(o))}</h4>
                     ${cycleBadge}
                     ${srcBadge}
                     ${isOld ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold">Tồn ${fmtShortDate(o.date)}</span>` : ''}
@@ -4898,34 +5051,73 @@
       lucide.createIcons();
     }
 
-    // ==================== MODAL TẠO / SỬA / NHÂN BẢN ĐƠN BÁN HÀNG ====================
-    function getEffectiveStockMapForOrderModal() {
-      const rawProducts = getProductStockMap().products;
-      const eff = {};
-      for (const p of SALES_PRODUCTS) {
-        eff[p.key] = rawProducts[p.key]?.availableKg || 0;
+    window.copyPackingSummaryZalo = async function() {
+      const q = normalizeVN(document.getElementById('so-search')?.value || '');
+      const custFilter = document.getElementById('so-filter-customer')?.value || 'all';
+      const filtered = state.salesOrders.filter(o => {
+        if (o.status !== 'dat_hang') return false;
+        if (!matchesSalesDateFilter(o)) return false;
+        if (custFilter !== 'all' && o.customerId !== custFilter) return false;
+        if (q) {
+          const prodNames = (o.items || []).map(i => i.productName).join(' ');
+          const hay = normalizeVN(`${getCustomerDisplayName(o)} ${o.vehicleName || ''} ${prodNames} ${o.note || ''}`);
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      if (filtered.length === 0) {
+        showToast('Chưa có đơn chờ đóng nào để sao chép!', 'error');
+        return;
       }
-      // Nếu đang sửa đơn đã lên xe (cho_thu), cộng trả lại số ký của chính đơn này để báo tồn chính xác
-      if (state.editingOrder && state.editingOrder.status === 'cho_thu') {
-        for (const it of (state.editingOrder.items || [])) {
-          if (eff[it.productKey] !== undefined) {
-            eff[it.productKey] = Math.round((eff[it.productKey] + (Number(it.totalKg) || 0)) * 100) / 100;
+
+      const packAgg = {};
+      let sumBags = 0, sumKg = 0;
+      for (const o of filtered) {
+        sumBags += Number(o.totalBags) || 0;
+        sumKg += Number(o.totalKg) || 0;
+        for (const it of (o.items || [])) {
+          if (!packAgg[it.productKey]) {
+            packAgg[it.productKey] = { name: getProductInfo(it.productKey).name, bags: { '20': 0, '30': 0, '35': 0 }, looseKg: 0, totalKg: 0 };
           }
+          const pa = packAgg[it.productKey];
+          if (it.packType !== 'le' && (Number(it.bagCount) || 0) > 0) pa.bags[it.packType] = (pa.bags[it.packType] || 0) + Number(it.bagCount);
+          if (it.packType === 'le') pa.looseKg += Number(it.totalKg) || 0;
+          else if ((Number(it.looseKg) || 0) > 0) pa.looseKg += Number(it.looseKg) || 0;
+          pa.totalKg += Number(it.totalKg) || 0;
         }
       }
-      return eff;
-    }
 
+      const lines = [
+        `DANH SÁCH CẦN ĐÓNG HÀNG (${filtered.length} đơn • ${sumBags} bọc / ${fmtKg(sumKg)} kg)`,
+        '========================'
+      ];
+      for (const pa of Object.values(packAgg)) {
+        const parts = [];
+        ['35', '30', '20'].forEach(sz => { if (pa.bags[sz] > 0) parts.push(`${pa.bags[sz]} bọc ${sz}kg`); });
+        if (pa.looseKg > 0) parts.push(`${fmtKg(pa.looseKg)}kg lẻ`);
+        lines.push(`• ${pa.name}: ${parts.join(' + ')} (= ${fmtKg(pa.totalKg)} kg)`);
+      }
+      lines.push('------------------------');
+      lines.push('CHI TIẾT THEO MỐI / XE:');
+      for (const o of filtered) {
+        const veh = o.vehicleName ? ` [Xe: ${o.vehicleName}]` : '';
+        const itemDesc = (o.items || []).map(it =>
+          it.packType === 'le'
+            ? `${it.productName} ${fmtKg(it.totalKg)}kg`
+            : `${it.productName} ${it.bagCount}b(${it.packType}kg)${it.looseKg > 0 ? `+${fmtKg(it.looseKg)}kg` : ''}`
+        ).join(', ');
+        lines.push(`- ${getCustomerDisplayName(o)}${veh}: ${itemDesc}`);
+      }
+      await copyTextToClipboard(lines.join('\n'), 'Đã chép danh sách đóng hàng! Dán vào Zalo cho kho.');
+    };
+
+    // ==================== MODAL TẠO / SỬA / NHÂN BẢN ĐƠN BÁN HÀNG ====================
     function renderSalesOrderProductChips() {
-      const effStock = getEffectiveStockMapForOrderModal();
-      document.getElementById('so-product-chips').innerHTML = SALES_PRODUCTS.map(p => {
-        const av = effStock[p.key] || 0;
-        const avColor = av > 0 ? 'text-emerald-700' : 'text-rose-600';
-        return `<button type="button" onclick="addSalesOrderItem('${p.key}')" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-lotus-500 hover:bg-lotus-50 text-xs font-bold text-slate-800 transition flex items-center gap-1.5">
+      document.getElementById('so-product-chips').innerHTML = SALES_PRODUCTS.map(p => `
+        <button type="button" onclick="addSalesOrderItem('${p.key}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-lotus-500 hover:bg-lotus-50 text-xs font-bold text-slate-800 transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full" style="background:${p.color}"></span>
           <span>+ ${escapeHtml(p.name)}</span>
-          <span class="text-[10px] font-extrabold ${avColor}">(${fmtKg(av)}kg)</span>
-        </button>`;
-      }).join('');
+        </button>`).join('');
     }
 
     window.openSalesOrderModal = function(orderId = null, duplicateFromId = null) {
@@ -4944,10 +5136,17 @@
       state.editingOrder = order;
 
       document.getElementById('modal-so-title').textContent = isDuplicate
-        ? `Nhân Bản Đơn Mới • ${sourceOrder.customerName}`
-        : (order ? `Sửa Đơn Hàng • ${order.customerName}` : 'Tạo Đơn Bán Hàng Mới');
+        ? `Nhân Bản Đơn Mới • ${getCustomerDisplayName(sourceOrder)}`
+        : (order ? `Sửa Đơn Hàng • ${getCustomerDisplayName(order)}` : 'Tạo Đơn Bán Hàng Mới');
 
       renderSalesOrderProductChips();
+
+      const soCustEl = document.getElementById('so-customer');
+      const lockCust = Boolean(order && (Number(order.paidAmount) || 0) > 0);
+      if (soCustEl) {
+        soCustEl.disabled = lockCust;
+        soCustEl.classList.toggle('bg-slate-100', lockCust);
+      }
 
       const actionBox = document.getElementById('so-action-buttons');
       if (sourceOrder) {
@@ -4982,7 +5181,7 @@
           actionBox.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1';
           actionBox.innerHTML = `
             <button type="button" id="btn-so-draft" onclick="handleSaveSalesOrder('dat_hang')" class="py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm shadow-sm">Lưu Đặt Hàng (Chờ Đóng)</button>
-            <button type="button" id="btn-so-deliver" onclick="handleSaveSalesOrder('cho_thu')" class="py-3 px-4 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-sm shadow-sm">Chốt Lên Xe &amp; Trừ Tồn Kho</button>`;
+            <button type="button" id="btn-so-deliver" onclick="handleSaveSalesOrder('cho_thu')" class="py-3 px-4 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-sm shadow-sm">Chốt Lên Xe Giao Hàng</button>`;
         }
       } else {
         document.getElementById('so-date').value = getDateStr(0);
@@ -4993,16 +5192,15 @@
         setSalesShippingMode('per_kg');
         document.getElementById('so-ship-rate').value = 0;
         document.getElementById('so-ship-flat').value = 0;
-        onSalesOrderCustomerChange();
-
         state.soItems = [
           { productKey: 'sen_loai_1', packType: '30', bagCount: 1, looseKgExpr: '', unitPrice: getDefaultSalePrice('sen_loai_1') }
         ];
+        onSalesOrderCustomerChange();
 
         actionBox.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1';
         actionBox.innerHTML = `
           <button type="button" id="btn-so-draft" onclick="handleSaveSalesOrder('dat_hang')" class="py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm shadow-sm">Lưu Đặt Hàng (Chờ Đóng)</button>
-          <button type="button" id="btn-so-deliver" onclick="handleSaveSalesOrder('cho_thu')" class="py-3 px-4 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-sm shadow-sm">Chốt Lên Xe &amp; Trừ Tồn Kho</button>`;
+          <button type="button" id="btn-so-deliver" onclick="handleSaveSalesOrder('cho_thu')" class="py-3 px-4 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-sm shadow-sm">Chốt Lên Xe Giao Hàng</button>`;
       }
 
       renderSalesOrderItems();
@@ -5024,12 +5222,12 @@
       }
       const ok = await showConfirm(
         'Hoàn đơn về "Đặt / Chờ đóng"?',
-        `Đơn ${o.customerName} (${fmtKg(o.totalKg)} kg) sẽ quay lại bước 1 và toàn bộ số ký sẽ được cộng hoàn lại vào tồn kho.`
+        `Đơn ${getCustomerDisplayName(o)} (${fmtKg(o.totalKg)} kg) sẽ quay lại bước 1 để bạn chỉnh sửa trước khi giao.`
       );
       if (!ok) return;
       await withActionLock('revert_so_' + orderId, null, async () => {
         await dbUpdate('salesOrders', orderId, { status: 'dat_hang' });
-        showToast('Đã hoàn đơn về Chờ đóng & cộng lại tồn kho!', 'info');
+        showToast('Đã hoàn đơn về mục Đặt / Chờ đóng!', 'info');
         setSalesStage('dat_hang');
       });
     };
@@ -5044,8 +5242,9 @@
         document.getElementById('so-vehicle').value = '';
         document.getElementById('so-ship-rate').value = 0;
         document.getElementById('so-ship-flat').value = 0;
-        updateSalesOrderPreview();
       }
+      renderSalesOrderItems();
+      updateSalesOrderPreview();
     };
 
     window.onSalesVehicleInput = function() {
@@ -5118,17 +5317,35 @@
       updateSalesOrderPreview();
     };
 
+    window.stepSalesOrderBags = function(idx, delta) {
+      const item = state.soItems[idx];
+      if (!item || item.packType === 'le') return;
+      item.bagCount = Math.max(0, (Number(item.bagCount) || 0) + delta);
+      const inp = document.getElementById(`so-row-bags-${idx}`);
+      if (inp) inp.value = item.bagCount;
+      updateSalesOrderPreview();
+    };
+
+    window.applySalesItemPrice = function(idx, price) {
+      const item = state.soItems[idx];
+      if (!item) return;
+      item.unitPrice = Math.max(0, Math.round(Number(price) || 0));
+      renderSalesOrderItems();
+      updateSalesOrderPreview();
+    };
+
     window.updateSalesOrderItem = function(idx, field, val) {
       const item = state.soItems[idx];
       if (!item) return;
       if (field === 'packType') {
+        const prevType = item.packType;
         item.packType = val;
         if (val === 'le') {
           item.bagCount = 0;
           if (!item.looseKgExpr) item.looseKgExpr = '10';
         } else {
           if (!item.bagCount || item.bagCount <= 0) item.bagCount = 1;
-          item.looseKgExpr = '';
+          if (prevType === 'le') item.looseKgExpr = '';
         }
         renderSalesOrderItems();
       } else if (field === 'bagCount') {
@@ -5169,24 +5386,19 @@
         box.innerHTML = `<div class="p-4 rounded-xl border border-dashed border-slate-300 text-center text-xs font-bold text-slate-500">Chưa có sản phẩm nào. Hãy bấm vào các nút "+ Sen ..." ở trên để thêm hàng.</div>`;
         return;
       }
-      const effStock = getEffectiveStockMapForOrderModal();
-      const reqByProd = {};
-      state.soItems.forEach(item => {
-        const cm = computeOrderItemMetrics(item);
-        reqByProd[item.productKey] = Math.round(((reqByProd[item.productKey] || 0) + cm.totalKg) * 100) / 100;
-      });
+      const selectedCustId = document.getElementById('so-customer')?.value || '';
       box.innerHTML = state.soItems.map((it, idx) => {
         const m = computeOrderItemMetrics(it);
-        const av = effStock[it.productKey] || 0;
-        const totalReq = reqByProd[it.productKey] || 0;
-        const shortage = Math.round((totalReq - av) * 100) / 100;
+        const pInfo = getProductInfo(it.productKey);
         const isLe = it.packType === 'le';
+        const lastCustPrice = getLastCustomerProductPrice(selectedCustId, it.productKey);
+        const showLastPriceHint = lastCustPrice !== null && lastCustPrice !== Number(it.unitPrice);
         return `
           <div class="p-3.5 rounded-2xl border border-slate-200 bg-white shadow-sm space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${pInfo.color}"></span>
                 <span class="text-sm font-extrabold text-slate-900">${escapeHtml(m.productName)}</span>
-                <span id="so-row-stock-${idx}" class="text-[11px] font-bold px-2 py-0.5 rounded-full ${shortage <= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${shortage <= 0 ? `Tồn: ${fmtKg(av)} kg` : `Tồn: ${fmtKg(av)} kg (Thiếu ${fmtKg(shortage)}kg)`}</span>
               </div>
               <div class="flex items-center gap-2">
                 <span id="so-row-sub-${idx}" class="text-sm font-black text-lotus-700">${fmtMoney(m.subtotal)}</span>
@@ -5211,16 +5423,21 @@
               ` : `
                 <div>
                   <label class="block text-[11px] font-bold text-slate-500 mb-1">Số bọc (${it.packType}kg)</label>
-                  <input type="number" min="0" step="1" value="${it.bagCount}" oninput="updateSalesOrderItem(${idx}, 'bagCount', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-extrabold text-sm" />
+                  <div class="flex items-center gap-1">
+                    <button type="button" onclick="stepSalesOrderBags(${idx}, -1)" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-base shrink-0">−</button>
+                    <input type="number" id="so-row-bags-${idx}" min="0" step="1" value="${it.bagCount}" oninput="updateSalesOrderItem(${idx}, 'bagCount', this.value)" class="w-full px-2 py-2 rounded-xl border border-slate-300 font-extrabold text-sm text-center" />
+                    <button type="button" onclick="stepSalesOrderBags(${idx}, 1)" class="w-9 h-9 rounded-xl bg-lotus-100 hover:bg-lotus-200 text-lotus-800 font-black text-base shrink-0">+</button>
+                  </div>
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-slate-500 mb-1">Lẻ thêm (kg)</label>
                   <input type="text" inputmode="decimal" value="${escapeHtml(it.looseKgExpr)}" placeholder="0" oninput="updateSalesOrderItem(${idx}, 'looseKgExpr', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-sm" />
                 </div>
               `}
-              <div>
+              <div class="${isLe ? 'col-span-2 sm:col-span-2' : 'col-span-2 sm:col-span-1'}">
                 <label class="block text-[11px] font-bold text-slate-500 mb-1">Giá bán (đ/kg) • <span id="so-row-kg-${idx}" class="text-lotus-700">${fmtKg(m.totalKg)}kg</span></label>
                 <input type="number" min="0" step="500" value="${it.unitPrice}" oninput="updateSalesOrderItem(${idx}, 'unitPrice', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm" />
+                ${showLastPriceHint ? `<button type="button" onclick="applySalesItemPrice(${idx}, ${lastCustPrice})" class="mt-1 text-[11px] font-extrabold text-sky-700 hover:underline">↳ Dùng giá gần nhất khách này: ${fmtMoney(lastCustPrice)}</button>` : ''}
               </div>
             </div>
           </div>`;
@@ -5230,28 +5447,15 @@
 
     window.updateSalesOrderPreview = function() {
       let totalBags = 0, totalKg = 0, goodsTotal = 0;
-      const effStock = getEffectiveStockMapForOrderModal();
-      const metricsList = state.soItems.map(it => computeOrderItemMetrics(it));
-      const reqByProd = {};
-      metricsList.forEach(m => {
-        reqByProd[m.productKey] = Math.round(((reqByProd[m.productKey] || 0) + m.totalKg) * 100) / 100;
-      });
-
-      metricsList.forEach((m, idx) => {
+      state.soItems.forEach((it, idx) => {
+        const m = computeOrderItemMetrics(it);
         totalBags += m.bagCount;
         totalKg += m.totalKg;
         goodsTotal += m.subtotal;
         const subEl = document.getElementById(`so-row-sub-${idx}`);
         const kgEl = document.getElementById(`so-row-kg-${idx}`);
-        const stEl = document.getElementById(`so-row-stock-${idx}`);
         if (subEl) subEl.textContent = fmtMoney(m.subtotal);
         if (kgEl) kgEl.textContent = `${fmtKg(m.totalKg)}kg`;
-        if (stEl) {
-          const av = effStock[m.productKey] || 0;
-          const shortage = Math.round(((reqByProd[m.productKey] || 0) - av) * 100) / 100;
-          stEl.className = `text-[11px] font-bold px-2 py-0.5 rounded-full ${shortage <= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`;
-          stEl.textContent = shortage <= 0 ? `Tồn: ${fmtKg(av)} kg` : `Tồn: ${fmtKg(av)} kg (Thiếu ${fmtKg(shortage)}kg)`;
-        }
       });
       totalKg = Math.round(totalKg * 100) / 100;
 
@@ -5277,6 +5481,10 @@
 
     window.handleSaveSalesOrder = async function(targetStatus) {
       const date = document.getElementById('so-date').value;
+      if (!date) {
+        showToast('Vui lòng chọn ngày đơn hàng!', 'error');
+        return;
+      }
       const customerId = document.getElementById('so-customer').value;
       const customer = state.customers.find(c => c.id === customerId);
       if (!customer) {
@@ -5288,6 +5496,10 @@
       if (computedItems.length === 0) {
         showToast('Vui lòng nhập số bọc hoặc số ký lớn hơn 0 cho ít nhất 1 loại sen!', 'error');
         return;
+      }
+      if (computedItems.some(m => m.unitPrice === 0)) {
+        const okZero = await showConfirm('Có loại sen giá 0đ?', 'Trong đơn có mặt hàng đơn giá 0đ/kg. Bạn có chắc muốn lưu (ví dụ hàng tặng/mẫu) không?');
+        if (!okZero) return;
       }
 
       const totalBags = computedItems.reduce((s, i) => s + i.bagCount, 0);
@@ -5352,7 +5564,7 @@
             paidDate: '',
             createdAt: Date.now()
           });
-          showToast(targetStatus === 'cho_thu' ? 'Đã chốt lên xe & tự động trừ tồn kho!' : 'Đã lưu đơn đặt hàng (Chờ đóng)!');
+          showToast(targetStatus === 'cho_thu' ? 'Đã chốt lên xe giao hàng!' : 'Đã lưu đơn đặt hàng (Chờ đóng)!');
           closeModal('modal-sales-order');
           setSalesStage(targetStatus);
         }
@@ -5364,12 +5576,19 @@
       if (!o || o.status !== 'dat_hang') return;
       const ok = await showConfirm(
         'Chốt lên xe giao đơn này?',
-        `Đơn ${o.customerName} (${o.totalBags} bọc / ${fmtKg(o.totalKg)} kg - ${fmtMoney(o.customerReceivable)}) sẽ chuyển sang "Lên xe / Chờ thu" và tự động trừ tồn kho từng loại sen.`
+        `Đơn ${getCustomerDisplayName(o)} (${o.totalBags} bọc / ${fmtKg(o.totalKg)} kg - ${fmtMoney(o.customerReceivable)}) sẽ chuyển sang mục "Lên xe / Chờ thu".`
       );
       if (!ok) return;
       await withActionLock('deliver_so_' + orderId, null, async () => {
+        const live = state.salesOrders.find(x => x.id === orderId);
+        if (!live || live.status !== 'dat_hang') {
+          showToast('Đơn này đã được cập nhật trên thiết bị khác!', 'error');
+          return;
+        }
         await dbUpdate('salesOrders', orderId, { status: 'cho_thu' });
-        showToast('Đã chốt lên xe và trừ tồn kho tự động!');
+        live.status = 'cho_thu';
+        refreshAllUI();
+        showToast('Đã chốt lên xe giao hàng!');
         setSalesStage('cho_thu');
       });
     };
@@ -5381,172 +5600,23 @@
         showToast('Đơn này đã có lịch sử thu tiền! Vào "Sổ thu" của khách hủy phiếu thu trước khi xóa.', 'error');
         return;
       }
-      const ok = await showConfirm('Xóa đơn hàng này?', 'Nếu đơn đã lên xe, số ký sẽ tự động cộng hoàn lại vào tồn kho.');
+      const ok = await showConfirm('Xóa đơn hàng này?', 'Hành động này sẽ xóa vĩnh viễn đơn hàng khỏi hệ thống.');
       if (!ok) return;
       await withActionLock('delete_so_' + orderId, null, async () => {
+        const live = state.salesOrders.find(x => x.id === orderId);
+        if (!live) return;
+        if ((Number(live.paidAmount) || 0) > 0 || live.status === 'da_thu') {
+          showToast('Đơn này đã phát sinh thu tiền trên thiết bị khác nên không thể xóa!', 'error');
+          return;
+        }
         await dbDelete('salesOrders', orderId);
         showToast('Đã xóa đơn hàng!', 'info');
       });
     };
 
-    // ==================== SALES TAB 2: TỒN KHO & PHÂN LOẠI ====================
-    function renderSalesInventoryTab() {
-      const st = getProductStockMap();
-
-      const elRaw = document.getElementById('inv-raw-harvested');
-      if (!elRaw) return;
-      elRaw.textContent = `${fmtKg(st.rawHarvestedCuSen)} kg`;
-      document.getElementById('inv-raw-sub').textContent = st.rawUnsortedCuSen >= 0
-        ? `Chưa phân loại / Hao hụt: ${fmtKg(st.rawUnsortedCuSen)} kg`
-        : `Vượt đầu vào: ${fmtKg(Math.abs(st.rawUnsortedCuSen))} kg`;
-      document.getElementById('inv-total-available').textContent = `${fmtKg(st.totalAvailable)} kg`;
-      document.getElementById('inv-total-reserved').textContent = `Đang đặt chờ đóng: ${fmtKg(st.totalReserved)} kg`;
-      document.getElementById('inv-total-sold').textContent = `${fmtKg(st.totalSold)} kg`;
-      const yieldPct = st.rawHarvestedCuSen > 0 ? Math.round((st.totalSortedSixTypes / st.rawHarvestedCuSen) * 100) : 0;
-      document.getElementById('inv-yield-rate').textContent = `Đã phân loại 6 loại: ${fmtKg(st.totalSortedSixTypes)} kg (${yieldPct}%)`;
-
-      const grid = document.getElementById('inv-products-grid');
-      grid.innerHTML = SALES_PRODUCTS.map(p => {
-        const m = st.products[p.key];
-        const statusColor = m.availableKg < 0
-          ? 'bg-rose-50 border-rose-300 text-rose-700'
-          : m.availableKg === 0
-            ? 'bg-slate-50 border-slate-200 text-slate-600'
-            : 'bg-emerald-50 border-emerald-200 text-emerald-800';
-        const price = getDefaultSalePrice(p.key);
-        const sourceText = p.key === 'sen_giong'
-          ? `Thu hoạch: +${fmtKg(m.harvestedKg)} • Nhập thêm: ${m.sortedKg >= 0 ? '+' : ''}${fmtKg(m.sortedKg)}`
-          : `Phân loại / Nhập: ${m.sortedKg >= 0 ? '+' : ''}${fmtKg(m.sortedKg)} kg`;
-        return `
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full" style="background:${p.color}"></span>
-                ${escapeHtml(p.name)}
-              </h4>
-              <span class="text-[11px] font-bold text-slate-500">${fmtMoney(price)}/kg</span>
-            </div>
-            <div class="p-3 rounded-xl border ${statusColor} flex items-center justify-between">
-              <span class="text-xs font-bold">Tồn hiện tại:</span>
-              <span class="text-xl font-black">${fmtKg(m.availableKg)} kg</span>
-            </div>
-            <div class="space-y-0.5 text-[11px] text-slate-600">
-              <div class="flex justify-between"><span>${sourceText}</span></div>
-              <div class="flex justify-between"><span>Đã bán (lên xe):</span><b class="text-sky-700">-${fmtKg(m.soldKg)} kg</b></div>
-              ${m.reservedKg > 0 ? `<div class="flex justify-between text-amber-700 font-bold"><span>Khách đang đặt:</span><span>${fmtKg(m.reservedKg)} kg</span></div>` : ''}
-            </div>
-          </div>`;
-      }).join('');
-
-      document.getElementById('inv-logs-count').textContent = `${state.sortingLogs.length} phiếu`;
-      const logList = document.getElementById('inv-logs-list');
-      if (state.sortingLogs.length === 0) {
-        logList.innerHTML = `<p class="p-6 text-center text-xs sm:text-sm text-slate-400 font-semibold">Chưa có phiếu nhập phân loại nào. Khi sơ chế củ sen xong, bấm "Nhập Phân Loại" để cộng tồn kho từng loại.</p>`;
-      } else {
-        logList.innerHTML = state.sortingLogs.slice(0, 40).map(log => {
-          const isAdj = log.type === 'dieu_chinh';
-          const parts = SALES_PRODUCTS
-            .filter(p => Number(log.quantities?.[p.key]) !== 0)
-            .map(p => {
-              const v = Number(log.quantities[p.key]);
-              return `<span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-bold">${escapeHtml(p.name)}: <b class="${v >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${v > 0 ? '+' : ''}${fmtKg(v)}kg</b></span>`;
-            }).join(' ');
-          return `
-            <div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div class="space-y-1.5 min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isAdj ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${isAdj ? 'Điều chỉnh tồn' : 'Sơ chế phân loại'}</span>
-                  <span class="font-bold text-slate-700">${fmtDateVN(log.date)}</span>
-                  <span class="font-extrabold text-slate-900">• Tổng: ${log.totalKg > 0 ? '+' : ''}${fmtKg(log.totalKg)} kg</span>
-                </div>
-                <div class="flex flex-wrap gap-1.5 text-[11px]">${parts}</div>
-                ${log.note ? `<p class="text-[11px] text-slate-500 italic">${escapeHtml(log.note)}</p>` : ''}
-              </div>
-              <button onclick="deleteSortingLog('${log.id}')" class="self-end sm:self-center px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold shrink-0">Xóa</button>
-            </div>`;
-        }).join('');
-      }
-    }
-
-    window.openSortingModal = function(type = 'phan_loai') {
-      const isAdj = type === 'dieu_chinh';
-      document.getElementById('sort-type').value = type;
-      document.getElementById('sort-date').value = getDateStr(0);
-      document.getElementById('sort-note').value = '';
-      document.getElementById('modal-sort-header').className = `px-5 py-4 ${isAdj ? 'bg-slate-800' : 'bg-lotus-800'} text-white flex items-center justify-between shrink-0`;
-      document.getElementById('modal-sort-title').textContent = isAdj ? 'Điều Chỉnh Tồn Kho (Cộng / Trừ)' : 'Nhập Phân Loại Sau Sơ Chế';
-      document.getElementById('modal-sort-sub').textContent = isAdj
-        ? 'Nhập số dương để cộng thêm (VD: 50) hoặc số âm để trừ hao hụt (VD: -15)'
-        : 'Nhập số ký thu được cho từng loại sen sau khi sơ chế phân loại';
-
-      const grid = document.getElementById('sort-inputs-grid');
-      grid.innerHTML = SALES_PRODUCTS.map(p => `
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">${escapeHtml(p.name)} (kg)${p.key === 'sen_giong' && !isAdj ? ' <span class="text-[10px] text-violet-600">(đã tự cộng từ thu hoạch)</span>' : ''}</label>
-          <input type="number" step="0.1" ${isAdj ? '' : 'min="0"'} id="sort-qty-${p.key}" oninput="updateSortingPreview()" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-extrabold text-sm" />
-        </div>`).join('');
-      updateSortingPreview();
-      document.getElementById('modal-sorting').classList.remove('hidden');
-      lucide.createIcons();
-    };
-
-    window.updateSortingPreview = function() {
-      let total = 0;
-      for (const p of SALES_PRODUCTS) {
-        total += Number(document.getElementById(`sort-qty-${p.key}`)?.value) || 0;
-      }
-      total = Math.round(total * 100) / 100;
-      document.getElementById('sort-total-preview').textContent = `${total > 0 ? '+' : ''}${fmtKg(total)} kg`;
-    };
-
-    window.handleSaveSorting = async function(e) {
-      e.preventDefault();
-      const type = document.getElementById('sort-type').value;
-      const date = document.getElementById('sort-date').value;
-      const note = document.getElementById('sort-note').value.trim();
-
-      const quantities = {};
-      let totalKg = 0;
-      let hasAny = false;
-      for (const p of SALES_PRODUCTS) {
-        const val = Math.round((Number(document.getElementById(`sort-qty-${p.key}`)?.value) || 0) * 100) / 100;
-        quantities[p.key] = val;
-        if (val !== 0) hasAny = true;
-        totalKg += val;
-      }
-      totalKg = Math.round(totalKg * 100) / 100;
-
-      if (!hasAny) {
-        showToast('Vui lòng nhập số ký cho ít nhất 1 loại sen!', 'error');
-        return;
-      }
-
-      await withActionLock('save_sorting', 'btn-save-sorting', async () => {
-        await dbAdd('sortingLogs', {
-          date,
-          type,
-          quantities,
-          totalKg,
-          note,
-          createdAt: Date.now()
-        });
-        closeModal('modal-sorting');
-        showToast(type === 'dieu_chinh' ? 'Đã điều chỉnh tồn kho!' : 'Đã nhập tồn kho phân loại!');
-      });
-    };
-
-    window.deleteSortingLog = async function(logId) {
-      const ok = await showConfirm('Xóa phiếu nhập tồn này?', 'Tồn kho các loại sen liên quan sẽ tự động tính lại.');
-      if (!ok) return;
-      await withActionLock('del_sort_' + logId, null, async () => {
-        await dbDelete('sortingLogs', logId);
-        showToast('Đã xóa phiếu tồn kho!', 'info');
-      });
-    };
-
     // ==================== SALES TAB 3: KHÁCH HÀNG & CÔNG NỢ ====================
     function renderSalesCustomersTab() {
-      const q = (document.getElementById('cust-search')?.value || '').trim().toLowerCase();
+      const q = normalizeVN(document.getElementById('cust-search')?.value || '');
       const cycleFilter = document.getElementById('cust-filter-cycle')?.value || 'all';
 
       let totalDebtAll = 0;
@@ -5568,10 +5638,11 @@
       const list = state.customers.filter(c => {
         const st = statsMap[c.id];
         if (cycleFilter === 'ngay' && c.payCycle !== 'ngay') return false;
+        if (cycleFilter === 'vai_don' && c.payCycle !== 'vai_don') return false;
         if (cycleFilter === 'thang' && c.payCycle !== 'thang') return false;
         if (cycleFilter === 'debt_only' && st.totalDebt <= 0) return false;
         if (q) {
-          const hay = `${c.name || ''} ${c.phone || ''} ${c.defaultVehicle || ''}`.toLowerCase();
+          const hay = normalizeVN(`${c.name || ''} ${c.phone || ''} ${c.defaultVehicle || ''} ${c.note || ''}`);
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -5593,7 +5664,7 @@
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <h4 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(c.name)}</h4>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${c.payCycle === 'thang' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-700'}">${c.payCycle === 'thang' ? 'Trả tháng' : 'Trả ngày'}</span>
+                    ${getPayCycleBadgeHtml(c.payCycle)}
                   </div>
                   <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(c.phone || 'Chưa có SĐT')}${c.defaultVehicle ? ` • <b class="text-lotus-700">${escapeHtml(c.defaultVehicle)}</b>` : ''}</p>
                 </div>
@@ -5661,6 +5732,12 @@
       const note = document.getElementById('cust-note').value.trim();
       if (!name) return;
 
+      const dup = state.customers.find(c => c.id !== id && normalizeVN(c.name) === normalizeVN(name));
+      if (dup) {
+        const okDup = await showConfirm('Trùng tên mối mua?', `Đã có khách "${dup.name}" trong sổ. Bạn có chắc muốn tạo trùng tên (nên thêm khu vực/chợ để khỏi tách nhầm công nợ)?`);
+        if (!okDup) return;
+      }
+
       await withActionLock('save_customer', 'btn-save-customer', async () => {
         const openingDebtVal = Math.max(0, Math.round(Number(document.getElementById('cust-opening-debt').value) || 0));
         if (id) {
@@ -5722,14 +5799,15 @@
         : st.unpaidOrders.map(o => o.id);
 
       document.getElementById('cp-title').textContent = `Thu Tiền • ${c.name}`;
-      document.getElementById('cp-sub').textContent = `Tổng nợ hiện tại: ${fmtMoney(st.totalDebt)} (${c.payCycle === 'thang' ? 'Khách trả tháng' : 'Khách trả ngày'})`;
+      document.getElementById('cp-sub').textContent = `Tổng nợ hiện tại: ${fmtMoney(st.totalDebt)} (Khách trả ${getPayCycleFullLabel(c.payCycle).toLowerCase()})`;
       document.getElementById('cp-date').value = getDateStr(0);
       document.getElementById('cp-method').value = 'chuyen_khoan';
       document.getElementById('cp-note').value = '';
       document.getElementById('cp-lump-amount').value = '';
 
-      // Quick lump-sum buttons
-      const quickVals = [5000000, 10000000, 20000000, 30000000].filter(v => v < st.totalDebt);
+      // Smart quick lump-sum buttons adapted to debt size
+      const allQuick = [1000000, 2000000, 3000000, 5000000, 10000000, 20000000, 30000000, 50000000];
+      const quickVals = allQuick.filter(v => v < st.totalDebt).slice(-4);
       document.getElementById('cp-lump-quick-btns').innerHTML =
         quickVals.map(v => `<button type="button" onclick="setCustPayLump(${v})" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-xs font-bold text-amber-900">${v / 1000000} triệu</button>`).join('') +
         `<button type="button" onclick="setCustPayLump(${st.totalDebt})" class="px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 hover:bg-emerald-200 text-xs font-extrabold text-emerald-900">Hết nợ (${fmtMoney(st.totalDebt)})</button>`;
@@ -5961,6 +6039,22 @@
           }
           batch.set(doc(colRef('customerPayments')), paymentRecord);
           await batch.commit();
+          // Cập nhật lạc quan ngay để sổ nợ phản hồi tức thì
+          if (plan.openingAlloc > 0) {
+            c.openingDebtPaid = (Number(c.openingDebtPaid) || 0) + plan.openingAlloc;
+          }
+          for (const a of plan.allocations) {
+            const ord = state.salesOrders.find(x => x.id === a.orderId);
+            if (ord) {
+              const newPaid = (Number(ord.paidAmount) || 0) + a.amount;
+              ord.paidAmount = newPaid;
+              if (newPaid >= (Number(ord.customerReceivable) || 0)) {
+                ord.status = 'da_thu';
+                ord.paidDate = date;
+              }
+            }
+          }
+          refreshAllUI();
         }
 
         closeModal('modal-cust-pay');
@@ -6084,6 +6178,7 @@
           document.getElementById('inv-from').value = o.date;
           document.getElementById('inv-to').value = o.date;
           state.invSelectedOrderIds = [o.id];
+          updateInvoiceQuickRangeUI('custom');
           renderInvoiceOrderChecks();
           renderSalesInvoicePreview();
           document.getElementById('modal-sales-invoice').classList.remove('hidden');
@@ -6093,6 +6188,11 @@
       }
 
       setInvoiceQuickRange('month');
+      if (getInvoiceCandidateOrders().length === 0) {
+        const hasUnpaid = state.salesOrders.some(o => o.customerId === targetCustId && o.status === 'cho_thu');
+        if (hasUnpaid) setInvoiceQuickRange('unpaid');
+        else setInvoiceQuickRange('last_month');
+      }
       document.getElementById('modal-sales-invoice').classList.remove('hidden');
       lucide.createIcons();
     };
@@ -6111,6 +6211,21 @@
           return true;
         })
         .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0));
+    }
+
+    function updateInvoiceQuickRangeUI(activeRange) {
+      document.querySelectorAll('.inv-qr-btn').forEach(btn => {
+        const isActive = btn.dataset.invr === activeRange;
+        if (btn.dataset.invr === 'unpaid') {
+          btn.className = `inv-qr-btn px-2.5 py-1 rounded-lg border text-xs font-bold transition ${
+            isActive ? 'bg-rose-600 border-rose-600 text-white shadow-sm' : 'bg-rose-50 border-rose-200 hover:bg-rose-100 text-rose-700'
+          }`;
+        } else {
+          btn.className = `inv-qr-btn px-2.5 py-1 rounded-lg border text-xs font-bold transition ${
+            isActive ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm' : 'bg-white border-slate-200 hover:bg-indigo-50 text-slate-700'
+          }`;
+        }
+      });
     }
 
     window.setInvoiceQuickRange = function(range) {
@@ -6138,6 +6253,13 @@
         document.getElementById('inv-from').value = '';
         document.getElementById('inv-to').value = '';
       }
+      updateInvoiceQuickRangeUI(range);
+      onInvoiceFilterChange();
+    };
+
+    window.onInvoiceDateManualChange = function() {
+      state.invOnlyUnpaid = false;
+      updateInvoiceQuickRangeUI('custom');
       onInvoiceFilterChange();
     };
 
@@ -6262,7 +6384,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
           <div><span class="text-slate-500">Khách hàng:</span> <b class="text-sm text-slate-900">${escapeHtml(c.name)}</b></div>
           <div><span class="text-slate-500">SĐT:</span> <b>${escapeHtml(c.phone || '---')}</b></div>
-          <div><span class="text-slate-500">Thanh toán:</span> <b>${c.payCycle === 'thang' ? 'Theo tháng' : 'Theo ngày'}</b></div>
+          <div><span class="text-slate-500">Thanh toán:</span> <b>${getPayCycleFullLabel(c.payCycle)}</b></div>
           <div><span class="text-slate-500">Tổng số lượng:</span> <b>${totalBags} bọc • ${fmtKg(totalKg)} kg</b></div>
         </div>
 
@@ -6391,30 +6513,47 @@
       }
       if (cfg.bankInfo) lines.push(`CK: ${cfg.bankInfo}`);
 
-      const text = lines.join('\n');
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(text);
-        } else {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
-        }
-        showToast('Đã sao chép hóa đơn! Dán thẳng vào Zalo gửi khách.');
-      } catch (err) {
-        showToast('Không thể sao chép tự động trên trình duyệt này.', 'error');
+      await copyTextToClipboard(lines.join('\n'), 'Đã sao chép hóa đơn! Dán thẳng vào Zalo gửi khách.');
+    };
+
+    window.copyTruckManifestZalo = async function() {
+      const cid = document.getElementById('inv-customer')?.value || '';
+      const c = state.customers.find(x => x.id === cid);
+      const selected = getInvoiceCandidateOrders().filter(o => state.invSelectedOrderIds.includes(o.id));
+      if (!c || selected.length === 0) {
+        showToast('Chưa chọn chuyến hàng nào để gửi nhà xe!', 'error');
+        return;
       }
+
+      const cfg = state.salesConfig;
+      const lines = [
+        `PHIẾU GIAO HÀNG (NHÀ XE) - ${cfg.shopName || 'KHO CỦ SEN TƯƠI'}`,
+        `Người nhận: ${c.name}${c.phone ? ` (${c.phone})` : ''}`,
+        '========================'
+      ];
+      let totalBags = 0, totalKg = 0;
+      for (const o of selected) {
+        totalBags += Number(o.totalBags) || 0;
+        totalKg += Number(o.totalKg) || 0;
+        lines.push(`📅 ${fmtDateVN(o.date)}${o.vehicleName ? ` • Xe: ${o.vehicleName}` : ''}:`);
+        for (const it of (o.items || [])) {
+          const packStr = it.packType === 'le'
+            ? `${fmtKg(it.totalKg)}kg lẻ`
+            : `${it.bagCount} bọc ${it.packType}kg${it.looseKg > 0 ? ` + ${fmtKg(it.looseKg)}kg lẻ` : ''} (${fmtKg(it.totalKg)}kg)`;
+          lines.push(`  • ${it.productName}: ${packStr}`);
+        }
+        if (o.note) lines.push(`  Ghi chú: ${o.note}`);
+      }
+      lines.push('========================');
+      lines.push(`=> TỔNG CỘNG: ${totalBags} bọc • ${fmtKg(totalKg)} kg`);
+      if (cfg.shopPhone) lines.push(`Liên hệ kho: ${cfg.shopPhone}`);
+      await copyTextToClipboard(lines.join('\n'), 'Đã chép phiếu giao nhà xe (không hiện giá tiền)!');
     };
 
     // ==================== SALES TAB 4: GIÁ BÁN & NHÀ XE ====================
     function renderSalesSettingsTab() {
       const priceBox = document.getElementById('sales-price-inputs');
-      if (priceBox) {
+      if (priceBox && !priceBox.contains(document.activeElement)) {
         priceBox.innerHTML = SALES_PRODUCTS.map(p => `
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">${escapeHtml(p.name)} (đ/kg)</label>
@@ -6422,11 +6561,11 @@
           </div>`).join('');
       }
       const shopNameEl = document.getElementById('sc-shop-name');
-      if (shopNameEl) shopNameEl.value = state.salesConfig.shopName || 'KHO CỦ SEN TƯƠI';
+      if (shopNameEl && document.activeElement !== shopNameEl) shopNameEl.value = state.salesConfig.shopName || 'KHO CỦ SEN TƯƠI';
       const shopPhoneEl = document.getElementById('sc-shop-phone');
-      if (shopPhoneEl) shopPhoneEl.value = state.salesConfig.shopPhone || '';
+      if (shopPhoneEl && document.activeElement !== shopPhoneEl) shopPhoneEl.value = state.salesConfig.shopPhone || '';
       const bankEl = document.getElementById('sc-bank-info');
-      if (bankEl) bankEl.value = state.salesConfig.bankInfo || '';
+      if (bankEl && document.activeElement !== bankEl) bankEl.value = state.salesConfig.bankInfo || '';
 
       const vehBox = document.getElementById('vehicles-list');
       if (!vehBox) return;
@@ -6489,6 +6628,12 @@
       const note = document.getElementById('veh-note').value.trim();
       if (!name) return;
 
+      const dup = state.vehicles.find(v => v.id !== id && normalizeVN(v.name) === normalizeVN(name));
+      if (dup) {
+        const okDup = await showConfirm('Trùng tên nhà xe?', `Đã có nhà xe "${dup.name}" trong danh sách. Bạn vẫn muốn lưu?`);
+        if (!okDup) return;
+      }
+
       await withActionLock('save_vehicle', 'btn-save-vehicle', async () => {
         if (id) {
           await dbUpdate('vehicles', id, { name, driverPhone, defaultRatePerKg, defaultFlatFee, note });
@@ -6513,7 +6658,7 @@
     window.seedSalesSampleData = async function() {
       const ok = await showConfirm(
         'Tạo dữ liệu mẫu Bán Hàng?',
-        'Hệ thống sẽ thêm vài khách hàng, nhà xe, phiếu phân loại và đơn bán mẫu để bạn dùng thử (không ảnh hưởng dữ liệu Thu Hoạch).'
+        'Hệ thống sẽ thêm vài khách hàng (trả ngày, vài đơn, trả tháng), nhà xe và đơn bán mẫu để bạn dùng thử (không ảnh hưởng dữ liệu Thu Hoạch).'
       );
       if (!ok) return;
 
@@ -6528,10 +6673,8 @@
         ];
         const sampleCusts = [
           { id: 'cust_demo_1', name: 'Chị Hương (Chợ Bình Điền)', phone: '0918222333', payCycle: 'thang', defaultVehicle: 'Xe Tấn Tài', openingDebt: 5000000, openingDebtPaid: 0, note: 'Chốt sổ gối đầu cuối tháng', createdAt: now - 90000000 },
-          { id: 'cust_demo_2', name: 'Anh Hải (Cần Thơ)', phone: '0918444555', payCycle: 'ngay', defaultVehicle: 'Chành Miền Tây', openingDebt: 0, openingDebtPaid: 0, note: 'Trả tiền mặt theo ngày', createdAt: now - 85000000 }
-        ];
-        const sampleSorting = [
-          { id: 'sort_demo_1', date: yesterday, type: 'phan_loai', quantities: { sen_coi: 80, sen_loai_1: 220, sen_loai_2: 140, sen_loai_3: 90, sen_bao: 60, bot_sen: 25, sen_giong: 40 }, totalKg: 655, note: 'Phân loại tồn kho mẫu', createdAt: now - 80000000 }
+          { id: 'cust_demo_2', name: 'Anh Hải (Cần Thơ)', phone: '0918444555', payCycle: 'vai_don', defaultVehicle: 'Chành Miền Tây', openingDebt: 0, openingDebtPaid: 0, note: 'Thường dồn 2-3 đơn rồi chuyển khoản', createdAt: now - 85000000 },
+          { id: 'cust_demo_3', name: 'Cô Tư (Sóc Trăng)', phone: '0918666777', payCycle: 'ngay', defaultVehicle: '', openingDebt: 0, openingDebtPaid: 0, note: 'Lấy hàng trả tiền trong ngày', createdAt: now - 80000000 }
         ];
         const sampleOrders = [
           {
@@ -6557,7 +6700,7 @@
             customerReceivable: 3160000, paidAmount: 0, status: 'cho_thu', paidDate: '', note: 'Nhà mình hỗ trợ tiền xe', createdAt: now - 3000
           },
           {
-            id: 'so_demo_3', date: today, customerId: 'cust_demo_2', customerName: 'Anh Hải (Cần Thơ)', payCycle: 'ngay',
+            id: 'so_demo_3', date: today, customerId: 'cust_demo_2', customerName: 'Anh Hải (Cần Thơ)', payCycle: 'vai_don',
             orderSource: 'khach_dat', vehicleName: 'Chành Miền Tây',
             items: [
               { productKey: 'sen_bao', productName: 'Sen bào', packType: '20', bagCount: 2, looseKg: 0, looseKgExpr: '', totalKg: 40, unitPrice: 40000, subtotal: 1600000 }
@@ -6570,7 +6713,6 @@
 
         for (const v of sampleVehicles) { const { id, ...rest } = v; await dbSet('vehicles', id, rest); }
         for (const c of sampleCusts) { const { id, ...rest } = c; await dbSet('customers', id, rest); }
-        for (const sl of sampleSorting) { const { id, ...rest } = sl; await dbSet('sortingLogs', id, rest); }
         for (const o of sampleOrders) { const { id, ...rest } = o; await dbSet('salesOrders', id, rest); }
         showToast('Đã tạo dữ liệu mẫu Bán Hàng!');
       });
@@ -6579,7 +6721,7 @@
     window.clearSalesData = async function() {
       const ok = await showConfirm(
         'Xóa trắng toàn bộ dữ liệu Bán Hàng?',
-        'Tất cả đơn bán hàng, khách hàng, nhà xe, phiếu phân loại và sổ thu tiền sẽ bị xóa sạch (dữ liệu Thu Hoạch vẫn được giữ nguyên 100%).'
+        'Tất cả đơn bán hàng, khách hàng, nhà xe và sổ thu tiền sẽ bị xóa sạch (dữ liệu Thu Hoạch vẫn được giữ nguyên 100%).'
       );
       if (!ok) return;
 
@@ -6589,7 +6731,6 @@
           state.vehicles = [];
           state.salesOrders = [];
           state.customerPayments = [];
-          state.sortingLogs = [];
           saveLocalStore();
           refreshAllUI();
         } else {
@@ -6598,8 +6739,7 @@
             ...state.customers.map(x => ({ type: 'delete', ref: docRef('customers', x.id) })),
             ...state.vehicles.map(x => ({ type: 'delete', ref: docRef('vehicles', x.id) })),
             ...state.salesOrders.map(x => ({ type: 'delete', ref: docRef('salesOrders', x.id) })),
-            ...state.customerPayments.map(x => ({ type: 'delete', ref: docRef('customerPayments', x.id) })),
-            ...state.sortingLogs.map(x => ({ type: 'delete', ref: docRef('sortingLogs', x.id) }))
+            ...state.customerPayments.map(x => ({ type: 'delete', ref: docRef('customerPayments', x.id) }))
           ];
           await runChunkedBatch(ops);
         }
@@ -6710,7 +6850,7 @@
         }
 
         if (!custStats[o.customerId]) {
-          custStats[o.customerId] = { name: o.customerName, trips: 0, kg: 0, recv: 0, paid: 0 };
+          custStats[o.customerId] = { name: getCustomerDisplayName(o), trips: 0, kg: 0, recv: 0, paid: 0 };
         }
         custStats[o.customerId].trips++;
         custStats[o.customerId].kg += oKg;
@@ -6818,11 +6958,13 @@
       document.getElementById('rec-pending-worker').textContent = fmtMoney(totalWorkerPendingNow);
 
       // Product Table
-      const stockMap = getProductStockMap().products;
+      const prodTotBags = SALES_PRODUCTS.reduce((s, p) => s + (prodStats[p.key]?.bags || 0), 0);
+      const prodTotKg = SALES_PRODUCTS.reduce((s, p) => s + (prodStats[p.key]?.kg || 0), 0);
+      const prodTotRev = SALES_PRODUCTS.reduce((s, p) => s + (prodStats[p.key]?.revenue || 0), 0);
+      const prodAvgAll = prodTotKg > 0 ? Math.round(prodTotRev / prodTotKg) : 0;
       document.getElementById('srep-product-table').innerHTML = SALES_PRODUCTS.map(p => {
         const ps = prodStats[p.key];
         const avg = ps.kg > 0 ? Math.round(ps.revenue / ps.kg) : 0;
-        const av = stockMap[p.key]?.availableKg || 0;
         return `
           <tr class="hover:bg-slate-50">
             <td class="px-4 py-3 font-bold text-slate-800 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${p.color}"></span>${escapeHtml(p.name)}</td>
@@ -6830,9 +6972,15 @@
             <td class="px-4 py-3 text-right font-bold text-emerald-700">${fmtKg(ps.kg)} kg</td>
             <td class="px-4 py-3 text-right text-slate-500">${avg > 0 ? fmtMoney(avg) : '-'}</td>
             <td class="px-4 py-3 text-right font-extrabold text-slate-900">${fmtMoney(ps.revenue)}</td>
-            <td class="px-4 py-3 text-right font-black ${av < 0 ? 'text-rose-600' : 'text-lotus-700'}">${fmtKg(av)} kg</td>
           </tr>`;
-      }).join('');
+      }).join('') + `
+        <tr class="bg-slate-100 font-extrabold text-slate-900">
+          <td class="px-4 py-3 uppercase text-xs">Tổng cộng 7 loại sen</td>
+          <td class="px-4 py-3 text-right">${prodTotBags > 0 ? `${prodTotBags} bọc` : '-'}</td>
+          <td class="px-4 py-3 text-right text-emerald-800">${fmtKg(prodTotKg)} kg</td>
+          <td class="px-4 py-3 text-right text-slate-600">${prodAvgAll > 0 ? fmtMoney(prodAvgAll) : '-'}</td>
+          <td class="px-4 py-3 text-right font-black">${fmtMoney(prodTotRev)}</td>
+        </tr>`;
 
       // Customer Table
       const custRows = Object.entries(custStats);
@@ -6840,8 +6988,10 @@
       if (custRows.length === 0) {
         custTbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400 font-semibold">Chưa có chuyến hàng nào đã lên xe trong khoảng ngày này.</td></tr>`;
       } else {
-        custTbody.innerHTML = custRows.map(([cid, cs]) => {
+        let cTotTrips = 0, cTotKg = 0, cTotRecv = 0, cTotPaid = 0, cTotDebt = 0;
+        const cRowsHtml = custRows.map(([cid, cs]) => {
           const curDebt = getCustomerDebtStats(cid).totalDebt;
+          cTotTrips += cs.trips; cTotKg += cs.kg; cTotRecv += cs.recv; cTotPaid += cs.paid; cTotDebt += curDebt;
           return `
             <tr class="hover:bg-slate-50">
               <td class="px-4 py-3 font-bold text-slate-800">${escapeHtml(cs.name)}</td>
@@ -6852,6 +7002,15 @@
               <td class="px-4 py-3 text-right font-black ${curDebt > 0 ? 'text-rose-600' : 'text-emerald-700'}">${fmtMoney(curDebt)}</td>
             </tr>`;
         }).join('');
+        custTbody.innerHTML = cRowsHtml + `
+          <tr class="bg-slate-100 font-extrabold text-slate-900">
+            <td class="px-4 py-3 uppercase text-xs">Tổng cộng (${custRows.length} mối)</td>
+            <td class="px-4 py-3 text-right">${cTotTrips}</td>
+            <td class="px-4 py-3 text-right text-emerald-800">${fmtKg(cTotKg)} kg</td>
+            <td class="px-4 py-3 text-right font-black">${fmtMoney(cTotRecv)}</td>
+            <td class="px-4 py-3 text-right ${prodKey === 'all' ? 'text-emerald-800' : 'text-slate-400'}">${prodKey === 'all' ? fmtMoney(cTotPaid) : '—'}</td>
+            <td class="px-4 py-3 text-right font-black ${cTotDebt > 0 ? 'text-rose-700' : 'text-emerald-800'}">${fmtMoney(cTotDebt)}</td>
+          </tr>`;
       }
 
       // Vehicle Shipping Reconciliation Table (always based on whole trips in period & customer filter)
@@ -6948,8 +7107,27 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            scales: { y: { beginAtZero: true } },
-            plugins: { legend: { position: 'bottom' } }
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  callback: (val) => {
+                    const n = Number(val) || 0;
+                    if (n >= 1000000) return (Math.round(n / 100000) / 10) + 'tr';
+                    if (n >= 1000) return Math.round(n / 1000) + 'k';
+                    return n + 'đ';
+                  }
+                }
+              }
+            },
+            plugins: {
+              legend: { position: 'bottom' },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.dataset.label}: ${fmtMoney(ctx.parsed.y)}`
+                }
+              }
+            }
           }
         });
       }
@@ -6975,8 +7153,8 @@
         items.forEach((it, idx) => {
           rows.push([
             fmtDateVN(o.date),
-            o.customerName,
-            o.payCycle === 'thang' ? 'Theo tháng' : 'Theo ngày',
+            getCustomerDisplayName(o),
+            getPayCycleFullLabel(state.customers.find(x => x.id === o.customerId)?.payCycle || o.payCycle),
             o.orderSource === 'kho_chia' ? 'Kho chia' : 'Khách đặt',
             o.vehicleName || '',
             it.productName,
@@ -7015,7 +7193,6 @@
     window.renderWorkersTab = renderWorkersTab;
     window.renderReportsTab = renderReportsTab;
     window.renderSalesOrdersTab = renderSalesOrdersTab;
-    window.renderSalesInventoryTab = renderSalesInventoryTab;
     window.renderSalesCustomersTab = renderSalesCustomersTab;
     window.renderSalesSettingsTab = renderSalesSettingsTab;
     window.renderSalesReportsTab = renderSalesReportsTab;
@@ -7025,7 +7202,7 @@
     const dismissibleModals = [
       'modal-weighing', 'modal-tare', 'modal-pay', 'modal-worker',
       'modal-debt-tx', 'modal-debt-history', 'modal-pond', 'modal-receipt',
-      'modal-sales-order', 'modal-sorting', 'modal-customer', 'modal-cust-pay',
+      'modal-sales-order', 'modal-customer', 'modal-cust-pay',
       'modal-cust-history', 'modal-vehicle', 'modal-sales-invoice'
     ];
     dismissibleModals.forEach(id => {
