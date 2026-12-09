@@ -1029,19 +1029,53 @@
             </div>
           </div>
 
-          <!-- Solo Worker Select -->
-          <div id="solo-worker-box">
-            <label class="block text-xs font-bold text-slate-600 mb-1">Người đào</label>
-            <select id="w-worker-solo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-sm bg-white focus:outline-none focus:ring-2 focus:ring-lotus-500"></select>
+          <!-- Solo Worker Fast Search Combobox -->
+          <div id="solo-worker-box" class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <label for="w-worker-solo-search" class="block text-xs font-bold text-slate-600">Người đào (gõ tên hoặc SĐT để tìm nhanh)</label>
+              <span id="w-worker-solo-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-extrabold"></span>
+            </div>
+            <input type="hidden" id="w-worker-solo" value="" />
+            <div id="w-worker-solo-wrap" class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input type="text" id="w-worker-solo-search" autocomplete="off" spellcheck="false"
+                placeholder="Gõ tên hoặc SĐT người đào để tìm nhanh..."
+                onfocus="openSoloWorkerDropdown()"
+                oninput="onSoloWorkerSearchInput()"
+                onkeydown="onSoloWorkerSearchKeydown(event)"
+                class="w-full pl-9 pr-16 py-2.5 rounded-xl border-2 border-slate-200 bg-white font-bold text-sm text-slate-900 focus:outline-none focus:border-lotus-600 focus:ring-2 focus:ring-lotus-500/20 transition" />
+              <div class="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
+                <button type="button" id="w-worker-solo-clear" onclick="clearSoloWorkerSearch()" class="hidden p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Xóa để tìm người khác">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="toggleSoloWorkerDropdown()" class="p-1.5 rounded-lg text-slate-500 hover:text-lotus-700 hover:bg-slate-100 transition" title="Mở danh sách người đào">
+                  <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div id="w-worker-solo-dropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 z-30 bg-white rounded-2xl border border-slate-200 shadow-xl max-h-60 overflow-y-auto divide-y divide-slate-100"></div>
+            </div>
+            <div id="w-worker-solo-recent" class="hidden flex flex-wrap items-center gap-1.5"></div>
           </div>
 
-          <!-- Group Worker Chips -->
-          <div id="group-worker-box" class="hidden space-y-2">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-bold text-slate-600">Chạm chọn từ 2 người đào chung:</label>
+          <!-- Group Worker Fast Search & Chips -->
+          <div id="group-worker-box" class="hidden space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="w-worker-group-search" class="text-xs font-bold text-slate-600">Tìm &amp; chọn từ 2 người đào chung:</label>
               <span id="group-count-badge" class="text-xs font-extrabold text-lotus-700">Đã chọn: 0 người</span>
             </div>
-            <div id="group-worker-chips" class="flex flex-wrap gap-1.5"></div>
+            <div id="group-selected-bar" class="hidden flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-indigo-50/80 border border-indigo-200"></div>
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input type="text" id="w-worker-group-search" autocomplete="off" spellcheck="false"
+                placeholder="Gõ tên hoặc SĐT để lọc nhanh (Enter chọn ngay)..."
+                oninput="renderGroupWorkerChips()"
+                onkeydown="onGroupWorkerSearchKeydown(event)"
+                class="w-full pl-9 pr-9 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20" />
+              <button type="button" id="w-worker-group-clear" onclick="clearGroupWorkerSearch()" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Xóa từ khóa">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div id="group-worker-chips" class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto pr-0.5"></div>
           </div>
         </div>
 
@@ -2256,6 +2290,9 @@
       opDoneLimit: 30,
       editingSlip: null,
       digMode: 'solo',
+      soloWorkerId: '',
+      soloWorkerDropdownOpen: false,
+      soloWorkerHiIdx: 0,
       selectedGroupWorkerIds: [],
       tareSlip: null,
       paySlips: [],
@@ -2534,6 +2571,7 @@
     window.closeModal = function(id) {
       const el = document.getElementById(id);
       if (el) el.classList.add('hidden');
+      if (id === 'modal-weighing') closeSoloWorkerDropdown(false);
       const anyOpen = ALL_MODAL_IDS.some(mid => {
         const m = document.getElementById(mid);
         return m && !m.classList.contains('hidden');
@@ -3427,6 +3465,8 @@
             state.editingSlip = liveWg;
           }
         }
+        syncSoloWorkerUI(false);
+        if (state.soloWorkerDropdownOpen) renderSoloWorkerDropdown();
         renderGroupWorkerChips();
       }
       const custHistModal = document.getElementById('modal-cust-history');
@@ -3636,25 +3676,23 @@
 
       repPondSel.innerHTML = '<option value="all">Tất cả hầm sen</option>' +
         state.ponds.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
-      if (curRepPond) repPondSel.value = curRepPond;
+      if (curRepPond && (curRepPond === 'all' || state.ponds.some(p => p.id === curRepPond))) {
+        repPondSel.value = curRepPond;
+      } else {
+        repPondSel.value = 'all';
+      }
 
-      const workerSel = document.getElementById('w-worker-solo');
       const repWorkerSel = document.getElementById('rep-worker');
-      const curWk = workerSel.value;
       const curRepWk = repWorkerSel.value;
-
-      workerSel.innerHTML = state.workers.length
-        ? state.workers.map(w => {
-            const d = Number(w.debt) || 0;
-            const tag = d > 0 ? ` (Nợ ${fmtMoney(d)})` : (d < 0 ? ` (Kho giữ lẻ ${fmtMoney(-d)})` : '');
-            return `<option value="${w.id}">${escapeHtml(w.name)}${tag}</option>`;
-          }).join('')
-        : '<option value="">-- Chưa có nhân công --</option>';
-      if (curWk && state.workers.some(w => w.id === curWk)) workerSel.value = curWk;
-
       repWorkerSel.innerHTML = '<option value="all">Tất cả người đào</option>' +
         state.workers.map(w => `<option value="${w.id}">${escapeHtml(w.name)}</option>`).join('');
-      if (curRepWk) repWorkerSel.value = curRepWk;
+      if (curRepWk && (curRepWk === 'all' || state.workers.some(w => w.id === curRepWk))) {
+        repWorkerSel.value = curRepWk;
+      } else {
+        repWorkerSel.value = 'all';
+      }
+
+      syncSoloWorkerUI(false);
     }
 
     function getPondDisplayName(slip) {
@@ -4061,18 +4099,17 @@
         document.getElementById('w-giong-price').value = slip.senGiongPrice ?? state.settings.senGiongPrice;
         document.getElementById('w-note').value = slip.note || '';
 
+        const grpSearchEl = document.getElementById('w-worker-group-search');
+        if (grpSearchEl) grpSearchEl.value = '';
         if (slip.digMode === 'group' || (slip.workerIds || []).length > 1) {
           state.selectedGroupWorkerIds = (slip.workerIds || []).filter(id => state.workers.some(w => w.id === id));
+          state.soloWorkerId = '';
           setDigMode('group');
         } else {
           state.selectedGroupWorkerIds = [];
-          setDigMode('solo');
           const soloId = (slip.workerIds || [])[0] || '';
-          if (state.workers.some(w => w.id === soloId)) {
-            document.getElementById('w-worker-solo').value = soloId;
-          } else {
-            document.getElementById('w-worker-solo').selectedIndex = 0;
-          }
+          state.soloWorkerId = state.workers.some(w => w.id === soloId) ? soloId : '';
+          setDigMode('solo');
         }
       } else {
         document.getElementById('w-date').value = getDateStr(0);
@@ -4083,14 +4120,274 @@
         document.getElementById('w-giong-gross').value = '';
         document.getElementById('w-giong-price').value = state.settings.senGiongPrice;
         document.getElementById('w-note').value = '';
+        const grpSearchEl = document.getElementById('w-worker-group-search');
+        if (grpSearchEl) grpSearchEl.value = '';
         state.selectedGroupWorkerIds = [];
+        state.soloWorkerId = state.workers.length === 1 ? state.workers[0].id : '';
         setDigMode('solo');
       }
 
+      closeSoloWorkerDropdown(false);
+      syncSoloWorkerUI(true);
       renderGroupWorkerChips();
       updateWeighingPreview();
       openModal('modal-weighing');
       lucide.createIcons();
+    };
+
+    function getWorkerBalancePillHtml(w) {
+      const d = Math.round(Number(w?.debt) || 0);
+      if (d > 0) return `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-extrabold shrink-0">Nợ ${fmtMoney(d)}</span>`;
+      if (d < 0) return `<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-extrabold shrink-0">Giữ lẻ ${fmtMoney(-d)}</span>`;
+      return `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold shrink-0">Sạch sổ</span>`;
+    }
+
+    function getRecentWorkerIds(limit = 5) {
+      const seen = [];
+      for (const s of state.weighings) {
+        for (const wid of (s.workerIds || [])) {
+          if (!seen.includes(wid) && state.workers.some(w => w.id === wid)) {
+            seen.push(wid);
+            if (seen.length >= limit) return seen;
+          }
+        }
+      }
+      return seen;
+    }
+
+    function filterWorkersByQuery(rawQuery) {
+      const q = normalizeVN(rawQuery || '');
+      if (!q) return [...state.workers];
+      const scored = [];
+      for (const w of state.workers) {
+        const nName = normalizeVN(w.name || '');
+        const nPhone = String(w.phone || '').replace(/\s+/g, '');
+        const words = nName.split(/\s+/).filter(Boolean);
+        let rank = 99;
+        if (nName === q) rank = 0;
+        else if (nName.startsWith(q)) rank = 1;
+        else if (words.some(wd => wd.startsWith(q))) rank = 2;
+        else if (nName.includes(q)) rank = 3;
+        else if (nPhone && nPhone.includes(q.replace(/\s+/g, ''))) rank = 4;
+        if (rank < 99) scored.push({ w, rank });
+      }
+      scored.sort((a, b) => a.rank - b.rank || (a.w.name || '').localeCompare(b.w.name || '', 'vi'));
+      return scored.map(x => x.w);
+    }
+
+    function syncSoloWorkerUI(overwriteInput = true) {
+      const hiddenEl = document.getElementById('w-worker-solo');
+      const searchEl = document.getElementById('w-worker-solo-search');
+      const badgeEl = document.getElementById('w-worker-solo-badge');
+      const clearBtn = document.getElementById('w-worker-solo-clear');
+      const recentBox = document.getElementById('w-worker-solo-recent');
+
+      if (state.soloWorkerId && !state.workers.some(w => w.id === state.soloWorkerId)) {
+        state.soloWorkerId = '';
+      }
+      const selectedW = state.soloWorkerId ? state.workers.find(w => w.id === state.soloWorkerId) : null;
+      if (hiddenEl) hiddenEl.value = selectedW ? selectedW.id : '';
+
+      if (searchEl && (overwriteInput || document.activeElement !== searchEl)) {
+        searchEl.value = selectedW ? selectedW.name : '';
+      }
+      if (searchEl) {
+        searchEl.classList.toggle('border-lotus-500', Boolean(selectedW));
+        searchEl.classList.toggle('bg-lotus-50/40', Boolean(selectedW));
+        searchEl.classList.toggle('border-slate-200', !selectedW);
+        searchEl.classList.toggle('bg-white', !selectedW);
+      }
+
+      if (badgeEl) {
+        if (selectedW) {
+          const d = Math.round(Number(selectedW.debt) || 0);
+          badgeEl.classList.remove('hidden');
+          if (d > 0) {
+            badgeEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-700';
+            badgeEl.textContent = `Đang nợ ${fmtMoney(d)}`;
+          } else if (d < 0) {
+            badgeEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-100 text-indigo-700';
+            badgeEl.textContent = `Kho giữ lẻ ${fmtMoney(-d)}`;
+          } else {
+            badgeEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-700';
+            badgeEl.textContent = 'Sạch sổ (0đ)';
+          }
+        } else {
+          badgeEl.classList.add('hidden');
+        }
+      }
+
+      if (clearBtn && searchEl) {
+        clearBtn.classList.toggle('hidden', !searchEl.value.trim() && !selectedW);
+      }
+
+      if (recentBox) {
+        const recIds = getRecentWorkerIds(5);
+        if (recIds.length > 0 && state.workers.length > 1) {
+          recentBox.classList.remove('hidden');
+          recentBox.innerHTML = `<span class="text-[11px] font-bold text-slate-400">Gần đây:</span>` + recIds.map(rid => {
+            const rw = state.workers.find(x => x.id === rid);
+            if (!rw) return '';
+            const active = rw.id === state.soloWorkerId;
+            return `<button type="button" onclick="selectSoloWorker('${rw.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+              active
+                ? 'bg-lotus-600 text-white border-lotus-600 shadow-sm'
+                : 'bg-white text-slate-700 border-slate-200 hover:border-lotus-400 hover:bg-lotus-50'
+            }">${escapeHtml(rw.name)}</button>`;
+          }).join('');
+        } else {
+          recentBox.classList.add('hidden');
+        }
+      }
+    }
+
+    function getSoloDropdownMatches() {
+      const searchEl = document.getElementById('w-worker-solo-search');
+      const raw = (searchEl?.value || '').trim();
+      const selectedW = state.soloWorkerId ? state.workers.find(w => w.id === state.soloWorkerId) : null;
+      // Nếu ô đang hiển thị đúng tên thợ đã chọn (chưa sửa chữ), hiện đủ danh sách để dễ chọn người khác
+      if (selectedW && raw && normalizeVN(raw) === normalizeVN(selectedW.name)) {
+        return [...state.workers];
+      }
+      return filterWorkersByQuery(raw);
+    }
+
+    function renderSoloWorkerDropdown() {
+      const dd = document.getElementById('w-worker-solo-dropdown');
+      if (!dd) return;
+      const matches = getSoloDropdownMatches();
+      if (matches.length === 0) {
+        dd.innerHTML = `<div class="px-3.5 py-4 text-center text-xs font-bold text-slate-400">Không tìm thấy người đào khớp từ khóa này.</div>`;
+        state.soloWorkerHiIdx = -1;
+        return;
+      }
+      if (state.soloWorkerHiIdx < 0 || state.soloWorkerHiIdx >= matches.length) {
+        state.soloWorkerHiIdx = 0;
+      }
+      dd.innerHTML = matches.map((w, idx) => {
+        const isSel = w.id === state.soloWorkerId;
+        const isHi = idx === state.soloWorkerHiIdx;
+        return `
+          <button type="button" data-solo-idx="${idx}"
+            onmousedown="event.preventDefault()"
+            onclick="selectSoloWorker('${w.id}')"
+            class="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 transition ${
+              isSel
+                ? 'bg-lotus-50 text-lotus-900'
+                : (isHi ? 'bg-slate-100 text-slate-900' : 'bg-white hover:bg-slate-50 text-slate-800')
+            }">
+            <div class="min-w-0 flex items-center gap-2">
+              <span class="w-4 h-4 shrink-0 flex items-center justify-center ${isSel ? 'text-lotus-600' : 'text-transparent'}">
+                <i data-lucide="check" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold truncate">${escapeHtml(w.name)}</div>
+                ${w.phone ? `<div class="text-[11px] text-slate-400 font-medium">${escapeHtml(w.phone)}</div>` : ''}
+              </div>
+            </div>
+            ${getWorkerBalancePillHtml(w)}
+          </button>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    window.openSoloWorkerDropdown = function() {
+      const dd = document.getElementById('w-worker-solo-dropdown');
+      if (!dd) return;
+      state.soloWorkerDropdownOpen = true;
+      state.soloWorkerHiIdx = 0;
+      dd.classList.remove('hidden');
+      renderSoloWorkerDropdown();
+    };
+
+    function closeSoloWorkerDropdown(restoreSelectedText = true) {
+      const dd = document.getElementById('w-worker-solo-dropdown');
+      if (dd) dd.classList.add('hidden');
+      state.soloWorkerDropdownOpen = false;
+      if (restoreSelectedText) syncSoloWorkerUI(true);
+    }
+
+    window.toggleSoloWorkerDropdown = function() {
+      const searchEl = document.getElementById('w-worker-solo-search');
+      if (state.soloWorkerDropdownOpen) {
+        closeSoloWorkerDropdown(true);
+      } else {
+        openSoloWorkerDropdown();
+        if (searchEl) searchEl.focus();
+      }
+    };
+
+    window.clearSoloWorkerSearch = function() {
+      const searchEl = document.getElementById('w-worker-solo-search');
+      state.soloWorkerId = '';
+      if (searchEl) searchEl.value = '';
+      syncSoloWorkerUI(true);
+      openSoloWorkerDropdown();
+      if (searchEl) searchEl.focus();
+    };
+
+    window.onSoloWorkerSearchInput = function() {
+      const searchEl = document.getElementById('w-worker-solo-search');
+      const raw = (searchEl?.value || '').trim();
+      const selectedW = state.soloWorkerId ? state.workers.find(w => w.id === state.soloWorkerId) : null;
+      if (selectedW && normalizeVN(raw) !== normalizeVN(selectedW.name)) {
+        state.soloWorkerId = '';
+      }
+      state.soloWorkerHiIdx = 0;
+      syncSoloWorkerUI(false);
+      openSoloWorkerDropdown();
+    };
+
+    window.selectSoloWorker = function(wid) {
+      const w = state.workers.find(x => x.id === wid);
+      if (!w) return;
+      state.soloWorkerId = w.id;
+      closeSoloWorkerDropdown(true);
+      const searchEl = document.getElementById('w-worker-solo-search');
+      if (searchEl) searchEl.blur();
+    };
+
+    window.onSoloWorkerSearchKeydown = function(ev) {
+      if (ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        if (!state.soloWorkerDropdownOpen) {
+          openSoloWorkerDropdown();
+          return;
+        }
+        const matches = getSoloDropdownMatches();
+        if (matches.length > 0) {
+          state.soloWorkerHiIdx = (state.soloWorkerHiIdx + 1) % matches.length;
+          renderSoloWorkerDropdown();
+          const row = document.querySelector(`#w-worker-solo-dropdown [data-solo-idx="${state.soloWorkerHiIdx}"]`);
+          if (row) row.scrollIntoView({ block: 'nearest' });
+        }
+      } else if (ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        if (!state.soloWorkerDropdownOpen) {
+          openSoloWorkerDropdown();
+          return;
+        }
+        const matches = getSoloDropdownMatches();
+        if (matches.length > 0) {
+          state.soloWorkerHiIdx = (state.soloWorkerHiIdx - 1 + matches.length) % matches.length;
+          renderSoloWorkerDropdown();
+          const row = document.querySelector(`#w-worker-solo-dropdown [data-solo-idx="${state.soloWorkerHiIdx}"]`);
+          if (row) row.scrollIntoView({ block: 'nearest' });
+        }
+      } else if (ev.key === 'Enter') {
+        if (state.soloWorkerDropdownOpen) {
+          ev.preventDefault();
+          const matches = getSoloDropdownMatches();
+          const pick = matches[state.soloWorkerHiIdx] || matches[0];
+          if (pick) selectSoloWorker(pick.id);
+        }
+      } else if (ev.key === 'Escape') {
+        if (state.soloWorkerDropdownOpen) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          closeSoloWorkerDropdown(true);
+        }
+      }
     };
 
     window.setDigMode = function(mode) {
@@ -4101,29 +4398,89 @@
       groupBtn.className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${mode === 'group' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'}`;
       document.getElementById('solo-worker-box').classList.toggle('hidden', mode !== 'solo');
       document.getElementById('group-worker-box').classList.toggle('hidden', mode !== 'group');
+      if (mode !== 'solo') closeSoloWorkerDropdown(false);
+      else syncSoloWorkerUI(true);
       updateWeighingPreview();
     };
 
     function renderGroupWorkerChips() {
+      // Loại bỏ ID thợ nếu thợ vừa bị xóa trên thiết bị khác
+      state.selectedGroupWorkerIds = state.selectedGroupWorkerIds.filter(id => state.workers.some(w => w.id === id));
+
+      const searchEl = document.getElementById('w-worker-group-search');
+      const clearBtn = document.getElementById('w-worker-group-clear');
+      const rawQ = (searchEl?.value || '').trim();
+      if (clearBtn) clearBtn.classList.toggle('hidden', !rawQ);
+
+      const selBar = document.getElementById('group-selected-bar');
+      if (selBar) {
+        if (state.selectedGroupWorkerIds.length > 0) {
+          selBar.classList.remove('hidden');
+          selBar.innerHTML = `<span class="text-[11px] font-extrabold text-indigo-800">Nhóm (${state.selectedGroupWorkerIds.length}):</span>` +
+            state.selectedGroupWorkerIds.map(wid => {
+              const w = state.workers.find(x => x.id === wid);
+              if (!w) return '';
+              return `<button type="button" onclick="toggleGroupWorker('${w.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm"><span>${escapeHtml(w.name)}</span><span class="text-indigo-200 font-black">×</span></button>`;
+            }).join('');
+        } else {
+          selBar.classList.add('hidden');
+          selBar.innerHTML = '';
+        }
+      }
+
       const box = document.getElementById('group-worker-chips');
       if (!box) return;
-      box.innerHTML = state.workers.map(w => {
-        const selected = state.selectedGroupWorkerIds.includes(w.id);
-        return `<button type="button" onclick="toggleGroupWorker('${w.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
-          selected
-            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-        }">${escapeHtml(w.name)}</button>`;
-      }).join('');
+      const matches = filterWorkersByQuery(rawQ);
+      if (matches.length === 0) {
+        box.innerHTML = `<p class="text-xs font-bold text-slate-400 py-2">Không tìm thấy người đào khớp "${escapeHtml(rawQ)}".</p>`;
+      } else {
+        box.innerHTML = matches.map(w => {
+          const selected = state.selectedGroupWorkerIds.includes(w.id);
+          return `<button type="button" onclick="toggleGroupWorker('${w.id}', true)" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+            selected
+              ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+          }">${selected ? '✓ ' : ''}${escapeHtml(w.name)}</button>`;
+        }).join('');
+      }
       const badge = document.getElementById('group-count-badge');
       if (badge) badge.textContent = `Đã chọn: ${state.selectedGroupWorkerIds.length} người`;
     }
 
-    window.toggleGroupWorker = function(wid) {
-      if (state.selectedGroupWorkerIds.includes(wid)) {
+    window.clearGroupWorkerSearch = function() {
+      const searchEl = document.getElementById('w-worker-group-search');
+      if (searchEl) {
+        searchEl.value = '';
+        searchEl.focus();
+      }
+      renderGroupWorkerChips();
+    };
+
+    window.onGroupWorkerSearchKeydown = function(ev) {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        const searchEl = document.getElementById('w-worker-group-search');
+        const rawQ = (searchEl?.value || '').trim();
+        if (!rawQ) return;
+        const matches = filterWorkersByQuery(rawQ);
+        const target = matches.find(w => !state.selectedGroupWorkerIds.includes(w.id)) || matches[0];
+        if (target) {
+          toggleGroupWorker(target.id, true);
+        }
+      }
+    };
+
+    window.toggleGroupWorker = function(wid, fromSearchList = false) {
+      const wasSelected = state.selectedGroupWorkerIds.includes(wid);
+      if (wasSelected) {
         state.selectedGroupWorkerIds = state.selectedGroupWorkerIds.filter(id => id !== wid);
       } else {
         state.selectedGroupWorkerIds.push(wid);
+        const searchEl = document.getElementById('w-worker-group-search');
+        if (fromSearchList && searchEl && searchEl.value.trim()) {
+          searchEl.value = '';
+          searchEl.focus();
+        }
       }
       renderGroupWorkerChips();
       updateWeighingPreview();
@@ -4169,6 +4526,14 @@
       const count = state.digMode === 'group' ? Math.max(1, state.selectedGroupWorkerIds.length) : 1;
       const totalFuel = fuelPer * count;
       document.getElementById('w-fuel-calc-text').textContent = `Tổng xăng: ${fmtMoney(totalFuel)} (${count} người)`;
+
+      const saveBtn = document.getElementById('btn-save-weighing');
+      if (saveBtn && !actionLocks.has('save_weighing')) {
+        const hasBad = cuInfo.hasInvalid || giongInfo.hasInvalid;
+        saveBtn.disabled = hasBad;
+        saveBtn.classList.toggle('opacity-50', hasBad);
+        saveBtn.classList.toggle('cursor-not-allowed', hasBad);
+      }
     };
 
     window.handleSaveWeighing = async function(e) {
@@ -4187,15 +4552,20 @@
 
       let workerIds = [];
       if (state.digMode === 'group') {
+        state.selectedGroupWorkerIds = state.selectedGroupWorkerIds.filter(id => state.workers.some(w => w.id === id));
         if (state.selectedGroupWorkerIds.length < 2) {
           showToast('Chế độ đào chung cần chọn ít nhất 2 người!', 'error');
+          document.getElementById('w-worker-group-search')?.focus();
           return;
         }
         workerIds = [...state.selectedGroupWorkerIds];
       } else {
-        const wid = document.getElementById('w-worker-solo').value;
-        if (!wid) {
-          showToast('Vui lòng chọn người đào!', 'error');
+        const wid = state.soloWorkerId || document.getElementById('w-worker-solo').value;
+        if (!wid || !state.workers.some(w => w.id === wid)) {
+          showToast('Vui lòng gõ tên và chọn người đào trong danh sách!', 'error');
+          const sEl = document.getElementById('w-worker-solo-search');
+          openSoloWorkerDropdown();
+          if (sEl) sEl.focus();
           return;
         }
         workerIds = [wid];
@@ -6023,7 +6393,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v17_6_prod',
+        version: 'v19_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -11234,6 +11604,7 @@
     window.renderSalesInvoicePreview = renderSalesInvoicePreview;
     window.renderVehStatementPreview = renderVehStatementPreview;
     window.renderReceiptPreview = renderReceiptPreview;
+    window.renderGroupWorkerChips = renderGroupWorkerChips;
 
     // Chỉ cho chạm ra nền tối để đóng ở các modal XEM (lịch sử/in phiếu), CHẶN đóng nhầm ở modal nhập liệu
     const viewOnlyBackdropModals = [
@@ -11247,6 +11618,15 @@
         });
       }
     });
+    // Đóng danh sách tìm người đào khi chạm/bấm ra ngoài
+    document.addEventListener('click', (ev) => {
+      if (!state.soloWorkerDropdownOpen) return;
+      const wrap = document.getElementById('w-worker-solo-wrap');
+      if (wrap && !wrap.contains(ev.target)) {
+        closeSoloWorkerDropdown(true);
+      }
+    });
+
     document.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape') {
         const confirmEl = document.getElementById('modal-confirm');
@@ -11254,11 +11634,19 @@
           document.getElementById('confirm-cancel')?.click();
           return;
         }
-        ALL_MODAL_IDS.forEach(id => {
-          if (id === 'modal-confirm') return;
+        if (state.soloWorkerDropdownOpen) {
+          closeSoloWorkerDropdown(true);
+          return;
+        }
+        // Đóng modal trên cùng trước (ưu tiên modal-vehicle z-55 trước các modal z-50 để không mất dữ liệu đang nhập)
+        const orderedModals = ['modal-vehicle', ...ALL_MODAL_IDS.filter(id => id !== 'modal-confirm' && id !== 'modal-vehicle')];
+        for (const id of orderedModals) {
           const el = document.getElementById(id);
-          if (el && !el.classList.contains('hidden')) closeModal(id);
-        });
+          if (el && !el.classList.contains('hidden')) {
+            closeModal(id);
+            return;
+          }
+        }
       }
     });
 
