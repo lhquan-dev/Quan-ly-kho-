@@ -97,17 +97,47 @@
       break-inside: avoid;
       page-break-inside: avoid;
     }
+    /* Khung xuất PDF cố định khổ A4 — độc lập hoàn toàn với kích thước màn hình điện thoại để không lệch tọa độ ngắt trang */
+    .pdf-export-host {
+      position: fixed !important;
+      left: -10000px !important;
+      top: 0 !important;
+      max-width: none !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+      padding: 18px 22px !important;
+      box-sizing: border-box !important;
+      z-index: -1 !important;
+      font-family: 'Inter', system-ui, sans-serif !important;
+      line-height: 1.45 !important;
+    }
+    .pdf-export-host.pdf-wide .grid-cols-1 {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .pdf-export-host.pdf-wide h2 {
+      font-size: 20px !important;
+      line-height: 1.3 !important;
+    }
+    .pdf-export-host .overflow-x-auto {
+      overflow: visible !important;
+    }
+    .pdf-export-host table {
+      border-collapse: collapse !important;
+    }
     @media print {
       /* Đặt margin trang = 0 để trình duyệt ẨN hoàn toàn URL trang web, ngày giờ và tiêu đề mặc định */
       @page {
         size: A4 portrait;
         margin: 0 !important;
       }
-      html, body {
+      html, body, body.modal-open {
         background: white !important;
         margin: 0 !important;
         padding: 0 !important;
         min-height: auto !important;
+        height: auto !important;
+        overflow: visible !important;
+        position: static !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
@@ -1459,7 +1489,7 @@
         <button onclick="copyReceiptText()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center gap-1.5">
           <i data-lucide="copy" class="w-4 h-4"></i> Chép gửi Zalo
         </button>
-        <button onclick="printElement('print-area')" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-sm flex items-center gap-1.5">
+        <button id="btn-print-receipt" onclick="printElement('print-area', 'btn-print-receipt')" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-sm flex items-center gap-1.5">
           <i data-lucide="printer" class="w-4 h-4"></i> In
         </button>
         <button id="btn-pdf-receipt" onclick="exportCleanPDF('print-area', 'btn-pdf-receipt')" class="px-3.5 py-2 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-bold text-sm flex items-center gap-1.5">
@@ -1889,7 +1919,7 @@
         <button onclick="copySalesInvoiceZalo()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center gap-1.5">
           <i data-lucide="copy" class="w-4 h-4"></i> Chép gửi Khách
         </button>
-        <button onclick="printElement('sales-invoice-print')" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-sm flex items-center justify-center gap-1.5">
+        <button id="btn-print-invoice" onclick="printElement('sales-invoice-print', 'btn-print-invoice')" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-sm flex items-center justify-center gap-1.5">
           <i data-lucide="printer" class="w-4 h-4"></i> In
         </button>
         <button id="btn-pdf-invoice" onclick="exportCleanPDF('sales-invoice-print', 'btn-pdf-invoice')" class="col-span-2 sm:col-span-1 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm flex items-center justify-center gap-1.5">
@@ -2063,7 +2093,7 @@
         <button onclick="copyVehStatementZalo()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center gap-1.5">
           <i data-lucide="copy" class="w-4 h-4"></i> Chép gửi Zalo Nhà Xe
         </button>
-        <button onclick="printElement('veh-statement-print')" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-sm flex items-center gap-1.5">
+        <button id="btn-print-veh" onclick="printElement('veh-statement-print', 'btn-print-veh')" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-sm flex items-center gap-1.5">
           <i data-lucide="printer" class="w-4 h-4"></i> In
         </button>
         <button id="btn-pdf-veh" onclick="exportCleanPDF('veh-statement-print', 'btn-pdf-veh')" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm flex items-center gap-1.5">
@@ -2183,6 +2213,36 @@
             <i data-lucide="trash-2" class="w-4 h-4"></i> Xóa Dữ Liệu
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL HỖ TRỢ IN & LƯU PDF TRÊN IPHONE / IPAD (AIRPRINT / SHARE SHEET) -->
+  <div id="modal-ios-print" class="fixed inset-0 z-[58] hidden bg-slate-900/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-lotus-800 text-white flex items-center justify-between">
+        <div>
+          <h3 id="ios-print-title" class="text-base font-extrabold">Bản In Sẵn Sàng (iPhone)</h3>
+          <p id="ios-print-sub" class="text-xs text-emerald-100 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeIosPrintModal()" class="p-1.5 rounded-xl hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-2.5 safe-pb">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Chọn nút xanh bên dưới để mở bảng <b>In (AirPrint)</b>, <b>Gửi Zalo</b> hoặc <b>Lưu vào Tệp</b> trực tiếp trên iPhone (không bị hiện đường dẫn web, không cắt chữ).
+        </p>
+        <button type="button" id="btn-ios-share-now" onclick="triggerIosPdfShareNow()" class="w-full py-3.5 px-4 rounded-xl bg-lotus-600 hover:bg-lotus-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
+          <i data-lucide="printer" class="w-5 h-5"></i> Mở Bảng In (AirPrint) / Chia Sẻ
+        </button>
+        <a id="btn-ios-open-pdf" href="#" target="_blank" rel="noopener" class="w-full py-3 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-extrabold text-sm flex items-center justify-center gap-2 border border-indigo-200">
+          <i data-lucide="external-link" class="w-4 h-4"></i> Xem Trước File PDF (Rồi Bấm Chia Sẻ → In)
+        </a>
+        <button type="button" onclick="downloadIosPreparedPdf()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5">
+          <i data-lucide="file-down" class="w-4 h-4"></i> Tải File PDF Về Máy
+        </button>
+        <button type="button" id="btn-ios-native-fallback" onclick="triggerNativePrintFromIosModal()" class="w-full py-2 px-3 rounded-xl text-slate-500 hover:bg-slate-100 font-bold text-[11px]">
+          Thử lệnh in nhanh trình duyệt Safari
+        </button>
       </div>
     </div>
   </div>
@@ -2557,7 +2617,7 @@
       'modal-weighing', 'modal-tare', 'modal-pay', 'modal-worker',
       'modal-debt-tx', 'modal-debt-history', 'modal-pond', 'modal-receipt',
       'modal-sales-order', 'modal-customer', 'modal-cust-pay',
-      'modal-cust-history', 'modal-vehicle', 'modal-sales-invoice', 'modal-veh-pay', 'modal-veh-history', 'modal-veh-statement', 'modal-clear-data', 'modal-confirm'
+      'modal-cust-history', 'modal-vehicle', 'modal-sales-invoice', 'modal-veh-pay', 'modal-veh-history', 'modal-veh-statement', 'modal-clear-data', 'modal-ios-print', 'modal-confirm'
     ];
 
     function openModal(id) {
@@ -2572,6 +2632,7 @@
       const el = document.getElementById(id);
       if (el) el.classList.add('hidden');
       if (id === 'modal-weighing') closeSoloWorkerDropdown(false);
+      if (id === 'modal-ios-print') releasePreparedIosPdf();
       const anyOpen = ALL_MODAL_IDS.some(mid => {
         const m = document.getElementById(mid);
         return m && !m.classList.contains('hidden');
@@ -2673,10 +2734,97 @@
       return `ChungTu_KhoCuSen_${today}`;
     }
 
-    window.printElement = function(elId) {
+    let preparedIosPdf = null;
+    let activePrintCleanup = null;
+
+    function isIOSDevice() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
+        (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+    }
+
+    function isStandalonePWA() {
+      return window.navigator.standalone === true ||
+        Boolean(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    }
+
+    function isPrintableTargetEmpty(target) {
+      if (!target) return true;
+      return !target.textContent.trim() || Boolean(target.querySelector('p.text-center.text-sm.text-slate-400'));
+    }
+
+    function releasePreparedIosPdf() {
+      if (preparedIosPdf?.blobUrl) {
+        const oldUrl = preparedIosPdf.blobUrl;
+        setTimeout(() => URL.revokeObjectURL(oldUrl), 3000);
+      }
+      preparedIosPdf = null;
+    }
+
+    window.closeIosPrintModal = function() {
+      closeModal('modal-ios-print');
+    };
+
+    function openIosPrintModal(pdfBundle, elId, mode = 'print') {
+      releasePreparedIosPdf();
+      preparedIosPdf = { ...pdfBundle, elId };
+      const titleEl = document.getElementById('ios-print-title');
+      const subEl = document.getElementById('ios-print-sub');
+      const shareBtn = document.getElementById('btn-ios-share-now');
+      const openLink = document.getElementById('btn-ios-open-pdf');
+      const nativeBtn = document.getElementById('btn-ios-native-fallback');
+
+      if (titleEl) titleEl.textContent = mode === 'pdf' ? 'File PDF Đã Sẵn Sàng (iPhone)' : 'Bản In Sẵn Sàng (iPhone)';
+      if (subEl) subEl.textContent = `${pdfBundle.fileName} • ${pdfBundle.pageCount} trang A4`;
+      if (openLink) openLink.href = pdfBundle.blobUrl;
+
+      const canShareFile = Boolean(navigator.share && (!navigator.canShare || navigator.canShare({ files: [pdfBundle.file] })));
+      if (shareBtn) shareBtn.classList.toggle('hidden', !canShareFile);
+      if (nativeBtn) nativeBtn.classList.toggle('hidden', isStandalonePWA());
+
+      openModal('modal-ios-print');
+      lucide.createIcons();
+    }
+
+    window.triggerIosPdfShareNow = async function() {
+      if (!preparedIosPdf?.file) return;
+      try {
+        await navigator.share({
+          files: [preparedIosPdf.file],
+          title: preparedIosPdf.fileName
+        });
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        console.warn('iOS share fallback to open PDF:', err);
+        if (preparedIosPdf?.blobUrl) {
+          window.open(preparedIosPdf.blobUrl, '_blank', 'noopener');
+        }
+      }
+    };
+
+    window.downloadIosPreparedPdf = function() {
+      if (!preparedIosPdf?.blobUrl) return;
+      const a = document.createElement('a');
+      a.href = preparedIosPdf.blobUrl;
+      a.download = preparedIosPdf.fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('Đã gửi lệnh tải file PDF!');
+    };
+
+    window.triggerNativePrintFromIosModal = function() {
+      const elId = preparedIosPdf?.elId;
+      closeModal('modal-ios-print');
+      if (elId) nativeBrowserPrint(elId);
+    };
+
+    // In trực tiếp trên trình duyệt (Android, Máy tính & Safari thường) — KHÔNG cắt ngang sau 2s
+    function nativeBrowserPrint(elId) {
       const target = document.getElementById(elId);
       const mount = document.getElementById('print-mount');
       if (!target || !mount) return;
+      if (typeof activePrintCleanup === 'function') activePrintCleanup();
+
       const origTitle = document.title;
       const docTitle = getPrintableDocTitle(elId);
       const isCompactReceipt = elId === 'print-area';
@@ -2691,131 +2839,356 @@
           <tfoot><tr><td class="print-page-margin-bottom"></td></tr></tfoot>
         </table>`;
       document.title = docTitle;
+      void mount.offsetHeight; // Ép trình duyệt tính xong bố cục trước khi mở hộp thoại in
+
+      let cleaned = false;
+      const mql = window.matchMedia ? window.matchMedia('print') : null;
+      const onMqlChange = (ev) => { if (!ev.matches) cleanup(); };
+      const safetyTimer = setTimeout(() => cleanup(), 60000);
+
       const cleanup = () => {
+        if (cleaned) return;
+        cleaned = true;
+        clearTimeout(safetyTimer);
         mount.innerHTML = '';
         document.title = origTitle;
         window.removeEventListener('afterprint', cleanup);
+        if (mql) {
+          if (mql.removeEventListener) mql.removeEventListener('change', onMqlChange);
+          else if (mql.removeListener) mql.removeListener(onMqlChange);
+        }
+        if (activePrintCleanup === cleanup) activePrintCleanup = null;
       };
+      activePrintCleanup = cleanup;
+
       window.addEventListener('afterprint', cleanup);
+      if (mql) {
+        if (mql.addEventListener) mql.addEventListener('change', onMqlChange);
+        else if (mql.addListener) mql.addListener(onMqlChange);
+      }
       window.print();
-      setTimeout(cleanup, 2000);
+    }
+
+    // Quét pixel thực tế trên canvas để đảm bảo đường cắt trang LUÔN rơi vào khoảng trắng tinh, tuyệt đối không cắt ngang chữ/dấu
+    function isCanvasRowBlank(data, rowOffset, width) {
+      let nonWhite = 0;
+      for (let x = 0; x < width; x++) {
+        const p = rowOffset + x * 4;
+        if (data[p] < 242 || data[p + 1] < 242 || data[p + 2] < 242) {
+          nonWhite++;
+          if (nonWhite > 2) return false;
+        }
+      }
+      return true;
+    }
+
+    function findSafeWhitespaceCutY(canvas, curY, candidateY, minCutY) {
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const w = canvas.width;
+      const h = canvas.height;
+      const startScan = Math.max(curY + 20, Math.min(candidateY, minCutY));
+      const scanTop = Math.max(curY + 12, Math.floor(candidateY) - 180);
+      const scanBottom = Math.min(h - 1, Math.floor(candidateY) + 8);
+      if (scanBottom <= scanTop) return Math.floor(candidateY);
+
+      const stripH = scanBottom - scanTop + 1;
+      const imgData = ctx.getImageData(0, scanTop, w, stripH).data;
+      const rowBlank = new Uint8Array(stripH);
+      for (let r = 0; r < stripH; r++) {
+        rowBlank[r] = isCanvasRowBlank(imgData, r * w * 4, w) ? 1 : 0;
+      }
+
+      const candIdx = Math.max(0, Math.min(stripH - 1, Math.floor(candidateY) - scanTop));
+      // Nếu vị trí dự kiến đã nằm trong khoảng trắng ≥ 4px → tự căn vào CHÍNH GIỮA khoảng trắng đó để xa chữ tối đa cả 2 đầu
+      if (rowBlank[candIdx]) {
+        let bandTop = candIdx;
+        let bandBot = candIdx;
+        while (bandTop > 0 && rowBlank[bandTop - 1]) bandTop--;
+        while (bandBot + 1 < stripH && rowBlank[bandBot + 1]) bandBot++;
+        if ((bandBot - bandTop + 1) >= 4) {
+          const centeredY = scanTop + Math.floor((bandTop + bandBot) / 2);
+          if (centeredY <= Math.floor(candidateY) && centeredY >= startScan) return centeredY;
+          if (bandTop <= candIdx - 2) return Math.min(Math.floor(candidateY), scanTop + bandTop + Math.floor((candIdx - bandTop) / 2));
+        }
+      }
+
+      // Quét ngược lên trên từ candidateY để tìm khe trắng rõ nét gần nhất (ưu tiên khe ≥ 4px, dự phòng ≥ 2px)
+      for (const minGap of [4, 2, 1]) {
+        let runEnd = -1;
+        for (let r = candIdx; r >= 0; r--) {
+          if (rowBlank[r]) {
+            if (runEnd === -1) runEnd = r;
+          } else {
+            if (runEnd !== -1) {
+              const runStart = r + 1;
+              const gapLen = runEnd - runStart + 1;
+              const midY = scanTop + Math.floor((runStart + runEnd) / 2);
+              if (gapLen >= minGap && midY >= startScan) {
+                return midY;
+              }
+              runEnd = -1;
+            }
+          }
+        }
+        if (runEnd !== -1) {
+          const gapLen = runEnd + 1;
+          const midY = scanTop + Math.floor(runEnd / 2);
+          if (gapLen >= minGap && midY >= startScan) {
+            return midY;
+          }
+        }
+      }
+
+      return Math.floor(candidateY);
+    }
+
+    function findTrimmedTopY(canvas, curY, cutY) {
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const w = canvas.width;
+      const maxProbe = Math.min(cutY - curY, 60);
+      if (maxProbe <= 6) return curY;
+      const imgData = ctx.getImageData(0, curY, w, maxProbe).data;
+      let firstInk = -1;
+      for (let r = 0; r < maxProbe; r++) {
+        if (!isCanvasRowBlank(imgData, r * w * 4, w)) {
+          firstInk = r;
+          break;
+        }
+      }
+      if (firstInk > 6) {
+        return curY + firstInk - 4;
+      }
+      return curY;
+    }
+
+    async function buildCleanPDFDoc(elId) {
+      const target = document.getElementById(elId);
+      const fileName = getPrintableDocTitle(elId) + '.pdf';
+      const isReceipt = elId === 'print-area';
+      const domWidth = isReceipt ? 460 : 760;
+
+      // Dựng bản sao cố định khổ A4 ngoài màn hình với CSS độc lập kích thước viewport để KHÔNG BAO GIỜ lệch dòng trên điện thoại
+      const host = document.createElement('div');
+      host.style.width = `${domWidth}px`;
+      host.className = `pdf-export-host ${isReceipt ? '' : 'pdf-wide'} space-y-3.5`;
+      host.innerHTML = target.innerHTML;
+      host.querySelectorAll('.overflow-x-auto').forEach(el => { el.style.overflow = 'visible'; });
+      document.body.appendChild(host);
+
+      try {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+        const hostRect = host.getBoundingClientRect();
+        const estW = Math.max(1, Math.ceil(hostRect.width || domWidth));
+        const estH = Math.max(1, Math.ceil(hostRect.height || host.scrollHeight || 1000));
+        // Tự động chọn scale an toàn dưới ngưỡng bộ nhớ Canvas của iOS Safari (~12 triệu pixel)
+        const MAX_CANVAS_PIXELS = 12000000;
+        const scale = Math.max(1, Math.min(2, Math.sqrt(MAX_CANVAS_PIXELS / (estW * estH))));
+
+        // Đo tọa độ DOM thô (sẽ nhân với actualScaleY sau khi html2canvas dựng xong để khớp 100% pixel)
+        const rawBlocks = [];
+        const addBlock = (topDom, bottomDom) => {
+          if (bottomDom > topDom + 1) rawBlocks.push({ topDom, bottomDom });
+        };
+
+        host.querySelectorAll('tr, thead, h2, h3, h4, .print-avoid-break').forEach(el => {
+          const r = el.getBoundingClientRect();
+          addBlock(r.top - hostRect.top, r.bottom - hostRect.top);
+        });
+        // Giữ tiêu đề mục (h4) dính liền với đầu bảng (thead) ngay bên dưới để không bị mồ côi cuối trang
+        host.querySelectorAll('h4').forEach(h4 => {
+          const parent = h4.parentElement;
+          const tbl = parent ? parent.querySelector('table') : null;
+          const thead = tbl ? (tbl.querySelector('thead') || tbl.querySelector('tr')) : null;
+          if (thead) {
+            const rh = h4.getBoundingClientRect();
+            const rt = thead.getBoundingClientRect();
+            if (rt.bottom > rh.top) {
+              addBlock(rh.top - hostRect.top, rt.bottom - hostRect.top);
+            }
+          }
+        });
+
+        const canvas = await window.html2canvas(host, {
+          scale,
+          backgroundColor: '#ffffff',
+          useCORS: true,
+          logging: false,
+          width: estW,
+          height: estH,
+          windowWidth: window.innerWidth
+        });
+
+        // Chuẩn hóa tỷ lệ dọc thực tế của canvas so với DOM để chống sai lệch pixel
+        const actualScaleY = canvas.height / Math.max(1, hostRect.height || estH);
+        const atomicBlocks = rawBlocks
+          .map(b => ({ top: b.topDom * actualScaleY, bottom: b.bottomDom * actualScaleY }))
+          .sort((a, b) => a.top - b.top || b.bottom - a.bottom);
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+        const pageW = 210;
+        const pageH = 297;
+        const marginX = isReceipt ? 35 : 10;
+        const marginTop = 10;
+        const marginBottom = 13;
+        const contentW = pageW - marginX * 2;
+        const maxContentH = pageH - marginTop - marginBottom;
+        const pxPerMm = canvas.width / contentW;
+        const maxPagePx = Math.floor(maxContentH * pxPerMm);
+
+        const slices = [];
+        let curY = 0;
+        let safety = 0;
+        while (curY < canvas.height - 2 && safety < 30) {
+          safety++;
+          if (slices.length > 0) {
+            curY = findTrimmedTopY(canvas, curY, canvas.height);
+            if (curY >= canvas.height - 2) break;
+          }
+          let cutY = Math.min(canvas.height, curY + maxPagePx);
+          if (cutY < canvas.height) {
+            const minCutY = curY + Math.min(80, Math.floor(maxPagePx * 0.2));
+            let bestCut = cutY;
+            // Bước 1: Hội tụ không cắt ngang bất kỳ khối atomic (tr, thead, h4+thead, .print-avoid-break)
+            for (let pass = 0; pass < 12; pass++) {
+              let changed = false;
+              for (const b of atomicBlocks) {
+                if ((b.bottom - b.top) > maxPagePx * 0.9) continue;
+                if (b.top < bestCut + 3 && b.bottom > bestCut - 2 && b.top > minCutY) {
+                  const nextCut = Math.max(minCutY, Math.floor(b.top) - 4);
+                  if (nextCut < bestCut) {
+                    bestCut = nextCut;
+                    changed = true;
+                  }
+                }
+              }
+              if (!changed) break;
+            }
+            // Bước 2: Quét trực tiếp pixel trên canvas để chốt chính xác giữa khe trắng (0% cắt chữ)
+            cutY = findSafeWhitespaceCutY(canvas, curY, bestCut, minCutY);
+          }
+          if (cutY <= curY) cutY = Math.min(canvas.height, curY + maxPagePx);
+          slices.push({ y: curY, h: Math.max(1, Math.round(cutY - curY)) });
+          curY = cutY;
+        }
+
+        const totalPages = slices.length;
+        slices.forEach((sl, idx) => {
+          const sliceCanvas = document.createElement('canvas');
+          sliceCanvas.width = canvas.width;
+          sliceCanvas.height = sl.h;
+          const ctx = sliceCanvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+          ctx.drawImage(canvas, 0, sl.y, canvas.width, sl.h, 0, 0, canvas.width, sl.h);
+
+          if (idx > 0) pdf.addPage();
+          const imgData = sliceCanvas.toDataURL('image/jpeg', 0.94);
+          const sliceMm = sl.h / pxPerMm;
+          pdf.addImage(imgData, 'JPEG', marginX, marginTop, contentW, sliceMm, undefined, 'FAST');
+
+          if (totalPages > 1) {
+            pdf.setFont('helvetica', 'normal');
+            pdf.setFontSize(8.5);
+            pdf.setTextColor(120, 130, 145);
+            pdf.text(`Trang ${idx + 1} / ${totalPages}`, pageW / 2, pageH - 6, { align: 'center' });
+          }
+        });
+
+        const blob = pdf.output('blob');
+        const file = new File([blob], fileName, { type: 'application/pdf' });
+        const blobUrl = URL.createObjectURL(blob);
+        return { pdf, blob, file, fileName, blobUrl, pageCount: totalPages };
+      } finally {
+        host.remove();
+      }
+    }
+
+    window.printElement = async function(elId, btnId = null) {
+      const target = document.getElementById(elId);
+      if (isPrintableTargetEmpty(target)) {
+        showToast('Chưa có nội dung hóa đơn để in!', 'error');
+        return;
+      }
+
+      // Trên Android & Máy tính: in trực tiếp mượt mà bằng hộp thoại in hệ thống
+      if (!isIOSDevice()) {
+        nativeBrowserPrint(elId);
+        return;
+      }
+
+      // Trên iPhone / iPad (Safari, PWA Màn hình chính, Zalo/Chrome iOS):
+      // Apple WebKit thường chặn hoặc bỏ qua window.print() ở PWA & trình duyệt nhúng -> tạo bản PDF A4 sạch và mở bảng In (AirPrint) chuẩn iOS
+      if (typeof window.html2canvas !== 'function' || !window.jspdf?.jsPDF) {
+        if (isStandalonePWA()) {
+          showToast('Đang mất mạng & ở chế độ màn hình chính: mở trang bằng Safari để in trực tiếp!', 'info');
+        }
+        nativeBrowserPrint(elId);
+        return;
+      }
+
+      await withActionLock('print_ios_' + elId, btnId, async () => {
+        const bundle = await buildCleanPDFDoc(elId);
+        const canShareFile = Boolean(navigator.share && (!navigator.canShare || navigator.canShare({ files: [bundle.file] })));
+        if (canShareFile) {
+          try {
+            await navigator.share({ files: [bundle.file], title: bundle.fileName });
+            setTimeout(() => URL.revokeObjectURL(bundle.blobUrl), 5000);
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') {
+              setTimeout(() => URL.revokeObjectURL(bundle.blobUrl), 3000);
+              return;
+            }
+            // Nếu iOS hết hạn thao tác chạm do hóa đơn dài -> hiện hộp thoại 1 chạm mở ngay AirPrint
+            console.warn('iOS auto-share deferred to 1-tap modal:', err);
+          }
+        }
+        openIosPrintModal(bundle, elId, 'print');
+      });
     };
 
     window.exportCleanPDF = async function(elId, btnId = null) {
       const target = document.getElementById(elId);
-      if (!target) return;
-      if (!target.textContent.trim() || target.querySelector('p.text-center.text-sm.text-slate-400')) {
+      if (isPrintableTargetEmpty(target)) {
         showToast('Chưa có nội dung hóa đơn để xuất PDF!', 'error');
         return;
       }
 
       if (typeof window.html2canvas !== 'function' || !window.jspdf?.jsPDF) {
         showToast('Đang mở hộp thoại in sạch (chế độ ngoại tuyến — nhớ tắt Đầu/Chân trang nếu hiện)...', 'info');
-        printElement(elId);
+        nativeBrowserPrint(elId);
         return;
       }
 
       await withActionLock('export_pdf_' + elId, btnId, async () => {
-        const fileName = getPrintableDocTitle(elId) + '.pdf';
-        const isReceipt = elId === 'print-area';
-        const domWidth = isReceipt ? 460 : 760;
-
-        // Dựng bản sao cố định khổ A4 ngoài màn hình để bảng không bao giờ bị cắt ngang trên điện thoại
-        const host = document.createElement('div');
-        host.style.cssText = `position:fixed;left:-10000px;top:0;width:${domWidth}px;background:#ffffff;color:#0f172a;padding:18px 22px;box-sizing:border-box;z-index:-1;font-family:'Inter',system-ui,sans-serif;`;
-        host.className = 'space-y-3.5';
-        host.innerHTML = target.innerHTML;
-        host.querySelectorAll('.overflow-x-auto').forEach(el => { el.style.overflow = 'visible'; });
-        document.body.appendChild(host);
-
-        try {
-          if (document.fonts && document.fonts.ready) {
-            await document.fonts.ready;
-          }
-
-          // Tự động chọn scale an toàn dưới ngưỡng bộ nhớ Canvas của iOS Safari (~12 triệu pixel)
-          const hostRect = host.getBoundingClientRect();
-          const estW = Math.max(1, Math.ceil(hostRect.width || domWidth));
-          const estH = Math.max(1, Math.ceil(hostRect.height || host.scrollHeight || 1000));
-          const MAX_CANVAS_PIXELS = 12000000;
-          const scale = Math.max(1, Math.min(2, Math.sqrt(MAX_CANVAS_PIXELS / (estW * estH))));
-
-          // Đo vị trí các dòng bảng & khối tổng trước khi chụp để ngắt trang sạch giữa các dòng (không cắt đôi chữ)
-          const atomicBlocks = [];
-          host.querySelectorAll('tbody tr, .print-avoid-break').forEach(el => {
-            const r = el.getBoundingClientRect();
-            const topPx = (r.top - hostRect.top) * scale;
-            const bottomPx = (r.bottom - hostRect.top) * scale;
-            if (bottomPx > topPx) atomicBlocks.push({ top: topPx, bottom: bottomPx });
-          });
-          atomicBlocks.sort((a, b) => a.top - b.top || b.bottom - a.bottom);
-
-          const canvas = await window.html2canvas(host, {
-            scale,
-            backgroundColor: '#ffffff',
-            useCORS: true,
-            logging: false,
-            windowWidth: domWidth
-          });
-
-          const { jsPDF } = window.jspdf;
-          const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
-          const pageW = 210;
-          const pageH = 297;
-          const marginX = isReceipt ? 35 : 10;
-          const marginY = 10;
-          const contentW = pageW - marginX * 2;
-          const maxContentH = pageH - marginY * 2;
-          const pxPerMm = canvas.width / contentW;
-          const maxPagePx = Math.floor(maxContentH * pxPerMm);
-
-          let curY = 0;
-          let pageIdx = 0;
-          while (curY < canvas.height - 2) {
-            let cutY = Math.min(canvas.height, curY + maxPagePx);
-            if (cutY < canvas.height) {
-              // Lặp hội tụ cho các khối lồng nhau (dòng tr nằm trong .print-avoid-break) để không cắt lệch mép
-              let bestCut = cutY;
-              for (let pass = 0; pass < 10; pass++) {
-                let changed = false;
-                for (const b of atomicBlocks) {
-                  if ((b.bottom - b.top) > maxPagePx * 0.92) continue; // Khối cao hơn 1 trang thì cho phép tự cắt
-                  if (b.top < bestCut && b.bottom > bestCut && b.top > curY + 30) {
-                    const nextCut = Math.max(curY + 30, Math.floor(b.top) - 4);
-                    if (nextCut < bestCut) {
-                      bestCut = nextCut;
-                      changed = true;
-                    }
-                  }
-                }
-                if (!changed) break;
+        const bundle = await buildCleanPDFDoc(elId);
+        // Trên iPhone chế độ Màn hình chính (PWA), <a download> thường không tải được -> dùng Share Sheet / hộp thoại lưu chuẩn iOS
+        if (isIOSDevice() && isStandalonePWA()) {
+          const canShareFile = Boolean(navigator.share && (!navigator.canShare || navigator.canShare({ files: [bundle.file] })));
+          if (canShareFile) {
+            try {
+              await navigator.share({ files: [bundle.file], title: bundle.fileName });
+              setTimeout(() => URL.revokeObjectURL(bundle.blobUrl), 5000);
+              return;
+            } catch (err) {
+              if (err && err.name === 'AbortError') {
+                setTimeout(() => URL.revokeObjectURL(bundle.blobUrl), 3000);
+                return;
               }
-              cutY = bestCut;
             }
-            const sliceH = Math.max(1, Math.round(cutY - curY));
-            const sliceCanvas = document.createElement('canvas');
-            sliceCanvas.width = canvas.width;
-            sliceCanvas.height = sliceH;
-            const ctx = sliceCanvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
-            ctx.drawImage(canvas, 0, curY, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
-
-            if (pageIdx > 0) pdf.addPage();
-            const imgData = sliceCanvas.toDataURL('image/jpeg', 0.95);
-            const sliceMm = sliceH / pxPerMm;
-            pdf.addImage(imgData, 'JPEG', marginX, marginY, contentW, sliceMm, undefined, 'FAST');
-
-            curY = cutY;
-            pageIdx++;
-            if (pageIdx > 30) break; // Safety cap
           }
-
-          pdf.save(fileName);
-          showToast(`Đã tải file PDF sạch (${pageIdx} trang, không kèm link web)!`);
-        } finally {
-          host.remove();
+          openIosPrintModal(bundle, elId, 'pdf');
+          return;
         }
+
+        bundle.pdf.save(bundle.fileName);
+        setTimeout(() => URL.revokeObjectURL(bundle.blobUrl), 10000);
+        showToast(`Đã tải file PDF sạch (${bundle.pageCount} trang, không cắt chữ, không kèm link web)!`);
       });
     };
 
@@ -6393,7 +6766,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v19_prod',
+        version: 'v20_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -6412,7 +6785,7 @@
       a.href = url;
       a.download = `SaoLuu_KhoCuSen_${getDateStr(0)}.json`;
       a.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
       showToast('Đã tải xuống file sao lưu toàn bộ (Thu Hoạch + Bán Hàng)!');
     };
 
@@ -7361,7 +7734,7 @@
       a.href = url;
       a.download = `BaoCao_KhoCuSen_${getDateStr(0)}.csv`;
       a.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
       showToast(oldPaidSlips.length > 0
         ? `Đã xuất Excel (${allSlips.length} phiếu, gồm ${oldPaidSlips.length} phiếu tồn cũ trả trong kỳ)!`
         : `Đã xuất Excel (${allSlips.length} phiếu) thành công!`);
@@ -11589,7 +11962,7 @@
       a.href = url;
       a.download = `BaoCao_BanHang_KhoCuSen_${getDateStr(0)}.csv`;
       a.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
       showToast(`Đã xuất Excel Bán Hàng (${orders.length} chuyến) thành công!`);
     };
 
@@ -11608,7 +11981,7 @@
 
     // Chỉ cho chạm ra nền tối để đóng ở các modal XEM (lịch sử/in phiếu), CHẶN đóng nhầm ở modal nhập liệu
     const viewOnlyBackdropModals = [
-      'modal-debt-history', 'modal-receipt', 'modal-cust-history', 'modal-sales-invoice', 'modal-veh-history', 'modal-veh-statement'
+      'modal-debt-history', 'modal-receipt', 'modal-cust-history', 'modal-sales-invoice', 'modal-veh-history', 'modal-veh-statement', 'modal-ios-print'
     ];
     viewOnlyBackdropModals.forEach(id => {
       const el = document.getElementById(id);
@@ -11638,8 +12011,8 @@
           closeSoloWorkerDropdown(true);
           return;
         }
-        // Đóng modal trên cùng trước (ưu tiên modal-vehicle z-55 trước các modal z-50 để không mất dữ liệu đang nhập)
-        const orderedModals = ['modal-vehicle', ...ALL_MODAL_IDS.filter(id => id !== 'modal-confirm' && id !== 'modal-vehicle')];
+        // Đóng modal trên cùng trước (ưu tiên modal-ios-print z-58 và modal-vehicle z-55 trước các modal z-50)
+        const orderedModals = ['modal-ios-print', 'modal-vehicle', ...ALL_MODAL_IDS.filter(id => id !== 'modal-confirm' && id !== 'modal-vehicle' && id !== 'modal-ios-print')];
         for (const id of orderedModals) {
           const el = document.getElementById(id);
           if (el && !el.classList.contains('hidden')) {
