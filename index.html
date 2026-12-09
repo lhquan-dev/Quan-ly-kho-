@@ -11,16 +11,18 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23065f46'/%3E%3Cpath d='M32 48V28m0 0c0-8 7-14 15-14 0 8-6 14-15 14zm0 4c0-7-6-12-13-12 0 7 5 12 13 12z' stroke='%23a7f3d0' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23065f46'/%3E%3Cpath d='M90 135V78m0 0c0-22 20-39 42-39 0 22-17 39-42 39zm0 12c0-20-17-34-37-34 0 20 14 34 37 34z' stroke='%23a7f3d0' stroke-width='12' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
   <title>Quản Lý Kho Củ Sen Tươi</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script>
-    tailwind.config = {
+    if (typeof tailwind !== 'undefined') tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
@@ -217,10 +219,10 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-xs sm:text-base font-extrabold tracking-tight truncate">Kho Củ Sen</h1>
-          <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-emerald-100/90">
+          <button type="button" id="sync-status-btn" onclick="retryCloudConnection()" title="Chạm để kiểm tra / kết nối lại đám mây" class="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-emerald-100/90 hover:text-white text-left max-w-full transition">
             <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse shrink-0" id="sync-dot"></span>
             <span id="sync-text" class="font-medium truncate">Đang kết nối...</span>
-          </div>
+          </button>
         </div>
       </div>
 
@@ -278,6 +280,7 @@
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2">
       <i data-lucide="wifi-off" class="w-4 h-4 shrink-0"></i>
       <span id="network-banner-text">Đang mất mạng — Dữ liệu tạm lưu trên máy và sẽ tự đồng bộ khi có 4G/Wi-Fi.</span>
+      <button type="button" id="btn-network-retry" onclick="retryCloudConnection()" class="hidden px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-900 text-white text-[11px] font-extrabold shadow-sm">Kết nối lại</button>
     </div>
   </div>
 
@@ -335,7 +338,7 @@
         </div>
         <div class="relative flex-1 md:max-w-xs">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input type="search" id="op-search" oninput="renderOperationsTab()" placeholder="Tìm tên thợ đào, hầm sen..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-lotus-500" />
+          <input type="search" id="op-search" oninput="debouncedSearchRender('operations')" placeholder="Tìm tên thợ đào, hầm sen..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-lotus-500" />
         </div>
       </div>
 
@@ -383,7 +386,7 @@
       <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
         <div class="relative flex-1 sm:max-w-sm">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input type="search" id="worker-search" oninput="renderWorkersTab()" placeholder="Tìm tên hoặc SĐT người đào..." class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-lotus-500" />
+          <input type="search" id="worker-search" oninput="debouncedSearchRender('workers')" placeholder="Tìm tên hoặc SĐT người đào..." class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-lotus-500" />
         </div>
         <button onclick="openWorkerModal()" class="px-4 py-2.5 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-bold text-sm flex items-center justify-center gap-2">
           <i data-lucide="user-plus" class="w-4 h-4"></i> Thêm Nhân Công
@@ -626,7 +629,7 @@
           </select>
           <div class="relative flex-1">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input type="search" id="so-search" oninput="renderSalesOrdersTab()" placeholder="Tìm khách, nhà xe, loại sen..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-lotus-500" />
+            <input type="search" id="so-search" oninput="debouncedSearchRender('sales_orders')" placeholder="Tìm khách, nhà xe, loại sen..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-lotus-500" />
           </div>
         </div>
       </div>
@@ -686,7 +689,7 @@
         <div class="flex flex-col sm:flex-row gap-2 flex-1">
           <div class="relative flex-1 sm:max-w-xs">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input type="search" id="cust-search" oninput="renderSalesCustomersTab()" placeholder="Tìm tên khách, SĐT, tên xe..." class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-lotus-500" />
+            <input type="search" id="cust-search" oninput="debouncedSearchRender('sales_customers')" placeholder="Tìm tên khách, SĐT, tên xe..." class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-lotus-500" />
           </div>
           <select id="cust-filter-cycle" onchange="renderSalesCustomersTab()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold bg-white">
             <option value="all">Tất cả hình thức trả</option>
@@ -2307,11 +2310,41 @@
   <!-- TOP-LEVEL PRINT MOUNT FOR MULTI-PAGE PDF/PRINT -->
   <div id="print-mount" class="hidden"></div>
 
+  <!-- ==================== BOOT WATCHDOG (NON-MODULE) ==================== -->
+  <script>
+    window.__appBooted = false;
+    setTimeout(function() {
+      if (window.__appBooted) return;
+      var txt = document.getElementById('sync-text');
+      var dot = document.getElementById('sync-dot');
+      var banner = document.getElementById('network-banner');
+      var bText = document.getElementById('network-banner-text');
+      var bBtn = document.getElementById('btn-network-retry');
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-400 shrink-0';
+      var isFileProto = location.protocol === 'file:';
+      if (txt) txt.textContent = isFileProto ? 'Cần mở qua link web' : 'Lỗi tải thư viện mạng';
+      if (banner && bText) {
+        banner.className = 'bg-rose-600 text-white text-xs font-extrabold px-3 py-2 text-center shadow-sm no-print';
+        bText.textContent = isFileProto
+          ? 'Bạn đang mở trực tiếp file HTML trên máy (file://) nên trình duyệt chặn tải đám mây. Hãy mở bằng đường dẫn web (GitHub Pages)!'
+          : 'Không thể tải thư viện kết nối đám mây (mạng yếu hoặc trình duyệt chặn). Hãy kiểm tra 4G/Wi-Fi rồi bấm tải lại.';
+        if (bBtn) {
+          bBtn.textContent = 'Tải lại trang';
+          bBtn.onclick = function() { location.reload(); };
+          bBtn.classList.remove('hidden');
+        }
+        banner.classList.remove('hidden');
+      }
+    }, 7500);
+  </script>
+
   <!-- ==================== APP SCRIPT ==================== -->
   <script type="module">
+    window.__appBooted = true;
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getAuth,
+      onAuthStateChanged,
       signInAnonymously,
       signInWithCustomToken
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -2320,6 +2353,8 @@
       initializeFirestore,
       persistentLocalCache,
       persistentMultipleTabManager,
+      persistentSingleTabManager,
+      enableNetwork,
       collection,
       doc,
       addDoc,
@@ -2348,6 +2383,95 @@
     let auth = null;
     let currentUser = null;
     let useLocalFallback = false;
+    let cloudAuthOptional = false;
+    let hasServerSync = false;
+    let hasAnySnapshot = false;
+    let cloudErrorReason = '';
+    let syncWatchdogTimer = null;
+    let seedCheckDone = false;
+    let isBootstrappingSeed = false;
+    let authAttemptPromise = null;
+    let collectionsSubscribed = false;
+
+    const viCollator = new Intl.Collator('vi', { sensitivity: 'base' });
+    const cmpNameVi = (a, b) => viCollator.compare(a?.name || '', b?.name || '');
+    const cmpDateDesc = (a, b) => {
+      const da = a?.date || '';
+      const dbStr = b?.date || '';
+      if (da !== dbStr) return dbStr > da ? 1 : -1;
+      return (b?.createdAt || 0) - (a?.createdAt || 0);
+    };
+    const cmpDateAsc = (a, b) => {
+      const da = a?.date || '';
+      const dbStr = b?.date || '';
+      if (da !== dbStr) return da > dbStr ? 1 : -1;
+      return (a?.createdAt || 0) - (b?.createdAt || 0);
+    };
+
+    const dirtyCollections = new Set(['workers', 'ponds', 'weighings', 'debtLogs', 'customers', 'vehicles', 'salesOrders', 'customerPayments', 'vehiclePayments']);
+    let needsHarvestSelects = true;
+    let needsSalesSelects = true;
+
+    function markCollectionDirty(name) {
+      if (name) dirtyCollections.add(name);
+      if (!name || name === 'workers' || name === 'ponds') needsHarvestSelects = true;
+      if (!name || name === 'customers' || name === 'vehicles' || name === 'salesOrders') needsSalesSelects = true;
+    }
+
+    function markAllCollectionsDirty() {
+      ['workers', 'ponds', 'weighings', 'debtLogs', 'customers', 'vehicles', 'salesOrders', 'customerPayments', 'vehiclePayments'].forEach(c => dirtyCollections.add(c));
+      needsHarvestSelects = true;
+      needsSalesSelects = true;
+    }
+
+    let iconRafId = null;
+    function refreshIcons() {
+      if (iconRafId !== null) return;
+      iconRafId = requestAnimationFrame(() => {
+        iconRafId = null;
+        if (window.lucide && typeof window.lucide.createIcons === 'function' && document.querySelector('i[data-lucide]')) {
+          try {
+            window.lucide.createIcons();
+          } catch (e) {
+            console.warn('Lucide icon render skipped:', e);
+          }
+        }
+      });
+    }
+
+    const searchDebounceTimers = {};
+    window.debouncedSearchRender = function(tabKey) {
+      if (searchDebounceTimers[tabKey]) clearTimeout(searchDebounceTimers[tabKey]);
+      searchDebounceTimers[tabKey] = setTimeout(() => {
+        delete searchDebounceTimers[tabKey];
+        if (tabKey === 'operations') renderOperationsTab();
+        else if (tabKey === 'workers') renderWorkersTab();
+        else if (tabKey === 'sales_orders') renderSalesOrdersTab();
+        else if (tabKey === 'sales_customers') renderSalesCustomersTab();
+      }, 110);
+    };
+
+    function withTimeout(promise, ms, label = 'timeout') {
+      return new Promise((resolve, reject) => {
+        let done = false;
+        const t = setTimeout(() => {
+          if (!done) {
+            done = true;
+            const err = new Error(`Timeout (${label}) after ${ms}ms`);
+            err.code = 'app/timeout';
+            reject(err);
+          }
+        }, ms);
+        promise.then(
+          val => { clearTimeout(t); if (!done) { done = true; resolve(val); } },
+          err => { clearTimeout(t); if (!done) { done = true; reject(err); } }
+        );
+      });
+    }
+
+    function isCloudReady() {
+      return Boolean(db) && !useLocalFallback && (Boolean(currentUser) || hasServerSync);
+    }
 
     const SALES_PRODUCTS = [
       { key: 'sen_coi', name: 'Sen cơi', defaultPack: '30', color: '#059669' },
@@ -2474,7 +2598,7 @@
           s.btn.innerHTML = s.html;
         }
         actionLocks.delete(lockKey);
-        lucide.createIcons();
+        refreshIcons();
       }
     }
 
@@ -2635,7 +2759,7 @@
         document.getElementById('confirm-title').textContent = title;
         document.getElementById('confirm-msg').textContent = msg;
         openModal('modal-confirm');
-        lucide.createIcons();
+        refreshIcons();
 
         const okBtn = document.getElementById('confirm-ok');
         const cancelBtn = document.getElementById('confirm-cancel');
@@ -2703,19 +2827,28 @@
     function updateNetworkBanner() {
       const banner = document.getElementById('network-banner');
       const textEl = document.getElementById('network-banner-text');
+      const retryBtn = document.getElementById('btn-network-retry');
       if (!banner || !textEl) return;
       if (useLocalFallback) {
         banner.className = 'bg-rose-600 text-white text-xs font-extrabold px-3 py-2 text-center shadow-sm no-print';
-        textEl.textContent = 'Chế độ lưu cục bộ trên máy này (KHÔNG đồng bộ sang máy khác). Kiểm tra mạng và tải lại trang.';
+        textEl.textContent = 'Chế độ lưu cục bộ trên máy này (KHÔNG đồng bộ sang máy khác). Kiểm tra mạng và bấm kết nối lại.';
+        if (retryBtn) { retryBtn.textContent = 'Tải lại để kết nối'; retryBtn.classList.remove('hidden'); }
         banner.classList.remove('hidden');
       } else if (!navigator.onLine) {
         banner.className = 'bg-amber-400 text-slate-950 text-xs font-extrabold px-3 py-2 text-center shadow-sm no-print';
         textEl.textContent = 'Đang mất mạng — Dữ liệu tạm lưu an toàn trên máy và sẽ tự đồng bộ lên đám mây khi có sóng.';
+        if (retryBtn) retryBtn.classList.add('hidden');
+        banner.classList.remove('hidden');
+      } else if (cloudErrorReason) {
+        banner.className = 'bg-amber-500 text-slate-950 text-xs font-extrabold px-3 py-2 text-center shadow-sm no-print';
+        textEl.textContent = cloudErrorReason;
+        if (retryBtn) { retryBtn.textContent = 'Kết nối lại'; retryBtn.classList.remove('hidden'); }
         banner.classList.remove('hidden');
       } else {
+        if (retryBtn) retryBtn.classList.add('hidden');
         banner.classList.add('hidden');
       }
-      lucide.createIcons();
+      refreshIcons();
     }
 
     window.setInputVal = function(id, val) {
@@ -2857,7 +2990,7 @@
       if (nativeBtn) nativeBtn.classList.toggle('hidden', isPdf || isStandalonePWA());
 
       openModal('modal-ios-print');
-      lucide.createIcons();
+      refreshIcons();
     }
 
     window.triggerIosPdfShareNow = async function() {
@@ -3364,18 +3497,21 @@
       if (useLocalFallback) {
         const id = 'loc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
         state[colName].push({ id, ...data });
+        markCollectionDirty(colName);
         saveLocalStore();
         refreshAllUI();
         return { id };
       }
-      if (!currentUser) {
-        showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
+      if (!isCloudReady()) {
+        retryCloudConnection(true);
+        showToast('Đang kết nối lại đám mây, vui lòng thử lại sau giây lát!', 'error');
         return null;
       }
       const newRef = doc(colRef(colName));
       await awaitFirestoreWrite(setDoc(newRef, data));
       if (Array.isArray(state[colName]) && !state[colName].some(x => x.id === newRef.id)) {
         state[colName].push({ id: newRef.id, ...data });
+        markCollectionDirty(colName);
         refreshAllUI();
       }
       return { id: newRef.id };
@@ -3401,16 +3537,19 @@
       };
       if (useLocalFallback) {
         applyLocal();
+        markCollectionDirty(colName);
         saveLocalStore();
         refreshAllUI();
         return;
       }
-      if (!currentUser) {
-        showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
+      if (!isCloudReady()) {
+        retryCloudConnection(true);
+        showToast('Đang kết nối lại đám mây, vui lòng thử lại sau giây lát!', 'error');
         return;
       }
       await awaitFirestoreWrite(setDoc(docRef(colName, id), data, { merge: true }));
       applyLocal();
+      markCollectionDirty(colName);
       refreshAllUI();
     }
 
@@ -3418,18 +3557,21 @@
       if (useLocalFallback) {
         const item = state[colName].find(x => x.id === id);
         if (item) Object.assign(item, patch);
+        markCollectionDirty(colName);
         saveLocalStore();
         refreshAllUI();
         return;
       }
-      if (!currentUser) {
-        showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
+      if (!isCloudReady()) {
+        retryCloudConnection(true);
+        showToast('Đang kết nối lại đám mây, vui lòng thử lại sau giây lát!', 'error');
         return;
       }
       await awaitFirestoreWrite(updateDoc(docRef(colName, id), patch));
       const item = Array.isArray(state[colName]) ? state[colName].find(x => x.id === id) : null;
       if (item) {
         Object.assign(item, patch);
+        markCollectionDirty(colName);
         refreshAllUI();
       }
     }
@@ -3437,17 +3579,20 @@
     async function dbDelete(colName, id) {
       if (useLocalFallback) {
         state[colName] = state[colName].filter(x => x.id !== id);
+        markCollectionDirty(colName);
         saveLocalStore();
         refreshAllUI();
         return;
       }
-      if (!currentUser) {
-        showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
+      if (!isCloudReady()) {
+        retryCloudConnection(true);
+        showToast('Đang kết nối lại đám mây, vui lòng thử lại sau giây lát!', 'error');
         return;
       }
       await awaitFirestoreWrite(deleteDoc(docRef(colName, id)));
       if (Array.isArray(state[colName])) {
         state[colName] = state[colName].filter(x => x.id !== id);
+        markCollectionDirty(colName);
         refreshAllUI();
       }
     }
@@ -3467,33 +3612,175 @@
     }
 
     function updateSync(text, dotClass) {
-      document.getElementById('sync-text').textContent = text;
-      document.getElementById('sync-dot').className = `w-2 h-2 rounded-full ${dotClass}`;
+      const txtEl = document.getElementById('sync-text');
+      const dotEl = document.getElementById('sync-dot');
+      if (txtEl) txtEl.textContent = text;
+      if (dotEl) dotEl.className = `w-2 h-2 rounded-full shrink-0 ${dotClass}`;
+    }
+
+    function clearSyncWatchdog() {
+      if (syncWatchdogTimer) {
+        clearTimeout(syncWatchdogTimer);
+        syncWatchdogTimer = null;
+      }
+    }
+
+    function armSyncWatchdog(delayMs = 9500) {
+      clearSyncWatchdog();
+      if (useLocalFallback || hasServerSync || !navigator.onLine) return;
+      syncWatchdogTimer = setTimeout(() => {
+        syncWatchdogTimer = null;
+        if (useLocalFallback || hasServerSync || !navigator.onLine) return;
+        if (hasAnySnapshot) {
+          updateSync('Đang dùng bộ nhớ đệm • Chạm thử lại', 'bg-amber-400');
+          cloudErrorReason = 'Mạng chậm hoặc sóng yếu — đang hiển thị dữ liệu tạm lưu trên máy. Bấm "Kết nối lại" để đồng bộ đám mây.';
+        } else {
+          updateSync('Chậm kết nối • Chạm thử lại', 'bg-amber-400');
+          cloudErrorReason = 'Kết nối đám mây đang chậm (do sóng 4G/Wi-Fi yếu hoặc nhà mạng chặn). Hãy bấm "Kết nối lại" để thử lại.';
+        }
+        updateNetworkBanner();
+      }, delayMs);
     }
 
     let refreshTimer = null;
-    function scheduleRefreshUI() {
+    function scheduleRefreshUI(delayMs = 75) {
       if (refreshTimer) clearTimeout(refreshTimer);
       refreshTimer = setTimeout(() => {
         refreshTimer = null;
-        refreshAllUI();
-      }, 50);
+        requestAnimationFrame(() => refreshAllUI());
+      }, delayMs);
     }
 
+    function handleSnapshotMeta(snap) {
+      hasAnySnapshot = true;
+      const fromCache = Boolean(snap?.metadata?.fromCache);
+      if (!navigator.onLine) {
+        clearSyncWatchdog();
+        updateSync('Ngoại tuyến (tạm lưu máy)', 'bg-amber-400');
+        return;
+      }
+      if (!fromCache) {
+        hasServerSync = true;
+        clearSyncWatchdog();
+        if (cloudErrorReason) {
+          cloudErrorReason = '';
+          updateNetworkBanner();
+        }
+        updateSync('Đã đồng bộ đám mây', 'bg-emerald-400');
+      } else if (!hasServerSync) {
+        updateSync('Đang đồng bộ...', 'bg-amber-300 animate-pulse');
+      }
+    }
+
+    function handleSnapshotError(name, err) {
+      console.error(`Snapshot ${name}:`, err);
+      clearSyncWatchdog();
+      const code = err?.code || '';
+      if (code === 'permission-denied') {
+        updateSync('Bị chặn quyền truy cập', 'bg-rose-400');
+        cloudErrorReason = 'Firebase từ chối quyền đọc/ghi (kiểm tra Anonymous Auth hoặc Firestore Rules trong Firebase Console).';
+      } else if (!navigator.onLine || code === 'unavailable') {
+        updateSync('Ngoại tuyến (tạm lưu máy)', 'bg-amber-400');
+        cloudErrorReason = '';
+      } else {
+        updateSync('Lỗi đồng bộ • Chạm thử lại', 'bg-rose-400');
+        cloudErrorReason = `Kết nối đám mây bị gián đoạn (${code || 'lỗi mạng'}). Bấm "Kết nối lại" để đồng bộ lại.`;
+      }
+      updateNetworkBanner();
+    }
+
+    async function ensureCloudAuth(quiet = false) {
+      if (useLocalFallback || !auth) return currentUser;
+      if (auth.currentUser) {
+        currentUser = auth.currentUser;
+        return currentUser;
+      }
+      if (authAttemptPromise) return authAttemptPromise;
+
+      authAttemptPromise = (async () => {
+        try {
+          if (typeof auth.authStateReady === 'function') {
+            try { await withTimeout(auth.authStateReady(), 2500, 'authStateReady'); } catch (_) {}
+          }
+          if (auth.currentUser) {
+            currentUser = auth.currentUser;
+            return currentUser;
+          }
+          if (!navigator.onLine) return null;
+
+          const token = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+          const cred = await withTimeout(
+            token ? signInWithCustomToken(auth, token) : signInAnonymously(auth),
+            8000,
+            'firebaseAuth'
+          );
+          currentUser = cred.user;
+          return currentUser;
+        } catch (err) {
+          const code = err?.code || '';
+          console.warn('Cloud auth notice:', code || err?.message || err);
+          if (code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation' || code === 'auth/configuration-not-found') {
+            cloudAuthOptional = true;
+          } else if (!quiet && navigator.onLine && !hasServerSync) {
+            cloudErrorReason = 'Đăng nhập đám mây đang chậm do mạng yếu. Hệ thống vẫn hiển thị dữ liệu tạm lưu và sẽ tự nối lại.';
+            updateNetworkBanner();
+          }
+          return null;
+        } finally {
+          authAttemptPromise = null;
+        }
+      })();
+
+      return authAttemptPromise;
+    }
+
+    window.retryCloudConnection = async function(silent = false) {
+      if (useLocalFallback) {
+        location.reload();
+        return;
+      }
+      if (!navigator.onLine) {
+        if (!silent) showToast('Thiết bị đang tắt mạng (4G/Wi-Fi). Hãy bật mạng rồi thử lại!', 'error');
+        updateNetworkBanner();
+        return;
+      }
+      if (!silent) {
+        updateSync('Đang kết nối lại...', 'bg-amber-300 animate-pulse');
+      }
+      cloudErrorReason = '';
+      updateNetworkBanner();
+      armSyncWatchdog(9000);
+
+      try {
+        if (db) await withTimeout(enableNetwork(db), 4000, 'enableNetwork').catch(() => {});
+        await ensureCloudAuth(silent);
+        if (!collectionsSubscribed && db) {
+          subscribeSharedCollections();
+        }
+        if (hasServerSync) {
+          clearSyncWatchdog();
+          updateSync('Đã đồng bộ đám mây', 'bg-emerald-400');
+          if (!silent) showToast('Đã kết nối và đồng bộ đám mây thành công!');
+        } else if (!silent) {
+          showToast('Đã gửi yêu cầu kết nối lại đám mây...', 'info');
+        }
+      } catch (err) {
+        console.error('Retry cloud error:', err);
+        if (!silent) showToast('Chưa nối lại được đám mây, hãy kiểm tra sóng mạng!', 'error');
+      }
+    };
+
     function subscribeSharedCollections() {
+      if (collectionsSubscribed || !db) return;
+      collectionsSubscribed = true;
+
       const listen = (name) => {
         onSnapshot(colRef(name), snap => {
           state[name] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          if (!navigator.onLine || snap.metadata?.fromCache && !navigator.onLine) {
-            updateSync('Ngoại tuyến (tạm lưu máy)', 'bg-amber-400');
-          } else {
-            updateSync('Đã đồng bộ đám mây', 'bg-emerald-400');
-          }
+          markCollectionDirty(name);
+          handleSnapshotMeta(snap);
           scheduleRefreshUI();
-        }, err => {
-          console.error(`Snapshot ${name}:`, err);
-          updateSync('Lỗi đồng bộ mạng', 'bg-rose-400');
-        });
+        }, err => handleSnapshotError(name, err));
       };
       listen('workers');
       listen('ponds');
@@ -3506,6 +3793,7 @@
       listen('vehiclePayments');
 
       onSnapshot(colRef('settings'), snap => {
+        handleSnapshotMeta(snap);
         const cfg = snap.docs.find(d => d.id === 'prices');
         if (cfg) {
           state.settings = {
@@ -3531,7 +3819,20 @@
           };
           scheduleRefreshUI();
         }
-      }, err => console.error('Snapshot settings:', err));
+
+        // Chỉ kiểm tra tạo dữ liệu mẫu 1 lần duy nhất khi ĐÃ xác nhận từ máy chủ (không tạo nhầm khi đang đọc cache/offline)
+        if (!snap.metadata?.fromCache && !seedCheckDone && !isBootstrappingSeed) {
+          seedCheckDone = true;
+          const alreadyInit = Boolean(cfg && cfg.data()?.initialized);
+          const hasAnyRecords = state.workers.length > 0 || state.ponds.length > 0 || state.weighings.length > 0 || state.salesOrders.length > 0;
+          if (!alreadyInit && !hasAnyRecords && isCloudReady()) {
+            isBootstrappingSeed = true;
+            seedSampleData()
+              .catch(e => console.warn('Seed sample skipped:', e))
+              .finally(() => { isBootstrappingSeed = false; });
+          }
+        }
+      }, err => handleSnapshotError('settings', err));
     }
 
     // ==================== INITIALIZATION & SAMPLE DATA ====================
@@ -3722,19 +4023,45 @@
       document.getElementById('inv-from').value = today;
       document.getElementById('inv-to').value = today;
 
+      // Thiết lập giao diện khởi đầu gọn nhẹ (chỉ render đúng tab đang mở, tránh vẽ thừa các tab đang ẩn)
+      state.opStage = 'cho_can_bi';
+      state.opDateFilter = 'all';
+      state.reportRange = 'today';
+      state.salesStage = 'dat_hang';
+      state.salesDateFilter = 'all';
+      state.salesReportRange = 'today';
+      updateDateFilterButtonsUI();
+      updateSalesDateButtonsUI();
+      document.querySelectorAll('.rep-range-btn').forEach(btn => {
+        const active = btn.dataset.rr === 'today';
+        btn.className = `rep-range-btn px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-lotus-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+      });
+      document.querySelectorAll('.srep-range-btn').forEach(btn => {
+        const active = btn.dataset.srr === 'today';
+        btn.className = `srep-range-btn px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-lotus-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+      });
+      ['dat_hang', 'cho_thu', 'da_thu'].forEach(st => {
+        const btn = document.getElementById(`sales-stage-btn-${st}`);
+        if (!btn) return;
+        btn.className = `sales-stage-tab p-3 sm:p-4 rounded-2xl border-2 text-left transition flex flex-col justify-between ${
+          st === 'dat_hang' ? 'border-amber-500 bg-amber-50/70 ring-2 ring-amber-200' : 'border-slate-200 bg-white hover:bg-slate-50'
+        }`;
+      });
+      ['cho_can_bi', 'cho_tra_tien', 'da_tra'].forEach(st => {
+        const btn = document.getElementById(`stage-btn-${st}`);
+        if (!btn) return;
+        btn.className = `stage-tab p-3 sm:p-4 rounded-2xl border-2 text-left transition flex flex-col justify-between ${
+          st === 'cho_can_bi' ? 'border-amber-500 bg-amber-50/70 ring-2 ring-amber-200' : 'border-slate-200 bg-white hover:bg-slate-50'
+        }`;
+      });
       switchModule('harvest', false);
-      setOpStage('cho_can_bi');
-      setOpDateFilter('all');
-      setReportRange('today');
-      setSalesStage('dat_hang');
-      setSalesDateFilter('all');
-      setSalesReportRange('today');
-      lucide.createIcons();
+      refreshIcons();
 
       if (!firebaseConfig) {
         useLocalFallback = true;
         updateSync('Lưu trực tiếp trên máy', 'bg-amber-400');
         const hasLocal = loadLocalStore();
+        markAllCollectionsDirty();
         if (!hasLocal || !state.settings.initialized) {
           await seedSampleData();
         } else {
@@ -3745,6 +4072,7 @@
         window.addEventListener('storage', (ev) => {
           if (ev.key === LOCAL_KEY) {
             loadLocalStore();
+            markAllCollectionsDirty();
             refreshAllUI();
           }
         });
@@ -3752,54 +4080,75 @@
       }
 
       window.addEventListener('online', () => {
-        updateSync('Đã kết nối lại đám mây', 'bg-emerald-400');
+        cloudErrorReason = '';
+        updateSync('Đang đồng bộ lại...', 'bg-amber-300 animate-pulse');
         updateNetworkBanner();
+        retryCloudConnection(true);
       });
       window.addEventListener('offline', () => {
+        clearSyncWatchdog();
+        cloudErrorReason = '';
         updateSync('Ngoại tuyến (tạm lưu máy)', 'bg-amber-400');
         updateNetworkBanner();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && navigator.onLine && !useLocalFallback) {
+          if (!currentUser || !hasServerSync) {
+            retryCloudConnection(true);
+          }
+        }
       });
 
       try {
         const app = initializeApp(firebaseConfig);
+        const firestoreOpts = {
+          experimentalAutoDetectLongPolling: true,
+          localCache: persistentLocalCache({
+            tabManager: isIOSDevice()
+              ? persistentSingleTabManager({ forceOwnership: true })
+              : persistentMultipleTabManager()
+          })
+        };
         try {
-          db = initializeFirestore(app, {
-            localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
-          });
+          db = initializeFirestore(app, firestoreOpts);
         } catch (cacheErr) {
-          console.warn('Persistent cache fallback:', cacheErr);
-          db = getFirestore(app);
+          console.warn('Persistent cache fallback (using memory + auto long-polling):', cacheErr);
+          try {
+            db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+          } catch (_) {
+            db = getFirestore(app);
+          }
         }
         auth = getAuth(app);
-
-        const token = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
-        const cred = token
-          ? await signInWithCustomToken(auth, token)
-          : await signInAnonymously(auth);
-        currentUser = cred.user;
-
-        try {
-          const metaSnap = await getDoc(docRef('settings', 'prices'));
-          if (!metaSnap.exists() || !metaSnap.data()?.initialized) {
-            await setDoc(docRef('settings', 'prices'), {
-              cuSenPrice: 4000,
-              senGiongPrice: 5000,
-              initialized: true
-            }, { merge: true });
-            await seedSampleData();
+        onAuthStateChanged(auth, (user) => {
+          if (user) {
+            currentUser = user;
+            if (!collectionsSubscribed && db) {
+              subscribeSharedCollections();
+            }
           }
-        } catch (seedErr) {
-          console.warn('Bỏ qua kiểm tra dữ liệu mẫu khi mạng yếu/offline:', seedErr);
-        }
+        });
 
-        subscribeSharedCollections();
+        if (!navigator.onLine) {
+          updateSync('Ngoại tuyến (tạm lưu máy)', 'bg-amber-400');
+        } else {
+          updateSync('Đang kết nối...', 'bg-amber-300 animate-pulse');
+          armSyncWatchdog(9500);
+        }
         updateNetworkBanner();
+
+        // Tận dụng ngay phiên đăng nhập đã lưu (không chờ mạng) -> gọi đăng nhập ẩn danh có giới hạn thời gian
+        await ensureCloudAuth(false);
+        // Lắng nghe dữ liệu NGAY LẬP TỨC (không bị treo bởi getDoc trước khi subscribe!)
+        subscribeSharedCollections();
       } catch (err) {
-        console.error('Lỗi kết nối đám mây, chuyển sang lưu cục bộ:', err);
+        console.error('Lỗi khởi tạo đám mây, chuyển sang lưu cục bộ:', err);
+        clearSyncWatchdog();
         useLocalFallback = true;
         updateSync('Lưu cục bộ (không đồng bộ)', 'bg-rose-400');
         updateNetworkBanner();
         const hasLocal = loadLocalStore();
+        markAllCollectionsDirty();
         if (!hasLocal || !state.settings.initialized) {
           await seedSampleData();
         } else {
@@ -3879,20 +4228,26 @@
     }
 
     function refreshAllUI() {
-      state.workers.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'vi'));
-      state.ponds.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'vi'));
-      state.weighings.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
-      state.debtLogs.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
-
-      state.customers.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'vi'));
-      state.vehicles.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'vi'));
-      state.salesOrders.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
-      state.customerPayments.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
-      state.vehiclePayments.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+      if (dirtyCollections.has('workers')) state.workers.sort(cmpNameVi);
+      if (dirtyCollections.has('ponds')) state.ponds.sort(cmpNameVi);
+      if (dirtyCollections.has('weighings')) state.weighings.sort(cmpDateDesc);
+      if (dirtyCollections.has('debtLogs')) state.debtLogs.sort(cmpDateDesc);
+      if (dirtyCollections.has('customers')) state.customers.sort(cmpNameVi);
+      if (dirtyCollections.has('vehicles')) state.vehicles.sort(cmpNameVi);
+      if (dirtyCollections.has('salesOrders')) state.salesOrders.sort(cmpDateDesc);
+      if (dirtyCollections.has('customerPayments')) state.customerPayments.sort(cmpDateDesc);
+      if (dirtyCollections.has('vehiclePayments')) state.vehiclePayments.sort(cmpDateDesc);
+      dirtyCollections.clear();
 
       updateAllBadges();
-      populateSelects();
-      populateSalesSelects();
+      if (needsHarvestSelects) {
+        populateSelects();
+        needsHarvestSelects = false;
+      }
+      if (needsSalesSelects) {
+        populateSalesSelects();
+        needsSalesSelects = false;
+      }
       renderActiveTabOnly();
 
       const wgModal = document.getElementById('modal-weighing');
@@ -4042,7 +4397,7 @@
         renderVehStatementChecks();
         renderVehStatementPreview();
       }
-      lucide.createIcons();
+      refreshIcons();
     }
 
     window.switchModule = function(mod, keepTab = true) {
@@ -4102,7 +4457,7 @@
 
       updateMobileFab();
       renderActiveTabOnly();
-      lucide.createIcons();
+      refreshIcons();
     };
 
     function populateSelects() {
@@ -4376,7 +4731,7 @@
             </div>
             <p class="text-sm font-bold text-slate-600">${emptyText}</p>
           </div>`;
-        lucide.createIcons();
+        refreshIcons();
         return;
       }
 
@@ -4497,7 +4852,7 @@
             Xem thêm 30 phiếu cũ hơn (còn ${hiddenMoreCount} phiếu)
           </button>
         </div>` : '');
-      lucide.createIcons();
+      refreshIcons();
     }
 
     window.loadMoreHarvestDone = function() {
@@ -4574,7 +4929,7 @@
       renderGroupWorkerChips();
       updateWeighingPreview();
       openModal('modal-weighing');
-      lucide.createIcons();
+      refreshIcons();
     };
 
     function getWorkerBalancePillHtml(w) {
@@ -4613,7 +4968,7 @@
         else if (nPhone && nPhone.includes(q.replace(/\s+/g, ''))) rank = 4;
         if (rank < 99) scored.push({ w, rank });
       }
-      scored.sort((a, b) => a.rank - b.rank || (a.w.name || '').localeCompare(b.w.name || '', 'vi'));
+      scored.sort((a, b) => a.rank - b.rank || viCollator.compare(a.w.name || '', b.w.name || ''));
       return scored.map(x => x.w);
     }
 
@@ -4730,7 +5085,7 @@
             ${getWorkerBalancePillHtml(w)}
           </button>`;
       }).join('');
-      lucide.createIcons();
+      refreshIcons();
     }
 
     window.openSoloWorkerDropdown = function() {
@@ -5150,7 +5505,7 @@
 
       updateTarePreview();
       openModal('modal-tare');
-      lucide.createIcons();
+      refreshIcons();
       setTimeout(() => {
         const focusEl = slip.cuSenGross > 0
           ? document.getElementById('tare-cu-input')
@@ -5450,7 +5805,7 @@
 
       updatePaySummary();
       openModal('modal-pay');
-      lucide.createIcons();
+      refreshIcons();
     }
 
     window.setPayWorkerMode = function(wid, mode) {
@@ -5606,7 +5961,6 @@
         confirmBtn.classList.toggle('opacity-50', isOver);
         confirmBtn.classList.toggle('cursor-not-allowed', isOver);
       }
-      lucide.createIcons();
     }
 
     window.confirmPayment = async function() {
@@ -5665,7 +6019,7 @@
         }
 
         // Sắp xếp FIFO theo ngày đào cũ nhất trước
-        liveSlips.sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0));
+        liveSlips.sort(cmpDateAsc);
 
         const paidDate = getDateStr(0);
         const remainingRetain = {};
@@ -5804,10 +6158,12 @@
             const id = 'loc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
             state.debtLogs.push({ id, ...log });
           }
+          markCollectionDirty('weighings');
+          markCollectionDirty('debtLogs');
           saveLocalStore();
           refreshAllUI();
         } else {
-          if (!currentUser) {
+          if (!isCloudReady()) {
             showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
             return;
           }
@@ -5838,6 +6194,8 @@
           for (const cl of createdLogs) {
             if (!state.debtLogs.some(x => x.id === cl.id)) state.debtLogs.push(cl);
           }
+          markCollectionDirty('debtLogs');
+          markCollectionDirty('weighings');
           refreshAllUI();
         }
 
@@ -5910,10 +6268,13 @@
           }
           state.debtLogs = state.debtLogs.filter(l => l.slipId !== live.id);
           Object.assign(live, slipResetPatch);
+          if (restoredWorkers.length > 0) markCollectionDirty('workers');
+          markCollectionDirty('weighings');
+          markCollectionDirty('debtLogs');
           saveLocalStore();
           refreshAllUI();
         } else {
-          if (!currentUser) {
+          if (!isCloudReady()) {
             showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
             return;
           }
@@ -5941,6 +6302,9 @@
           state.debtLogs = state.debtLogs.filter(l => l.slipId !== live.id);
           const liveNow = state.weighings.find(x => x.id === live.id);
           if (liveNow) Object.assign(liveNow, slipResetPatch);
+          if (restoredWorkers.length > 0) markCollectionDirty('workers');
+          markCollectionDirty('weighings');
+          markCollectionDirty('debtLogs');
           refreshAllUI();
         }
 
@@ -6050,7 +6414,7 @@
       if (useSlipBtn) useSlipBtn.classList.toggle('hidden', !String(s.note || '').trim());
       renderReceiptPreview();
       openModal('modal-receipt');
-      lucide.createIcons();
+      refreshIcons();
     };
 
     window.copyReceiptText = async function() {
@@ -6185,7 +6549,7 @@
             </div>
           </div>`;
       }).join('');
-      lucide.createIcons();
+      refreshIcons();
     }
 
     window.setWorkerInitType = function(type) {
@@ -6268,7 +6632,7 @@
           }
 
           if (!useLocalFallback) {
-            if (!currentUser) {
+            if (!isCloudReady()) {
               showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
               return;
             }
@@ -6290,6 +6654,7 @@
             const lNow = state.debtLogs.find(x => x.id === lp.id);
             if (lNow) Object.assign(lNow, lp.data);
           }
+          markCollectionDirty('workers');
           if (useLocalFallback) saveLocalStore();
           refreshAllUI();
           showToast('Đã cập nhật nhân công và đồng bộ tên!');
@@ -6327,10 +6692,12 @@
               const logId = 'loc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
               state.debtLogs.push({ id: logId, ...makeInitLog(wkId) });
             }
+            markCollectionDirty('workers');
+            markCollectionDirty('debtLogs');
             saveLocalStore();
             refreshAllUI();
           } else {
-            if (!currentUser) {
+            if (!isCloudReady()) {
               showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
               return;
             }
@@ -6346,6 +6713,7 @@
             }
             await awaitFirestoreWrite(batch.commit());
             if (!state.workers.some(x => x.id === wkRef.id)) state.workers.push({ id: wkRef.id, ...wkData });
+            markCollectionDirty('workers');
             if (newLogObj && !state.debtLogs.some(x => x.id === newLogObj.id)) state.debtLogs.push(newLogObj);
             refreshAllUI();
           }
@@ -6571,10 +6939,11 @@
           w.debt = targetDebt;
           const id = 'loc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
           state.debtLogs.push({ id, ...logData });
+          markCollectionDirty('debtLogs');
           saveLocalStore();
           refreshAllUI();
         } else {
-          if (!currentUser) {
+          if (!isCloudReady()) {
             showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
             return;
           }
@@ -6588,6 +6957,7 @@
           if (!state.debtLogs.some(x => x.id === newLogRef.id)) {
             state.debtLogs.push({ id: newLogRef.id, ...logData });
           }
+          markCollectionDirty('debtLogs');
           refreshAllUI();
         }
 
@@ -6699,7 +7069,7 @@
         const targetDebt = Math.round(Number(liveW.debt) || 0) + liveDelta;
 
         if (!useLocalFallback) {
-          if (!currentUser) {
+          if (!isCloudReady()) {
             showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
             return;
           }
@@ -6750,7 +7120,7 @@
             <button onclick="deletePond('${p.id}')" class="p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
           </div>
         </div>`).join('');
-      lucide.createIcons();
+      refreshIcons();
     }
 
     window.openPondModal = function(pondId = null) {
@@ -6795,7 +7165,7 @@
           }
 
           if (!useLocalFallback) {
-            if (!currentUser) {
+            if (!isCloudReady()) {
               showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
               return;
             }
@@ -6812,6 +7182,7 @@
             const sNow = state.weighings.find(x => x.id === sid);
             if (sNow) sNow.pondName = name;
           }
+          markCollectionDirty('ponds');
           if (useLocalFallback) saveLocalStore();
           refreshAllUI();
           showToast('Đã cập nhật hầm sen và đồng bộ tên!');
@@ -6845,7 +7216,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v25_prod',
+        version: 'v26_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -7048,10 +7419,11 @@
               state.vehiclePayments = nextVehPayments;
               if (salesCfgData) state.salesConfig = salesCfgData;
             }
+            markAllCollectionsDirty();
             saveLocalStore();
             refreshAllUI();
           } else {
-            if (!currentUser) {
+            if (!isCloudReady()) {
               showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
               return;
             }
@@ -7103,6 +7475,7 @@
               state.vehiclePayments = nextVehPayments;
               if (salesCfgData) state.salesConfig = salesCfgData;
             }
+            markAllCollectionsDirty();
             refreshAllUI();
           }
 
@@ -7128,7 +7501,7 @@
       setClearDataMode('range', false);
       setClearQuickRange('last_month');
       openModal('modal-clear-data');
-      lucide.createIcons();
+      refreshIcons();
     };
 
     window.setClearDataModule = function(mod, doPreview = true) {
@@ -7477,7 +7850,7 @@
       if (!ok) return;
 
       await withActionLock('exec_clear_data', 'btn-exec-clear-data', async () => {
-        if (!useLocalFallback && !currentUser) {
+        if (!useLocalFallback && !isCloudReady()) {
           showToast('Chưa kết nối tài khoản đám mây, vui lòng tải lại trang trước khi xóa!', 'error');
           return;
         }
@@ -7500,7 +7873,7 @@
               if (livePlan.deleteWorkers) ops.push(...state.workers.map(w => ({ type: 'delete', ref: docRef('workers', w.id) })));
               else if (livePlan.resetDebt) ops.push(...state.workers.filter(w => (Number(w.debt) || 0) !== 0).map(w => ({ type: 'update', ref: docRef('workers', w.id), data: { debt: 0 } })));
               if (livePlan.deletePonds) ops.push(...state.ponds.map(p => ({ type: 'delete', ref: docRef('ponds', p.id) })));
-              if (currentUser && ops.length > 0) await runChunkedBatch(ops);
+              if (isCloudReady() && ops.length > 0) await runChunkedBatch(ops);
             }
             state.weighings = [];
             state.debtLogs = [];
@@ -7528,7 +7901,7 @@
               for (const [wid, nextDebt] of Object.entries(targetWorkerDebt)) {
                 ops.push({ type: 'update', ref: docRef('workers', wid), data: { debt: nextDebt } });
               }
-              if (currentUser && ops.length > 0) await runChunkedBatch(ops);
+              if (isCloudReady() && ops.length > 0) await runChunkedBatch(ops);
             }
             for (const [wid, nextDebt] of Object.entries(targetWorkerDebt)) {
               const wNow = state.workers.find(x => x.id === wid);
@@ -7548,7 +7921,7 @@
               if (livePlan.deleteCustomers) ops.push(...state.customers.map(c => ({ type: 'delete', ref: docRef('customers', c.id) })));
               else if (livePlan.resetDebt) ops.push(...state.customers.filter(c => (Number(c.openingDebt) || 0) !== 0 || (Number(c.openingDebtPaid) || 0) !== 0 || Boolean(c.lastInvoiceToDate)).map(c => ({ type: 'update', ref: docRef('customers', c.id), data: { openingDebt: 0, openingDebtPaid: 0, lastInvoiceToDate: '', lastInvoiceClosedAt: 0, lastInvoiceDebtSnapshot: 0 } })));
               if (livePlan.deleteVehicles) ops.push(...state.vehicles.map(v => ({ type: 'delete', ref: docRef('vehicles', v.id) })));
-              if (currentUser && ops.length > 0) await runChunkedBatch(ops);
+              if (isCloudReady() && ops.length > 0) await runChunkedBatch(ops);
             }
             state.salesOrders = [];
             state.customerPayments = [];
@@ -7612,7 +7985,7 @@
               for (const [cid, nextOpenPaid] of Object.entries(targetCustOpenPaid)) {
                 ops.push({ type: 'update', ref: docRef('customers', cid), data: { openingDebtPaid: nextOpenPaid } });
               }
-              if (currentUser && ops.length > 0) await runChunkedBatch(ops);
+              if (isCloudReady() && ops.length > 0) await runChunkedBatch(ops);
             }
 
             for (const [oid, patch] of Object.entries(mergedOrdPatches)) {
@@ -7637,6 +8010,7 @@
           }
         }
 
+        markAllCollectionsDirty();
         if (useLocalFallback) saveLocalStore();
         refreshAllUI();
         closeModal('modal-clear-data');
@@ -7831,6 +8205,7 @@
     }
 
     function renderReportCharts(slips, pondMap) {
+      if (typeof Chart === 'undefined') return;
       const dailyMap = {};
       for (const s of slips) {
         if (!dailyMap[s.date]) dailyMap[s.date] = { cu: 0, giong: 0 };
@@ -8028,7 +8403,7 @@
       const key = vehKeyOrName === '__none__' ? '__none__' : normalizeVehicleKey(vehKeyOrName);
       const unpaidOrders = state.salesOrders
         .filter(o => normalizeVehicleKey(o.vehicleName) === key && getOrderCarrierRemain(o) > 0)
-        .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0));
+        .sort(cmpDateAsc);
       const totalDebt = unpaidOrders.reduce((s, o) => s + getOrderCarrierRemain(o), 0);
       const totalKgUnpaid = Math.round(unpaidOrders.reduce((s, o) => s + (Number(o.totalKg) || 0), 0) * 100) / 100;
       const totalBagsUnpaid = unpaidOrders.reduce((s, o) => s + getOrderTotalBags(o), 0);
@@ -8059,17 +8434,34 @@
       return state.salesOrders.reduce((s, o) => s + getOrderCarrierRemain(o), 0);
     }
 
-    function getTotalCustomerDebtAll() {
-      const custIds = new Set(state.customers.map(c => c.id));
-      for (const o of state.salesOrders) {
-        if (o.status === 'cho_thu' && o.customerId) custIds.add(o.customerId);
+    function buildCustomerDebtMap() {
+      const map = new Map();
+      for (const c of state.customers) {
+        const openingRemain = Math.max(0, (Math.max(0, Number(c.openingDebt) || 0)) - (Math.max(0, Number(c.openingDebtPaid) || 0)));
+        map.set(c.id, { openingRemain, unpaidOrders: [], ordersRemain: 0, totalDebt: openingRemain });
       }
+      for (const o of state.salesOrders) {
+        if (o.status !== 'cho_thu' || !o.customerId) continue;
+        let entry = map.get(o.customerId);
+        if (!entry) {
+          entry = { openingRemain: 0, unpaidOrders: [], ordersRemain: 0, totalDebt: 0 };
+          map.set(o.customerId, entry);
+        }
+        const rem = Math.max(0, (Number(o.customerReceivable) || 0) - (Number(o.paidAmount) || 0));
+        entry.unpaidOrders.push(o);
+        entry.ordersRemain += rem;
+        entry.totalDebt += rem;
+      }
+      return map;
+    }
+
+    function getTotalCustomerDebtAll() {
+      const map = buildCustomerDebtMap();
       let totalDebt = 0;
       let debtCustCount = 0;
-      for (const cid of custIds) {
-        const d = getCustomerDebtStats(cid).totalDebt;
-        if (d > 0) {
-          totalDebt += d;
+      for (const entry of map.values()) {
+        if (entry.totalDebt > 0) {
+          totalDebt += entry.totalDebt;
           debtCustCount++;
         }
       }
@@ -8084,7 +8476,7 @@
 
       const unpaidOrders = state.salesOrders
         .filter(o => o.customerId === customerId && o.status === 'cho_thu')
-        .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0));
+        .sort(cmpDateAsc);
 
       const ordersRemain = unpaidOrders.reduce((sum, o) => {
         const rem = Math.max(0, (Number(o.customerReceivable) || 0) - (Number(o.paidAmount) || 0));
@@ -8562,7 +8954,7 @@
             </div>
             <p class="text-sm font-bold text-slate-600">${msg}</p>
           </div>`;
-        lucide.createIcons();
+        refreshIcons();
         return;
       }
 
@@ -8694,7 +9086,7 @@
             Xem thêm 30 đơn cũ hơn (còn ${hiddenMoreOrders} đơn)
           </button>
         </div>` : '');
-      lucide.createIcons();
+      refreshIcons();
     }
 
     window.loadMoreSalesDone = function() {
@@ -8951,7 +9343,7 @@
       renderSalesOrderItems();
       updateSalesOrderPreview();
       openModal('modal-sales-order');
-      lucide.createIcons();
+      refreshIcons();
     };
 
     window.duplicateSalesOrder = function(orderId) {
@@ -9220,7 +9612,7 @@
                 <span>Lấy lại đơn gần nhất (${fmtShortDate(lastOrd.date)}): ${escapeHtml(lastSummary.length > 52 ? lastSummary.slice(0, 52) + '…' : lastSummary)}</span>
               </button>` : ''}
           </div>`;
-        lucide.createIcons();
+        refreshIcons();
         return;
       }
       box.innerHTML = state.soItems.map((it, idx) => {
@@ -9286,7 +9678,7 @@
             </div>
           </div>`;
       }).join('');
-      lucide.createIcons();
+      refreshIcons();
     }
 
     window.updateSalesOrderPreview = function() {
@@ -9541,7 +9933,7 @@
             await dbUpdate('salesOrders', liveOrd.id, orderPatch);
           } else {
             if (!useLocalFallback) {
-              if (!currentUser) {
+              if (!isCloudReady()) {
                 showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
                 return;
               }
@@ -9557,6 +9949,8 @@
               const vpNow = state.vehiclePayments.find(x => x.id === vpp.id);
               if (vpNow) Object.assign(vpNow, vpp.data);
             }
+            markCollectionDirty('salesOrders');
+            markCollectionDirty('vehiclePayments');
             if (useLocalFallback) saveLocalStore();
             refreshAllUI();
           }
@@ -9642,11 +10036,18 @@
       const q = normalizeVN(document.getElementById('cust-search')?.value || '');
       const cycleFilter = document.getElementById('cust-filter-cycle')?.value || 'all';
 
+      const debtMap = buildCustomerDebtMap();
       const statsMap = {};
-      for (const c of state.customers) {
-        statsMap[c.id] = getCustomerDebtStats(c.id);
+      let globalTotalDebt = 0;
+      let globalDebtCustCount = 0;
+      for (const [cid, st] of debtMap.entries()) {
+        statsMap[cid] = st;
+        if (st.totalDebt > 0) {
+          globalTotalDebt += st.totalDebt;
+          globalDebtCustCount++;
+        }
       }
-      const globalCustDebt = getTotalCustomerDebtAll();
+      const globalCustDebt = { totalDebt: globalTotalDebt, debtCustCount: globalDebtCustCount };
 
       const elTot = document.getElementById('stat-cust-total');
       if (!elTot) return;
@@ -9712,7 +10113,7 @@
             </div>
           </div>`;
       }).join('');
-      lucide.createIcons();
+      refreshIcons();
     }
 
     window.openCustomerModal = function(custId = null) {
@@ -9811,7 +10212,7 @@
           }
 
           if (!useLocalFallback) {
-            if (!currentUser) {
+            if (!isCloudReady()) {
               showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
               return;
             }
@@ -9838,6 +10239,7 @@
             const vpNow = state.vehiclePayments.find(x => x.id === vpp.id);
             if (vpNow) Object.assign(vpNow, vpp.data);
           }
+          markCollectionDirty('customers');
           if (useLocalFallback) saveLocalStore();
           refreshAllUI();
           showToast('Đã cập nhật mối mua và đồng bộ đơn hàng!');
@@ -9939,7 +10341,7 @@
             : ((st.openingRemain > 0 || st.unpaidOrders.length >= 2 || c.payCycle !== 'ngay') ? 'goi_dau' : 'thu_gop'));
       setCustPayMode(defaultMode);
       openModal('modal-cust-pay');
-      lucide.createIcons();
+      refreshIcons();
     };
 
     window.setCustPayMode = function(mode) {
@@ -10216,10 +10618,12 @@
           }
           const pid = 'loc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
           state.customerPayments.push({ id: pid, ...paymentRecord });
+          markCollectionDirty('customerPayments');
+          markCollectionDirty('salesOrders');
           saveLocalStore();
           refreshAllUI();
         } else {
-          if (!currentUser) {
+          if (!isCloudReady()) {
             showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
             return;
           }
@@ -10256,6 +10660,8 @@
           if (!state.customerPayments.some(x => x.id === newPayRef.id)) {
             state.customerPayments.push({ id: newPayRef.id, ...paymentRecord });
           }
+          markCollectionDirty('customerPayments');
+          markCollectionDirty('salesOrders');
           refreshAllUI();
         }
 
@@ -10406,7 +10812,7 @@
         }
 
         if (!useLocalFallback) {
-          if (!currentUser) {
+          if (!isCloudReady()) {
             showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
             return;
           }
@@ -10435,6 +10841,9 @@
           if (ordNow) Object.assign(ordNow, patch);
         }
         state.customerPayments = state.customerPayments.filter(x => x.id !== payId);
+        if (restoredCustomer) markCollectionDirty('customers');
+        markCollectionDirty('customerPayments');
+        markCollectionDirty('salesOrders');
         if (useLocalFallback) saveLocalStore();
         refreshAllUI();
         showToast(restoredCustomer
@@ -10477,7 +10886,7 @@
           renderInvoiceOrderChecks();
           renderSalesInvoicePreview();
           openModal('modal-sales-invoice');
-          lucide.createIcons();
+          refreshIcons();
           return;
         }
       }
@@ -10498,7 +10907,7 @@
         }
       }
       openModal('modal-sales-invoice');
-      lucide.createIcons();
+      refreshIcons();
     };
 
     function getInvoiceCandidateOrders() {
@@ -10514,7 +10923,7 @@
           if (to && o.date > to) return false;
           return true;
         })
-        .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0));
+        .sort(cmpDateAsc);
     }
 
     function syncInvoiceSinceLastButton(cid, activeRange = null) {
@@ -10663,7 +11072,7 @@
             (p.allocations || []).some(a => selectedIdSet.has(a.orderId));
         })
         .slice()
-        .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0));
+        .sort(cmpDateAsc);
 
       const periodPaySum = periodPayments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
       const totalReceivable = selected.reduce((s, o) => s + (Number(o.customerReceivable) || 0), 0);
@@ -11264,7 +11673,7 @@
 
       vehBox.innerHTML = state.vehicles.map(v => renderVehCard(v, false)).join('') +
         extraUnpaidList.map(ev => renderVehCard(ev, true)).join('');
-      lucide.createIcons();
+      refreshIcons();
     }
 
     window.handleSaveSalesConfig = async function(e) {
@@ -11361,7 +11770,7 @@
           }
 
           if (!useLocalFallback) {
-            if (!currentUser) {
+            if (!isCloudReady()) {
               showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
               return;
             }
@@ -11391,6 +11800,7 @@
           if (state.vehPayKey === oldKey) { state.vehPayKey = newKey; state.vehPayName = name; }
           if (state.vehHistoryKey === oldKey) { state.vehHistoryKey = newKey; state.vehHistoryName = name; }
           if (state.vstVehicleKey === oldKey) { state.vstVehicleKey = newKey; }
+          markCollectionDirty('vehicles');
           if (useLocalFallback) saveLocalStore();
           refreshAllUI();
           showToast('Đã cập nhật nhà xe và đồng bộ tên xe!');
@@ -11398,7 +11808,7 @@
           const res = await dbAdd('vehicles', { name, driverPhone, defaultRatePerKg, defaultFlatFee, note });
           if (res?.id && !state.vehicles.some(x => x.id === res.id)) {
             state.vehicles.push({ id: res.id, name, driverPhone, defaultRatePerKg, defaultFlatFee, note });
-            state.vehicles.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'vi'));
+            state.vehicles.sort(cmpNameVi);
           }
           populateVehicleSelects();
           showToast('Đã thêm nhà xe mới!');
@@ -11471,7 +11881,7 @@
       renderVehPayOrdersChecklist();
       setVehPayMode('thu_gop');
       openModal('modal-veh-pay');
-      lucide.createIcons();
+      refreshIcons();
     };
 
     window.setVehPayMode = function(mode) {
@@ -11699,10 +12109,12 @@
           }
           const pid = 'loc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
           state.vehiclePayments.push({ id: pid, ...paymentRecord });
+          markCollectionDirty('vehiclePayments');
+          markCollectionDirty('salesOrders');
           saveLocalStore();
           refreshAllUI();
         } else {
-          if (!currentUser) {
+          if (!isCloudReady()) {
             showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
             return;
           }
@@ -11729,6 +12141,8 @@
           if (!state.vehiclePayments.some(x => x.id === newPayRef.id)) {
             state.vehiclePayments.push({ id: newPayRef.id, ...paymentRecord });
           }
+          markCollectionDirty('vehiclePayments');
+          markCollectionDirty('salesOrders');
           refreshAllUI();
         }
 
@@ -11808,7 +12222,7 @@
         }
 
         if (!useLocalFallback) {
-          if (!currentUser) {
+          if (!isCloudReady()) {
             showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
             return;
           }
@@ -11854,7 +12268,7 @@
         setVehStatementQuickRange('month');
       }
       openModal('modal-veh-statement');
-      lucide.createIcons();
+      refreshIcons();
     };
 
     function getVehStatementCandidates() {
@@ -11873,7 +12287,7 @@
           if (to && o.date > to) return false;
           return true;
         })
-        .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0));
+        .sort(cmpDateAsc);
     }
 
     function updateVehStatementQuickRangeUI(activeRange) {
@@ -12194,7 +12608,7 @@
           for (const c of sampleCusts) { const { id, ...rest } = c; await dbSet('customers', id, rest); }
           for (const o of sampleOrders) { const { id, ...rest } = o; await dbSet('salesOrders', id, rest); }
         } else {
-          if (!currentUser) {
+          if (!isCloudReady()) {
             showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
             return;
           }
@@ -12207,6 +12621,7 @@
           for (const v of sampleVehicles) if (!state.vehicles.some(x => x.id === v.id)) state.vehicles.push(v);
           for (const c of sampleCusts) if (!state.customers.some(x => x.id === c.id)) state.customers.push(c);
           for (const o of sampleOrders) if (!state.salesOrders.some(x => x.id === o.id)) state.salesOrders.push(o);
+          markAllCollectionsDirty();
           refreshAllUI();
         }
         showToast('Đã tạo dữ liệu mẫu Bán Hàng!');
@@ -12584,6 +12999,7 @@
     }
 
     function renderSalesCharts(orders, prodStats, prodKey = 'all') {
+      if (typeof Chart === 'undefined') return;
       const ctxP = document.getElementById('chart-sales-products')?.getContext('2d');
       if (ctxP) {
         if (state.charts.salesProducts) state.charts.salesProducts.destroy();
@@ -12777,6 +13193,8 @@
         }
       }
     });
+
+    window.addEventListener('load', () => refreshIcons());
 
     // Start app reliably regardless of script load timing
     if (document.readyState === 'loading') {
