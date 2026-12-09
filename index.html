@@ -2313,6 +2313,12 @@
   <!-- ==================== BOOT WATCHDOG (NON-MODULE) ==================== -->
   <script>
     window.__appBooted = false;
+    window.__bootError = '';
+    window.addEventListener('error', function(ev) {
+      if (!window.__appBooted && ev && ev.message) {
+        window.__bootError = ev.message + (ev.lineno ? ' (dòng ' + ev.lineno + ')' : '');
+      }
+    });
     setTimeout(function() {
       if (window.__appBooted) return;
       var txt = document.getElementById('sync-text');
@@ -2327,7 +2333,9 @@
         banner.className = 'bg-rose-600 text-white text-xs font-extrabold px-3 py-2 text-center shadow-sm no-print';
         bText.textContent = isFileProto
           ? 'Bạn đang mở trực tiếp file HTML trên máy (file://) nên trình duyệt chặn tải đám mây. Hãy mở bằng đường dẫn web (GitHub Pages)!'
-          : 'Không thể tải thư viện kết nối đám mây (mạng yếu hoặc trình duyệt chặn). Hãy kiểm tra 4G/Wi-Fi rồi bấm tải lại.';
+          : (window.__bootError
+              ? 'Lỗi khởi chạy trang: ' + window.__bootError
+              : 'Không thể tải thư viện kết nối đám mây (mạng yếu hoặc trình duyệt chặn). Hãy kiểm tra 4G/Wi-Fi rồi bấm tải lại.');
         if (bBtn) {
           bBtn.textContent = 'Tải lại trang';
           bBtn.onclick = function() { location.reload(); };
@@ -7216,7 +7224,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v26_prod',
+        version: 'v27_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -10745,8 +10753,7 @@
       if (p.note) lines.push(`Ghi chú: ${p.note}`);
       lines.push('------------------------');
       lines.push('Cảm ơn quý khách đã ủng hộ!');
-      await copyTextToClipboard(lines.join('
-'), 'Đã chép biên nhận xác nhận thanh toán! Dán thẳng vào Zalo gửi khách.');
+      await copyTextToClipboard(lines.join('\n'), 'Đã chép biên nhận xác nhận thanh toán! Dán thẳng vào Zalo gửi khách.');
     };
 
     window.openCustHistoryModal = function(custId) {
