@@ -1708,8 +1708,8 @@
     </div>
   </div>
 
-  <!-- MODAL THU TIỀN KHÁCH: TRẢ THEO TỔNG NỢ (GỐI ĐẦU) HOẶC CHỐT TỪNG ĐƠN -->
-  <div id="modal-cust-pay" class="fixed inset-0 z-[56] hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <!-- MODAL THU TIỀN KHÁCH: CHỐT NHÓM ĐƠN HOẶC TRẢ GỐI ĐẦU -->
+  <div id="modal-cust-pay" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-xl max-h-[94dvh] sm:max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-sky-700 text-white flex items-center justify-between shrink-0">
         <div>
@@ -1721,8 +1721,8 @@
 
       <div class="modal-scroll p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
         <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
-          <button type="button" id="cp-tab-lump" onclick="setCustPayMode('goi_dau')" class="py-2 rounded-lg text-xs font-extrabold transition">1. Trả theo tổng nợ (Gối đầu)</button>
-          <button type="button" id="cp-tab-group" onclick="setCustPayMode('thu_gop')" class="py-2 rounded-lg text-xs font-extrabold transition">2. Chốt từng đơn lẻ</button>
+          <button type="button" id="cp-tab-group" onclick="setCustPayMode('thu_gop')" class="py-2 rounded-lg text-xs font-extrabold transition">1. Chốt theo nhóm đơn</button>
+          <button type="button" id="cp-tab-lump" onclick="setCustPayMode('goi_dau')" class="py-2 rounded-lg text-xs font-extrabold transition">2. Trả gối đầu (Cục tiền tròn)</button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1739,24 +1739,8 @@
           </div>
         </div>
 
-        <!-- Mode B: Rolling lump-sum payment against Total Debt -->
-        <div id="cp-mode-lump" class="space-y-3">
-          <div id="cp-debt-breakdown" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs space-y-1"></div>
-          <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <label for="cp-lump-amount" class="block text-xs font-extrabold text-amber-900">Số tiền khách chuyển / trả theo bill (VNĐ):</label>
-              <button type="button" onclick="setCustPayLump('')" class="text-[11px] font-bold text-slate-500 hover:text-rose-600">Xóa số</button>
-            </div>
-            <input type="number" inputmode="numeric" id="cp-lump-amount" oninput="updateCustPayPreview()" min="0" step="1" placeholder="VD: 20000000" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white font-black text-xl text-slate-900" />
-            <div id="cp-lump-readout" class="hidden text-xs font-extrabold text-lotus-800 bg-white/90 px-3 py-1.5 rounded-lg border border-amber-200 flex items-center justify-between gap-2"></div>
-            <div id="cp-lump-quick-btns" class="flex flex-wrap gap-1.5"></div>
-            <p class="text-[11px] text-amber-800">Không cần tích từng đơn — nhập đúng số tiền khách chuyển, hệ thống tự trừ vào tổng nợ (ưu tiên nợ cũ &amp; đơn cũ nhất trước) và giữ nguyên số dư còn lại sang kỳ sau.</p>
-          </div>
-          <div id="cp-lump-allocation-preview" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5 text-xs text-slate-700"></div>
-        </div>
-
         <!-- Mode A: Select specific orders -->
-        <div id="cp-mode-group" class="hidden space-y-2.5">
+        <div id="cp-mode-group" class="space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-slate-700">Tích chọn các đơn khách thanh toán:</span>
             <div class="flex gap-1.5">
@@ -1767,9 +1751,20 @@
           <div id="cp-orders-list" class="max-h-56 overflow-y-auto space-y-1.5 pr-1"></div>
         </div>
 
+        <!-- Mode B: Rolling lump-sum payment -->
+        <div id="cp-mode-lump" class="hidden space-y-3">
+          <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200 space-y-2.5">
+            <label class="block text-xs font-extrabold text-amber-900">Số tiền khách chuyển / trả lần này (VNĐ):</label>
+            <input type="number" inputmode="numeric" id="cp-lump-amount" oninput="updateCustPayPreview()" min="0" step="1" placeholder="VD: 30000000" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white font-black text-xl text-slate-900" />
+            <div id="cp-lump-quick-btns" class="flex flex-wrap gap-1.5"></div>
+            <p class="text-[11px] text-amber-800">Hệ thống tự động trừ gối đầu từ nợ cũ &amp; các đơn cũ nhất trước; phần thiếu còn lại sẽ giữ nguyên sang tháng sau.</p>
+          </div>
+          <div id="cp-lump-allocation-preview" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-xs text-slate-700"></div>
+        </div>
+
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Ghi chú phiếu thu</label>
-          <input type="text" id="cp-note" placeholder="VD: Khách CK 20tr theo hóa đơn tổng ngày 09/12..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+          <input type="text" id="cp-note" placeholder="VD: CK Vietcombank đợt 1 tháng 12..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
         </div>
 
       </div>
@@ -1798,7 +1793,7 @@
   </div>
 
   <!-- MODAL LỊCH SỬ THU TIỀN KHÁCH -->
-  <div id="modal-cust-history" class="fixed inset-0 z-[56] hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="modal-cust-history" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-slate-800 text-white flex items-center justify-between shrink-0">
         <div>
@@ -1880,7 +1875,6 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" id="btn-inv-since-last" data-invr="since_last" onclick="setInvoiceQuickRange('since_last')" class="hidden inv-qr-btn px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-300 hover:bg-emerald-100 text-xs font-extrabold text-emerald-800">Kỳ mới</button>
             <button type="button" data-invr="today" onclick="setInvoiceQuickRange('today')" class="inv-qr-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 text-xs font-bold text-slate-700">Hôm nay</button>
             <button type="button" data-invr="week" onclick="setInvoiceQuickRange('week')" class="inv-qr-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 text-xs font-bold text-slate-700">7 ngày qua</button>
             <button type="button" data-invr="month" onclick="setInvoiceQuickRange('month')" class="inv-qr-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 text-xs font-bold text-slate-700">Tháng này</button>
@@ -1891,44 +1885,18 @@
             <button type="button" onclick="toggleAllInvoiceOrders(false)" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold">Bỏ chọn</button>
           </div>
 
-          <!-- Billing Period Cutoff Info & 1-Tap Save Cutoff -->
-          <div id="inv-cutoff-bar" class="hidden flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-indigo-50/80 border border-indigo-200 text-xs">
-            <div id="inv-cutoff-info" class="text-indigo-950 font-semibold leading-snug"></div>
-            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-              <button type="button" id="btn-inv-save-cutoff" onclick="saveCustomerInvoiceCutoff()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm flex items-center gap-1">
-                <i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i> <span id="inv-save-cutoff-label">Chốt mốc kỳ này</span>
-              </button>
-              <button type="button" id="btn-inv-clear-cutoff" onclick="clearCustomerInvoiceCutoff()" class="hidden px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-rose-50 hover:text-rose-700 text-slate-600 text-[11px] font-bold">Xóa mốc</button>
-            </div>
-          </div>
-          <div id="inv-historical-notice" class="hidden px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-900"></div>
-
           <!-- Interactive Order/Date Checkboxes -->
           <div id="inv-order-checks" class="max-h-36 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200 text-xs font-bold text-slate-700">
-            <div class="flex flex-wrap items-center gap-3.5">
-              <label class="flex items-center gap-1.5 cursor-pointer">
-                <input type="checkbox" id="inv-opt-group-prod" checked onchange="renderSalesInvoicePreview()" class="rounded text-indigo-600" />
-                <span>Kèm bảng gộp loại sen</span>
-              </label>
-              <label class="flex items-center gap-1.5 cursor-pointer">
-                <input type="checkbox" id="inv-opt-debt" checked onchange="renderSalesInvoicePreview()" class="rounded text-indigo-600" />
-                <span>Kèm tổng công nợ</span>
-              </label>
-              <label class="flex items-center gap-1.5 cursor-pointer">
-                <input type="checkbox" id="inv-opt-payments" checked onchange="renderSalesInvoicePreview()" class="rounded text-indigo-600" />
-                <span>Kèm các đợt khách đã CK / trả</span>
-              </label>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" id="btn-inv-collect-debt" onclick="openCustPayFromInvoice()" class="hidden px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm flex items-center gap-1">
-                <i data-lucide="banknote" class="w-3.5 h-3.5"></i> <span>Ghi nhận khách trả tiền</span>
-              </button>
-              <button type="button" id="btn-inv-cust-history" onclick="openCustHistoryFromInvoice()" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">
-                Sổ thu
-              </button>
-            </div>
+          <div class="flex flex-wrap items-center gap-4 pt-1 border-t border-slate-200 text-xs font-bold text-slate-700">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="inv-opt-group-prod" checked onchange="renderSalesInvoicePreview()" class="rounded text-indigo-600" />
+              <span>Kèm bảng gộp tổng theo loại sen</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="inv-opt-debt" checked onchange="renderSalesInvoicePreview()" class="rounded text-indigo-600" />
+              <span>Kèm tổng hợp công nợ khách</span>
+            </label>
           </div>
 
           <div class="pt-2 border-t border-slate-200 space-y-1.5">
@@ -2482,17 +2450,6 @@
     function getDateStr(offsetDays = 0) {
       const d = new Date();
       d.setDate(d.getDate() + offsetDays);
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
-    }
-
-    function addDaysToDateStr(dateStr, days) {
-      if (!dateStr) return '';
-      const parts = String(dateStr).split('-').map(Number);
-      if (parts.length !== 3 || parts.some(n => !Number.isFinite(n))) return dateStr;
-      const d = new Date(parts[0], parts[1] - 1, parts[2] + days);
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
@@ -6845,7 +6802,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v25_prod',
+        version: 'v22_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -6977,9 +6934,6 @@
             defaultVehicle: String(x.defaultVehicle || ''),
             openingDebt: toNonNegInt(x.openingDebt),
             openingDebtPaid: toNonNegInt(x.openingDebtPaid),
-            lastInvoiceToDate: String(x.lastInvoiceToDate || ''),
-            lastInvoiceClosedAt: toNonNegInt(x.lastInvoiceClosedAt),
-            lastInvoiceDebtSnapshot: toSignedInt(x.lastInvoiceDebtSnapshot),
             note: String(x.note || '')
           })) : null;
           const nextVehicles = hasSalesData ? sanitizeRestoredList(data.vehicles, 'v', x => ({
@@ -7023,8 +6977,6 @@
           const nextCustPayments = hasSalesData ? sanitizeRestoredList(data.customerPayments, 'cp', x => ({
             ...x,
             amount: toNonNegInt(x.amount),
-            ...(x.debtBefore !== undefined ? { debtBefore: toNonNegInt(x.debtBefore) } : {}),
-            ...(x.debtAfter !== undefined ? { debtAfter: toNonNegInt(x.debtAfter) } : {}),
             openingDebtAllocated: toNonNegInt(x.openingDebtAllocated),
             allocations: Array.isArray(x.allocations) ? x.allocations : []
           })) : null;
@@ -7546,7 +7498,7 @@
                 ...livePlan.vehPayments.map(vp => ({ type: 'delete', ref: docRef('vehiclePayments', vp.id) }))
               );
               if (livePlan.deleteCustomers) ops.push(...state.customers.map(c => ({ type: 'delete', ref: docRef('customers', c.id) })));
-              else if (livePlan.resetDebt) ops.push(...state.customers.filter(c => (Number(c.openingDebt) || 0) !== 0 || (Number(c.openingDebtPaid) || 0) !== 0 || Boolean(c.lastInvoiceToDate)).map(c => ({ type: 'update', ref: docRef('customers', c.id), data: { openingDebt: 0, openingDebtPaid: 0, lastInvoiceToDate: '', lastInvoiceClosedAt: 0, lastInvoiceDebtSnapshot: 0 } })));
+              else if (livePlan.resetDebt) ops.push(...state.customers.filter(c => (Number(c.openingDebt) || 0) !== 0 || (Number(c.openingDebtPaid) || 0) !== 0).map(c => ({ type: 'update', ref: docRef('customers', c.id), data: { openingDebt: 0, openingDebtPaid: 0 } })));
               if (livePlan.deleteVehicles) ops.push(...state.vehicles.map(v => ({ type: 'delete', ref: docRef('vehicles', v.id) })));
               if (currentUser && ops.length > 0) await runChunkedBatch(ops);
             }
@@ -7554,7 +7506,7 @@
             state.customerPayments = [];
             state.vehiclePayments = [];
             if (livePlan.deleteCustomers) state.customers = [];
-            else if (livePlan.resetDebt) state.customers.forEach(c => { c.openingDebt = 0; c.openingDebtPaid = 0; c.lastInvoiceToDate = ''; c.lastInvoiceClosedAt = 0; c.lastInvoiceDebtSnapshot = 0; });
+            else if (livePlan.resetDebt) state.customers.forEach(c => { c.openingDebt = 0; c.openingDebtPaid = 0; });
             if (livePlan.deleteVehicles) state.vehicles = [];
           } else {
             const ordIds = new Set(livePlan.orders.map(o => o.id));
@@ -8487,9 +8439,9 @@
               const lKg = getItemLooseKg(it);
               if (lKg > 0) {
                 pa.looseBags += getItemLooseBagCount(it);
-                pa.looseKg = roundKg(pa.looseKg + lKg);
+                pa.looseKg += lKg;
               }
-              pa.totalKg = roundKg(pa.totalKg + (Number(it.totalKg) || 0));
+              pa.totalKg += Number(it.totalKg) || 0;
             }
           }
           const packEntries = Object.values(packAgg);
@@ -8725,7 +8677,7 @@
       let sumBags = 0, sumKg = 0;
       for (const o of filtered) {
         sumBags += getOrderTotalBags(o);
-        sumKg = roundKg(sumKg + (Number(o.totalKg) || 0));
+        sumKg += Number(o.totalKg) || 0;
         for (const it of (o.items || [])) {
           if (!packAgg[it.productKey]) {
             packAgg[it.productKey] = { name: getProductInfo(it.productKey).name, bags: {}, looseBags: 0, looseKg: 0, totalKg: 0 };
@@ -8736,9 +8688,9 @@
           const lKg = getItemLooseKg(it);
           if (lKg > 0) {
             pa.looseBags += getItemLooseBagCount(it);
-            pa.looseKg = roundKg(pa.looseKg + lKg);
+            pa.looseKg += lKg;
           }
-          pa.totalKg = roundKg(pa.totalKg + (Number(it.totalKg) || 0));
+          pa.totalKg += Number(it.totalKg) || 0;
         }
       }
 
@@ -9295,7 +9247,7 @@
       state.soItems.forEach((it, idx) => {
         const m = computeOrderItemMetrics(it);
         totalBags += m.totalBagCount;
-        totalKg = roundKg(totalKg + m.totalKg);
+        totalKg += m.totalKg;
         goodsTotal += m.subtotal;
         const looseBad = parseWeightDetails(it.looseKgExpr).hasInvalid;
         if (looseBad) hasInvalidLoose = true;
@@ -9700,7 +9652,6 @@
               <div class="mt-2 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-600">
                 ${st.unpaidOrders.length > 0 ? `<span class="font-bold text-sky-700">${st.unpaidOrders.length} đơn chưa thu xong</span>` : '<span class="text-slate-400">Không có đơn tồn</span>'}
                 ${st.openingRemain > 0 ? `<span class="font-bold text-rose-600">Nợ cũ gối: ${fmtMoney(st.openingRemain)}</span>` : ''}
-                ${c.lastInvoiceToDate ? `<span class="font-bold text-indigo-700">Chốt HĐ đến ${fmtShortDate(c.lastInvoiceToDate)}</span>` : ''}
               </div>
               ${c.note ? `<p class="text-[11px] text-slate-500 mt-1 italic">${escapeHtml(c.note)}</p>` : ''}
             </div>
@@ -9880,38 +9831,7 @@
     };
 
     // ==================== THU TIỀN KHÁCH: CHỐT NHÓM ĐƠN HOẶC TRẢ GỐI ĐẦU ====================
-    function fmtShortVNMoney(n) {
-      const val = Math.round(Number(n) || 0);
-      if (val <= 0) return '0đ';
-      if (val >= 1000000) {
-        const tr = val / 1000000;
-        const trStr = Number.isInteger(tr) ? String(tr) : tr.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
-        return `${trStr} triệu`;
-      }
-      if (val >= 1000) {
-        const k = val / 1000;
-        const kStr = Number.isInteger(k) ? String(k) : k.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
-        return `${kStr} nghìn`;
-      }
-      return `${val}đ`;
-    }
-
-    function buildCustPayQuickButtonsHtml(totalDebt) {
-      if (totalDebt <= 0) return '';
-      const allQuick = [500000, 1000000, 2000000, 3000000, 5000000, 10000000, 15000000, 20000000, 30000000, 50000000, 100000000];
-      const quickVals = allQuick.filter(v => v < totalDebt).slice(-4);
-      const roundMil = Math.floor(totalDebt / 1000000) * 1000000;
-      const btns = quickVals.map(v =>
-        `<button type="button" onclick="setCustPayLump(${v})" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-xs font-bold text-amber-900">${fmtShortVNMoney(v)}</button>`
-      );
-      if (roundMil >= 1000000 && roundMil < totalDebt && !quickVals.includes(roundMil)) {
-        btns.push(`<button type="button" onclick="setCustPayLump(${roundMil})" class="px-2.5 py-1.5 rounded-lg bg-sky-50 border border-sky-300 hover:bg-sky-100 text-xs font-bold text-sky-900">Chẵn ${fmtShortVNMoney(roundMil)}</button>`);
-      }
-      btns.push(`<button type="button" onclick="setCustPayLump(${totalDebt})" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 border border-emerald-300 hover:bg-emerald-200 text-xs font-extrabold text-emerald-900">Hết nợ (${fmtMoney(totalDebt)})</button>`);
-      return btns.join('');
-    }
-
-    window.openCustPayModal = function(custId, preselectOrderId = null, forceMode = null) {
+    window.openCustPayModal = function(custId, preselectOrderId = null) {
       const c = state.customers.find(x => x.id === custId);
       if (!c) return;
       const st = getCustomerDebtStats(custId);
@@ -9926,18 +9846,22 @@
         ? [preselectOrderId]
         : st.unpaidOrders.map(o => o.id);
 
+      document.getElementById('cp-title').textContent = `Thu Tiền • ${c.name}`;
+      document.getElementById('cp-sub').textContent = `Tổng nợ hiện tại: ${fmtMoney(st.totalDebt)} (Khách trả ${getPayCycleFullLabel(c.payCycle).toLowerCase()})`;
       document.getElementById('cp-date').value = getDateStr(0);
       document.getElementById('cp-method').value = 'chuyen_khoan';
       document.getElementById('cp-note').value = '';
       document.getElementById('cp-lump-amount').value = '';
 
+      // Smart quick lump-sum buttons adapted to debt size
+      const allQuick = [1000000, 2000000, 3000000, 5000000, 10000000, 20000000, 30000000, 50000000];
+      const quickVals = allQuick.filter(v => v < st.totalDebt).slice(-4);
+      document.getElementById('cp-lump-quick-btns').innerHTML =
+        quickVals.map(v => `<button type="button" onclick="setCustPayLump(${v})" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-xs font-bold text-amber-900">${v / 1000000} triệu</button>`).join('') +
+        `<button type="button" onclick="setCustPayLump(${st.totalDebt})" class="px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 hover:bg-emerald-200 text-xs font-extrabold text-emerald-900">Hết nợ (${fmtMoney(st.totalDebt)})</button>`;
+
       renderCustPayOrdersChecklist();
-      const defaultMode = forceMode
-        ? forceMode
-        : (preselectOrderId
-            ? 'thu_gop'
-            : ((st.openingRemain > 0 || st.unpaidOrders.length >= 2 || c.payCycle !== 'ngay') ? 'goi_dau' : 'thu_gop'));
-      setCustPayMode(defaultMode);
+      setCustPayMode(preselectOrderId ? 'thu_gop' : (c.payCycle === 'thang' ? 'goi_dau' : 'thu_gop'));
       openModal('modal-cust-pay');
       lucide.createIcons();
     };
@@ -9962,16 +9886,13 @@
         if (tEl) tEl.textContent = `Thu Tiền • ${c.name}`;
         if (sEl) sEl.textContent = `Tổng nợ hiện tại: ${fmtMoney(st.totalDebt)} (Khách trả ${getPayCycleFullLabel(c.payCycle).toLowerCase()})`;
       }
-      const bdBox = document.getElementById('cp-debt-breakdown');
-      if (bdBox) {
-        bdBox.innerHTML = `
-          ${st.openingRemain > 0 ? `<div class="flex justify-between text-slate-600"><span>Nợ cũ gối đầu ban đầu:</span><b class="text-rose-700">${fmtMoney(st.openingRemain)}</b></div>` : ''}
-          <div class="flex justify-between text-slate-600"><span>Các đơn hàng chưa thu xong (${st.unpaidOrders.length} đơn):</span><b class="text-slate-900">${fmtMoney(st.ordersRemain)}</b></div>
-          <div class="flex justify-between font-extrabold text-slate-900 pt-1 border-t border-slate-200"><span>Tổng nợ hiện tại của khách:</span><span class="text-rose-700">${fmtMoney(st.totalDebt)}</span></div>`;
-      }
       const qBox = document.getElementById('cp-lump-quick-btns');
       if (qBox) {
-        qBox.innerHTML = buildCustPayQuickButtonsHtml(st.totalDebt);
+        const allQuick = [1000000, 2000000, 3000000, 5000000, 10000000, 20000000, 30000000, 50000000];
+        const quickVals = allQuick.filter(v => v < st.totalDebt).slice(-4);
+        qBox.innerHTML =
+          quickVals.map(v => `<button type="button" onclick="setCustPayLump(${v})" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-xs font-bold text-amber-900">${v / 1000000} triệu</button>`).join('') +
+          (st.totalDebt > 0 ? `<button type="button" onclick="setCustPayLump(${st.totalDebt})" class="px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 hover:bg-emerald-200 text-xs font-extrabold text-emerald-900">Hết nợ (${fmtMoney(st.totalDebt)})</button>` : '');
       }
       const box = document.getElementById('cp-orders-list');
       let html = '';
@@ -10084,56 +10005,19 @@
       document.getElementById('cp-sum-pay').textContent = isOver ? `Vượt nợ (${fmtMoney(plan.payAmount)})` : fmtMoney(plan.payAmount);
       document.getElementById('cp-sum-remain').textContent = isOver ? 'Vui lòng giảm số tiền' : fmtMoney(remainAfter);
 
-      const readoutEl = document.getElementById('cp-lump-readout');
-      if (readoutEl) {
-        if (state.custPayMode === 'goi_dau' && plan.payAmount > 0) {
-          readoutEl.classList.remove('hidden');
-          readoutEl.innerHTML = isOver
-            ? `<span class="text-rose-700">Đang nhập: ${fmtMoney(plan.payAmount)} (vượt tổng nợ ${fmtMoney(plan.st.totalDebt)})</span>`
-            : `<span>Đang nhập: <b class="text-lotus-700">${fmtMoney(plan.payAmount)}</b> (${fmtShortVNMoney(plan.payAmount)})</span><span class="text-amber-800">Còn nợ: <b>${fmtMoney(remainAfter)}</b></span>`;
-        } else {
-          readoutEl.classList.add('hidden');
-        }
-      }
-
       const prevBox = document.getElementById('cp-lump-allocation-preview');
       if (prevBox && state.custPayMode === 'goi_dau') {
         if (plan.payAmount <= 0) {
-          prevBox.innerHTML = '<span class="text-slate-400">Nhập số tiền khách chuyển khoản / trả mặt để xem hệ thống tự động trừ gối đầu...</span>';
+          prevBox.innerHTML = '<span class="text-slate-400">Nhập số tiền khách trả để xem phân bổ trừ gối đầu tự động...</span>';
         } else if (isOver) {
-          prevBox.innerHTML = `<span class="text-rose-600 font-extrabold">Số tiền nhập đang vượt quá tổng nợ ${fmtMoney(plan.st.totalDebt)}! Kiểm tra lại số 0 tránh gõ dư.</span>`;
+          prevBox.innerHTML = `<span class="text-rose-600 font-extrabold">Số tiền nhập đang vượt quá tổng nợ ${fmtMoney(plan.st.totalDebt)}!</span>`;
         } else {
-          const fullAllocs = plan.allocations.filter(a => a.full);
-          const partialAlloc = plan.allocations.find(a => !a.full);
-          const untouchedCount = Math.max(0, plan.st.unpaidOrders.length - plan.allocations.length);
-          const sumLines = [];
-          if (plan.openingAlloc > 0) {
-            const openLeft = Math.max(0, plan.st.openingRemain - plan.openingAlloc);
-            sumLines.push(`• Trừ <b>nợ cũ ban đầu</b>: <b class="text-emerald-700">${fmtMoney(plan.openingAlloc)}</b> (${openLeft <= 0 ? '<span class="text-emerald-700 font-bold">Xóa sạch nợ cũ</span>' : `<span class="text-amber-700 font-bold">còn ${fmtMoney(openLeft)}</span>`})`);
-          }
-          if (fullAllocs.length > 0) {
-            const fullSum = fullAllocs.reduce((s, a) => s + a.amount, 0);
-            const dateRange = fullAllocs.length === 1
-              ? `ngày ${fmtDateVN(fullAllocs[0].order.date)}`
-              : `${fmtShortDate(fullAllocs[0].order.date)} → ${fmtShortDate(fullAllocs[fullAllocs.length - 1].order.date)}`;
-            sumLines.push(`• Tự chốt xong <b class="text-emerald-700">${fullAllocs.length} đơn cũ nhất</b> (${dateRange}): <b>${fmtMoney(fullSum)}</b>`);
-          }
-          if (partialAlloc) {
-            const remOrd = Math.max(0, (Number(partialAlloc.order.customerReceivable) || 0) - (Number(partialAlloc.order.paidAmount) || 0) - partialAlloc.amount);
-            sumLines.push(`• Đơn ngày <b>${fmtDateVN(partialAlloc.order.date)}</b>: trả 1 phần <b>${fmtMoney(partialAlloc.amount)}</b> (<span class="text-amber-700 font-bold">còn gối ${fmtMoney(remOrd)}</span>)`);
-          }
-          if (untouchedCount > 0) {
-            sumLines.push(`• Giữ nguyên <b>${untouchedCount} đơn mới nhất</b> (tổng nợ gối lại: <b class="text-rose-700">${fmtMoney(remainAfter)}</b>)`);
-          }
-          const detailRows = [];
-          if (plan.openingAlloc > 0) detailRows.push(`<div>• Nợ cũ ban đầu: -<b>${fmtMoney(plan.openingAlloc)}</b></div>`);
+          const lines = [];
+          if (plan.openingAlloc > 0) lines.push(`• Trừ nợ cũ ban đầu: <b>${fmtMoney(plan.openingAlloc)}</b>`);
           for (const a of plan.allocations) {
-            detailRows.push(`<div>• Đơn ${fmtDateVN(a.order.date)}: -<b>${fmtMoney(a.amount)}</b> (${a.full ? '<span class="text-emerald-700 font-bold">Xong đơn</span>' : '<span class="text-amber-700 font-bold">Trả 1 phần</span>'})</div>`);
+            lines.push(`• Đơn ngày ${fmtDateVN(a.order.date)}: trừ <b>${fmtMoney(a.amount)}</b> (${a.full ? '<span class="text-emerald-700 font-bold">Xong đơn</span>' : '<span class="text-amber-700 font-bold">Trả 1 phần, còn gối lại</span>'})`);
           }
-          prevBox.innerHTML = `
-            <div class="font-extrabold text-slate-800">Tự động trừ vào sổ (từ nợ cũ → đơn cũ nhất):</div>
-            <div class="space-y-0.5">${sumLines.map(l => `<div>${l}</div>`).join('')}</div>
-            ${detailRows.length > 1 ? `<details class="pt-1 border-t border-slate-200 text-[11px] text-slate-600"><summary class="cursor-pointer font-bold text-sky-700 hover:underline">Xem chi tiết ${detailRows.length} mục phân bổ</summary><div class="mt-1.5 max-h-32 overflow-y-auto space-y-0.5 pl-1">${detailRows.join('')}</div></details>` : ''}`;
+          prevBox.innerHTML = `<div class="font-extrabold text-slate-800 mb-1">Phân bổ tự động (FIFO từ đơn cũ nhất):</div>` + lines.join('<br/>');
         }
       }
 
@@ -10182,20 +10066,16 @@
           ? 'goi_dau'
           : (plan.allocations.length === 1 && plan.openingAlloc === 0 ? 'thu_don' : 'thu_gop');
 
-        const debtBefore = plan.st.totalDebt;
-        const debtAfter = Math.max(0, debtBefore - plan.payAmount);
         const paymentRecord = {
           customerId: c.id,
           customerName: c.name,
           date,
           amount: plan.payAmount,
-          debtBefore,
-          debtAfter,
           method,
           payMode,
           openingDebtAllocated: plan.openingAlloc,
           allocations: plan.allocations.map(a => ({ orderId: a.orderId, amount: a.amount })),
-          note: note || (payMode === 'goi_dau' ? 'Trả gối đầu theo tổng nợ' : `Thu tiền ${plan.allocations.length} đơn`),
+          note: note || (payMode === 'goi_dau' ? 'Trả gối đầu theo đợt' : `Thu tiền ${plan.allocations.length} đơn`),
           createdAt: Date.now()
         };
 
@@ -10260,7 +10140,7 @@
         }
 
         closeModal('modal-cust-pay');
-        showToast(`Đã thu ${fmtMoney(plan.payAmount)} từ ${c.name} • Còn gối lại: ${fmtMoney(debtAfter)}!`);
+        showToast(`Đã ghi nhận thu ${fmtMoney(plan.payAmount)} từ ${c.name}!`);
       });
     };
 
@@ -10279,12 +10159,8 @@
         listEl.innerHTML = `<p class="text-center text-sm text-slate-500 py-8">Chưa có lịch sử thu tiền nào.</p>`;
       } else {
         listEl.innerHTML = logs.map(p => {
-          const modeLabel = p.payMode === 'goi_dau' ? 'Trả theo tổng nợ' : p.payMode === 'thu_gop' ? 'Thu gộp đơn' : 'Thu đơn lẻ';
+          const modeLabel = p.payMode === 'goi_dau' ? 'Trả gối đầu' : p.payMode === 'thu_gop' ? 'Thu gộp đơn' : 'Thu đơn lẻ';
           const methodLabel = p.method === 'chuyen_khoan' ? 'Chuyển khoản' : 'Tiền mặt';
-          const hasSnap = Number.isFinite(Number(p.debtBefore)) && Number.isFinite(Number(p.debtAfter));
-          const allocParts = [];
-          if ((Number(p.openingDebtAllocated) || 0) > 0) allocParts.push(`Nợ cũ ${fmtMoney(p.openingDebtAllocated)}`);
-          if ((p.allocations || []).length > 0) allocParts.push(`${(p.allocations || []).length} đơn hàng`);
           return `
             <div class="p-3.5 rounded-xl border border-slate-200 flex items-start justify-between gap-2">
               <div class="min-w-0 space-y-1">
@@ -10294,54 +10170,16 @@
                   <span class="text-xs font-bold text-slate-600">${fmtDateVN(p.date)}</span>
                 </div>
                 <p class="text-xs text-slate-600">${escapeHtml(p.note || '')}</p>
-                ${hasSnap ? `<p class="text-[11px] font-bold text-slate-600">Nợ trước: ${fmtMoney(p.debtBefore)} &rarr; Còn sau trả: <span class="${p.debtAfter > 0 ? 'text-rose-700' : 'text-emerald-700'} font-extrabold">${fmtMoney(p.debtAfter)}</span></p>` : ''}
-                <p class="text-[11px] text-slate-400">Tự phân bổ: ${allocParts.join(' + ') || '0 đơn'}</p>
+                <p class="text-[11px] text-slate-400">Phân bổ vào ${(p.allocations || []).length} đơn${p.openingDebtAllocated > 0 ? ` + Nợ cũ ${fmtMoney(p.openingDebtAllocated)}` : ''}</p>
               </div>
               <div class="text-right shrink-0 space-y-1.5">
                 <div class="text-sm font-black text-emerald-700">+${fmtMoney(p.amount)}</div>
-                <div class="flex items-center justify-end gap-1">
-                  <button onclick="copyCustPaymentReceiptZalo('${p.id}')" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold" title="Chép xác nhận thanh toán gửi Zalo khách">Zalo</button>
-                  <button onclick="cancelCustomerPayment('${p.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold">Hủy</button>
-                </div>
+                <button onclick="cancelCustomerPayment('${p.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold">Hủy thu</button>
               </div>
             </div>`;
         }).join('');
       }
     }
-
-    window.copyCustPaymentReceiptZalo = async function(payId) {
-      const p = state.customerPayments.find(x => x.id === payId);
-      if (!p) return;
-      const c = state.customers.find(x => x.id === p.customerId);
-      const cName = c ? c.name : (p.customerName || 'Khách hàng');
-      const stNow = getCustomerDebtStats(p.customerId);
-      const cfg = state.salesConfig;
-      const methodLabel = p.method === 'chuyen_khoan' ? 'Chuyển khoản' : 'Tiền mặt';
-      const hasSnap = Number.isFinite(Number(p.debtBefore)) && Number.isFinite(Number(p.debtAfter));
-
-      const lines = [
-        `XÁC NHẬN THANH TOÁN - ${cfg.shopName || 'KHO CỦ SEN TƯƠI'}`,
-        `Khách hàng: ${cName}`,
-        `Ngày nhận: ${fmtDateVN(p.date)} (${methodLabel})`,
-        '------------------------'
-      ];
-      if (hasSnap) {
-        lines.push(`• Tổng nợ trước khi trả: ${fmtMoney(p.debtBefore)}`);
-        lines.push(`• Đã nhận thanh toán: -${fmtMoney(p.amount)}`);
-        lines.push(`=> CÒN NỢ GỐI LẠI (tại thời điểm trả): ${fmtMoney(p.debtAfter)}`);
-        if (stNow.totalDebt !== p.debtAfter) {
-          lines.push(`• Tổng công nợ hiện tại (cập nhật hôm nay): ${fmtMoney(stNow.totalDebt)}`);
-        }
-      } else {
-        lines.push(`• Đã nhận thanh toán: ${fmtMoney(p.amount)}`);
-        lines.push(`=> TỔNG CÔNG NỢ HIỆN TẠI: ${fmtMoney(stNow.totalDebt)}`);
-      }
-      if (p.note) lines.push(`Ghi chú: ${p.note}`);
-      lines.push('------------------------');
-      lines.push('Cảm ơn quý khách đã ủng hộ!');
-      await copyTextToClipboard(lines.join('
-'), 'Đã chép biên nhận xác nhận thanh toán! Dán thẳng vào Zalo gửi khách.');
-    };
 
     window.openCustHistoryModal = function(custId) {
       const exists = state.customers.some(x => x.id === custId)
@@ -10482,20 +10320,11 @@
         }
       }
 
-      const targetCust = state.customers.find(x => x.id === targetCustId);
-      const hasNewAfterCutoff = Boolean(
-        targetCust?.lastInvoiceToDate &&
-        state.salesOrders.some(o => o.customerId === targetCustId && o.status !== 'dat_hang' && o.date > targetCust.lastInvoiceToDate)
-      );
-      if (hasNewAfterCutoff) {
-        setInvoiceQuickRange('since_last');
-      } else {
-        setInvoiceQuickRange('month');
-        if (getInvoiceCandidateOrders().length === 0) {
-          const hasUnpaid = state.salesOrders.some(o => o.customerId === targetCustId && o.status === 'cho_thu');
-          if (hasUnpaid) setInvoiceQuickRange('unpaid');
-          else setInvoiceQuickRange('last_month');
-        }
+      setInvoiceQuickRange('month');
+      if (getInvoiceCandidateOrders().length === 0) {
+        const hasUnpaid = state.salesOrders.some(o => o.customerId === targetCustId && o.status === 'cho_thu');
+        if (hasUnpaid) setInvoiceQuickRange('unpaid');
+        else setInvoiceQuickRange('last_month');
       }
       openModal('modal-sales-invoice');
       lucide.createIcons();
@@ -10517,36 +10346,10 @@
         .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0));
     }
 
-    function syncInvoiceSinceLastButton(cid, activeRange = null) {
-      const btn = document.getElementById('btn-inv-since-last');
-      if (!btn) return;
-      const c = state.customers.find(x => x.id === cid);
-      if (c && c.lastInvoiceToDate) {
-        const nextFrom = addDaysToDateStr(c.lastInvoiceToDate, 1);
-        const newCount = state.salesOrders.filter(o => o.customerId === cid && o.status !== 'dat_hang' && o.date > c.lastInvoiceToDate).length;
-        btn.textContent = `Kỳ mới từ ${fmtShortDate(nextFrom)}${newCount > 0 ? ` (${newCount})` : ''}`;
-        btn.classList.remove('hidden');
-        if (activeRange !== null) {
-          const isActive = activeRange === 'since_last';
-          btn.className = `inv-qr-btn px-2.5 py-1 rounded-lg border text-xs font-extrabold transition ${
-            isActive ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm' : 'bg-emerald-50 border-emerald-300 hover:bg-emerald-100 text-emerald-800'
-          }`;
-        }
-      } else {
-        btn.classList.add('hidden');
-      }
-    }
-
     function updateInvoiceQuickRangeUI(activeRange) {
-      const cid = document.getElementById('inv-customer')?.value || state.invCustomerId || '';
       document.querySelectorAll('.inv-qr-btn').forEach(btn => {
         const isActive = btn.dataset.invr === activeRange;
-        if (btn.dataset.invr === 'since_last') {
-          const c = state.customers.find(x => x.id === cid);
-          btn.className = `${c?.lastInvoiceToDate ? '' : 'hidden '}inv-qr-btn px-2.5 py-1 rounded-lg border text-xs font-extrabold transition ${
-            isActive ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm' : 'bg-emerald-50 border-emerald-300 hover:bg-emerald-100 text-emerald-800'
-          }`;
-        } else if (btn.dataset.invr === 'unpaid') {
+        if (btn.dataset.invr === 'unpaid') {
           btn.className = `inv-qr-btn px-2.5 py-1 rounded-lg border text-xs font-bold transition ${
             isActive ? 'bg-rose-600 border-rose-600 text-white shadow-sm' : 'bg-rose-50 border-rose-200 hover:bg-rose-100 text-rose-700'
           }`;
@@ -10556,20 +10359,12 @@
           }`;
         }
       });
-      syncInvoiceSinceLastButton(cid, activeRange);
     }
 
     window.setInvoiceQuickRange = function(range) {
       const today = getDateStr(0);
-      const cid = document.getElementById('inv-customer')?.value || state.invCustomerId || '';
       state.invOnlyUnpaid = range === 'unpaid';
-      if (range === 'since_last') {
-        const c = state.customers.find(x => x.id === cid);
-        if (c && c.lastInvoiceToDate) {
-          document.getElementById('inv-from').value = addDaysToDateStr(c.lastInvoiceToDate, 1);
-          document.getElementById('inv-to').value = '';
-        }
-      } else if (range === 'today') {
+      if (range === 'today') {
         document.getElementById('inv-from').value = today;
         document.getElementById('inv-to').value = today;
       } else if (range === 'week') {
@@ -10602,141 +10397,11 @@
     };
 
     window.onInvoiceFilterChange = function() {
-      const prevCid = state.invCustomerId;
-      const newCid = document.getElementById('inv-customer')?.value || '';
-      state.invCustomerId = newCid;
-      syncInvoiceSinceLastButton(newCid);
-
-      if (prevCid && newCid && prevCid !== newCid) {
-        const c = state.customers.find(x => x.id === newCid);
-        if (c?.lastInvoiceToDate && state.salesOrders.some(o => o.customerId === newCid && o.status !== 'dat_hang' && o.date > c.lastInvoiceToDate)) {
-          setInvoiceQuickRange('since_last');
-          return;
-        }
-      }
-
+      state.invCustomerId = document.getElementById('inv-customer')?.value || '';
       const candidates = getInvoiceCandidateOrders();
       state.invSelectedOrderIds = candidates.map(o => o.id);
       renderInvoiceOrderChecks();
       renderSalesInvoicePreview();
-    };
-
-    function computeSalesInvoiceStatement(c, selected, fromDate, toDate) {
-      const dates = selected.map(o => o.date).sort();
-      const minDate = dates[0];
-      const maxDate = dates[dates.length - 1];
-      const cutoffDate = (toDate && toDate >= maxDate) ? toDate : maxDate;
-      const selectedIdSet = new Set(selected.map(o => o.id));
-
-      const debtStats = getCustomerDebtStats(c.id);
-      const totalDebtNow = debtStats.totalDebt;
-
-      const custDelivered = state.salesOrders.filter(o => o.customerId === c.id && o.status !== 'dat_hang');
-      const custPayments = state.customerPayments.filter(p => p.customerId === c.id);
-
-      const afterOrders = custDelivered.filter(o => !selectedIdSet.has(o.id) && o.date > cutoffDate);
-      const afterOrdersRecv = afterOrders.reduce((s, o) => s + (Number(o.customerReceivable) || 0), 0);
-      const hasPaymentsAfterCutoff = custPayments.some(p => p.date && p.date > cutoffDate);
-      const isHistoricalCutoff = afterOrders.length > 0 || (Boolean(toDate) && hasPaymentsAfterCutoff);
-
-      const afterPayments = isHistoricalCutoff
-        ? custPayments.filter(p => p.date && p.date > cutoffDate)
-        : [];
-      const afterPayIdSet = new Set(afterPayments.map(p => p.id));
-      const afterPaymentsSum = afterPayments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-
-      const debtAtCutoff = totalDebtNow - afterOrdersRecv + afterPaymentsSum;
-
-      const periodStart = (fromDate && fromDate <= minDate) ? fromDate : minDate;
-      const usePrevCutoff = Boolean(c.lastInvoiceToDate && minDate > c.lastInvoiceToDate);
-      const hasUncheckedInPeriod = custDelivered.some(o =>
-        !selectedIdSet.has(o.id) && o.date >= periodStart && o.date <= cutoffDate
-      );
-      const periodPayments = custPayments
-        .filter(p => {
-          if (afterPayIdSet.has(p.id)) return false;
-          if (usePrevCutoff) {
-            return (p.date && p.date > c.lastInvoiceToDate) ||
-              (Number(c.lastInvoiceClosedAt) > 0 && (Number(p.createdAt) || 0) > Number(c.lastInvoiceClosedAt));
-          }
-          return (p.date && p.date >= periodStart) ||
-            (p.allocations || []).some(a => selectedIdSet.has(a.orderId));
-        })
-        .slice()
-        .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0));
-
-      const periodPaySum = periodPayments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-      const totalReceivable = selected.reduce((s, o) => s + (Number(o.customerReceivable) || 0), 0);
-      const prevDebt = debtAtCutoff - totalReceivable + periodPaySum;
-
-      return {
-        minDate,
-        maxDate,
-        cutoffDate,
-        isHistoricalCutoff,
-        usePrevCutoff,
-        hasUncheckedInPeriod,
-        prevDebt,
-        totalReceivable,
-        periodPayments,
-        periodPaySum,
-        debtAtCutoff,
-        afterOrders,
-        afterOrdersRecv,
-        afterPayments,
-        afterPaymentsSum,
-        totalDebtNow
-      };
-    }
-
-    window.saveCustomerInvoiceCutoff = async function() {
-      const cid = document.getElementById('inv-customer')?.value || '';
-      const c = state.customers.find(x => x.id === cid);
-      if (!c) return;
-      const selected = getInvoiceCandidateOrders().filter(o => state.invSelectedOrderIds.includes(o.id));
-      if (selected.length === 0) {
-        showToast('Hãy chọn ít nhất 1 chuyến hàng trước khi chốt mốc kỳ hóa đơn!', 'error');
-        return;
-      }
-      const fromDate = document.getElementById('inv-from')?.value || '';
-      const toDate = document.getElementById('inv-to')?.value || '';
-      const stmt = computeSalesInvoiceStatement(c, selected, fromDate, toDate);
-      const nextFrom = addDaysToDateStr(stmt.cutoffDate, 1);
-
-      await withActionLock('save_inv_cutoff_' + cid, 'btn-inv-save-cutoff', async () => {
-        const patch = {
-          lastInvoiceToDate: stmt.cutoffDate,
-          lastInvoiceClosedAt: Date.now(),
-          lastInvoiceDebtSnapshot: stmt.debtAtCutoff
-        };
-        await dbUpdate('customers', c.id, patch);
-        const cNow = state.customers.find(x => x.id === c.id);
-        if (cNow) Object.assign(cNow, patch);
-        syncInvoiceSinceLastButton(c.id);
-        renderSalesInvoicePreview();
-        const snapLabel = stmt.debtAtCutoff < 0 ? `Khách trả dư ${fmtMoney(-stmt.debtAtCutoff)}` : `Nợ ${fmtMoney(stmt.debtAtCutoff)}`;
-        showToast(`Đã chốt kỳ đến ${fmtDateVN(stmt.cutoffDate)} (${snapLabel})! Kỳ sau sẽ tự bắt đầu từ ${fmtDateVN(nextFrom)}.`);
-      });
-    };
-
-    window.clearCustomerInvoiceCutoff = async function() {
-      const cid = document.getElementById('inv-customer')?.value || '';
-      const c = state.customers.find(x => x.id === cid);
-      if (!c || !c.lastInvoiceToDate) return;
-      const ok = await showConfirm(
-        'Xóa mốc chốt kỳ hóa đơn trước?',
-        `Xóa mốc đã chốt đến ${fmtDateVN(c.lastInvoiceToDate)} của ${c.name} (không ảnh hưởng đến đơn hàng hay công nợ).`
-      );
-      if (!ok) return;
-      await withActionLock('clear_inv_cutoff_' + cid, 'btn-inv-clear-cutoff', async () => {
-        const patch = { lastInvoiceToDate: '', lastInvoiceClosedAt: 0, lastInvoiceDebtSnapshot: 0 };
-        await dbUpdate('customers', c.id, patch);
-        const cNow = state.customers.find(x => x.id === c.id);
-        if (cNow) Object.assign(cNow, patch);
-        syncInvoiceSinceLastButton(c.id);
-        renderSalesInvoicePreview();
-        showToast('Đã xóa mốc chốt kỳ hóa đơn!', 'info');
-      });
     };
 
     window.toggleInvoiceOrder = function(orderId) {
@@ -10791,102 +10456,42 @@
       const c = getInvoiceCustomerObj(cid, selected);
       const area = document.getElementById('sales-invoice-print');
 
-      const collectBtn = document.getElementById('btn-inv-collect-debt');
-      const histBtn = document.getElementById('btn-inv-cust-history');
-      const cutoffBar = document.getElementById('inv-cutoff-bar');
-      const cutoffInfo = document.getElementById('inv-cutoff-info');
-      const saveCutoffBtn = document.getElementById('btn-inv-save-cutoff');
-      const saveCutoffLbl = document.getElementById('inv-save-cutoff-label');
-      const clearCutoffBtn = document.getElementById('btn-inv-clear-cutoff');
-      const histNotice = document.getElementById('inv-historical-notice');
-
-      const liveCust = cid ? state.customers.find(x => x.id === cid) : null;
-      const liveCustDebt = cid ? getCustomerDebtStats(cid).totalDebt : 0;
-      const liveCustHasPay = Boolean(cid && state.customerPayments.some(p => p.customerId === cid));
-      if (collectBtn) collectBtn.classList.toggle('hidden', !(liveCust && liveCustDebt > 0));
-      if (histBtn) histBtn.classList.toggle('hidden', !liveCustHasPay);
-      syncInvoiceSinceLastButton(cid);
-
       if (!c || selected.length === 0) {
-        if (cutoffBar) {
-          if (liveCust && liveCust.lastInvoiceToDate) {
-            cutoffBar.classList.remove('hidden');
-            if (cutoffInfo) {
-              const snapVal = Number(liveCust.lastInvoiceDebtSnapshot) || 0;
-              const snapTxt = snapVal !== 0 ? (snapVal < 0 ? ` (Khách dư: ${fmtMoney(-snapVal)})` : ` (Nợ chốt: ${fmtMoney(snapVal)})`) : '';
-              cutoffInfo.innerHTML = `Mốc kỳ trước: đã chốt đến <b>${fmtDateVN(liveCust.lastInvoiceToDate)}</b>${snapTxt} • Chưa có đơn mới trong khoảng lọc này.`;
-            }
-            if (saveCutoffBtn) saveCutoffBtn.classList.add('hidden');
-            if (clearCutoffBtn) clearCutoffBtn.classList.remove('hidden');
-          } else {
-            cutoffBar.classList.add('hidden');
-          }
-        }
-        if (histNotice) histNotice.classList.add('hidden');
         area.innerHTML = `<p class="text-center text-sm text-slate-400 py-8 font-semibold">Hãy tích chọn ít nhất 1 chuyến hàng ở phía trên để tạo hóa đơn.</p>`;
         return;
       }
 
       const showGroupProd = document.getElementById('inv-opt-group-prod')?.checked;
       const showDebt = document.getElementById('inv-opt-debt')?.checked;
-      const showPayments = document.getElementById('inv-opt-payments')?.checked;
       const cfg = state.salesConfig;
 
-      const fromDate = document.getElementById('inv-from')?.value || '';
-      const toDate = document.getElementById('inv-to')?.value || '';
-      const stmt = computeSalesInvoiceStatement(c, selected, fromDate, toDate);
+      const dates = selected.map(o => o.date).sort();
+      const periodText = dates[0] === dates[dates.length - 1]
+        ? `Ngày ${fmtDateVN(dates[0])}`
+        : `Từ ${fmtDateVN(dates[0])} đến ${fmtDateVN(dates[dates.length - 1])} (${selected.length} chuyến)`;
 
-      if (cutoffBar) {
-        if (liveCust) {
-          cutoffBar.classList.remove('hidden');
-          const nextAfterThis = addDaysToDateStr(stmt.cutoffDate, 1);
-          if (cutoffInfo) {
-            const snapVal = Number(liveCust.lastInvoiceDebtSnapshot) || 0;
-            const snapTxt = snapVal !== 0 ? (snapVal < 0 ? ` (Dư ${fmtMoney(-snapVal)})` : ` (Nợ ${fmtMoney(snapVal)})`) : '';
-            cutoffInfo.innerHTML = liveCust.lastInvoiceToDate
-              ? `Mốc kỳ trước: <b>đến ${fmtDateVN(liveCust.lastInvoiceToDate)}</b>${snapTxt} • Bấm <b>Chốt mốc</b> sau khi gửi để kỳ sau tự lọc từ <b>${fmtShortDate(nextAfterThis)}</b>.`
-              : `Gửi hóa đơn này xong, bấm <b>Chốt mốc kỳ này</b> để lần sau hệ thống tự tách kỳ mới từ <b>${fmtShortDate(nextAfterThis)}</b>.`;
-          }
-          if (saveCutoffBtn) saveCutoffBtn.classList.remove('hidden');
-          if (saveCutoffLbl) saveCutoffLbl.textContent = `Chốt mốc đến ${fmtShortDate(stmt.cutoffDate)}`;
-          if (clearCutoffBtn) clearCutoffBtn.classList.toggle('hidden', !liveCust.lastInvoiceToDate);
-        } else {
-          cutoffBar.classList.add('hidden');
-        }
-      }
-
-      if (histNotice) {
-        if (stmt.isHistoricalCutoff) {
-          const parts = [];
-          if (stmt.afterOrders.length > 0) parts.push(`${stmt.afterOrders.length} chuyến mới (${fmtMoney(stmt.afterOrdersRecv)})`);
-          if (stmt.afterPayments.length > 0) parts.push(`${stmt.afterPayments.length} đợt CK (${fmtMoney(stmt.afterPaymentsSum)})`);
-          const cutoffBalTxt = stmt.debtAtCutoff < 0 ? `khách trả dư ${fmtMoney(-stmt.debtAtCutoff)}` : fmtMoney(stmt.debtAtCutoff);
-          histNotice.textContent = `Đang chốt công nợ riêng đến hết ngày ${fmtDateVN(stmt.cutoffDate)} (${cutoffBalTxt}). Chưa gộp ${parts.join(' và ')} phát sinh sau ngày này — tổng nợ thực tế hiện tại là ${fmtMoney(stmt.totalDebtNow)}.`;
-          histNotice.classList.remove('hidden');
-        } else {
-          histNotice.classList.add('hidden');
-        }
-      }
-
-      const periodText = stmt.minDate === stmt.cutoffDate
-        ? `Ngày ${fmtDateVN(stmt.minDate)}`
-        : `Từ ${fmtDateVN(stmt.minDate)} đến ${fmtDateVN(stmt.cutoffDate)} (${selected.length} chuyến)`;
-
-      let totalBags = 0, totalKg = 0, totalGoods = 0, totalShipCust = 0;
+      let totalBags = 0, totalKg = 0, totalGoods = 0, totalShipCust = 0, totalReceivable = 0, totalPaidSelected = 0;
       const prodAgg = {};
 
       for (const o of selected) {
         totalBags += getOrderTotalBags(o);
-        totalKg = roundKg(totalKg + (Number(o.totalKg) || 0));
+        totalKg += Number(o.totalKg) || 0;
         totalGoods += Number(o.goodsTotal) || 0;
         if (o.shippingPayer === 'khach') totalShipCust += Number(o.shippingFee) || 0;
+        const oRecv = Number(o.customerReceivable) || 0;
+        totalReceivable += oRecv;
+        totalPaidSelected += o.status === 'da_thu' ? oRecv : Math.min(oRecv, Math.max(0, Number(o.paidAmount) || 0));
         for (const it of (o.items || [])) {
           if (!prodAgg[it.productKey]) prodAgg[it.productKey] = { name: it.productName, bags: 0, kg: 0, amount: 0 };
           prodAgg[it.productKey].bags += getItemTotalBags(it);
-          prodAgg[it.productKey].kg = roundKg(prodAgg[it.productKey].kg + (Number(it.totalKg) || 0));
+          prodAgg[it.productKey].kg += Number(it.totalKg) || 0;
           prodAgg[it.productKey].amount += Number(it.subtotal) || 0;
         }
       }
+
+      const debtStats = getCustomerDebtStats(c.id);
+      const selectedUnpaid = selected.reduce((s, o) => s + (o.status === 'cho_thu' ? Math.max(0, (Number(o.customerReceivable) || 0) - (Number(o.paidAmount) || 0)) : 0), 0);
+      const otherDebt = Math.max(0, debtStats.totalDebt - selectedUnpaid);
 
       const tripRows = selected.map((o, idx) => {
         const itemsTxt = (o.items || []).map(it =>
@@ -10895,46 +10500,14 @@
         const shipTxt = o.shippingPayer === 'khach' && o.shippingFee > 0
           ? fmtMoney(o.shippingFee)
           : (o.shippingPayer === 'khach_tu_tra' ? '<span class="text-slate-500">0đ (tự trả xe)</span>' : '0đ');
-        const paidStatusHtml = stmt.isHistoricalCutoff
-          ? ''
-          : (o.status === 'da_thu'
-              ? '<div class="text-[10px] font-semibold text-emerald-700">✓ Đã thu xong</div>'
-              : ((Number(o.paidAmount) || 0) > 0
-                  ? `<div class="text-[10px] font-semibold text-amber-700">Đã gối: ${fmtMoney(o.paidAmount)}</div>`
-                  : ''));
         return `
           <tr class="border-b border-slate-200 align-top">
             <td class="py-2 pr-2 font-bold text-slate-700 whitespace-nowrap">${idx + 1}. ${fmtDateVN(o.date)}${o.vehicleName ? `<div class="text-[11px] font-normal text-slate-500">Xe: ${escapeHtml(o.vehicleName)}</div>` : ''}</td>
             <td class="py-2 pr-2 text-xs space-y-0.5">${itemsTxt}</td>
             <td class="py-2 pr-2 text-right whitespace-nowrap text-xs">${shipTxt}</td>
-            <td class="py-2 text-right font-extrabold whitespace-nowrap">${fmtMoney(o.customerReceivable)}${paidStatusHtml}</td>
+            <td class="py-2 text-right font-extrabold whitespace-nowrap">${fmtMoney(o.customerReceivable)}</td>
           </tr>`;
       }).join('');
-
-      const paymentHistoryHtml = (showPayments && stmt.periodPayments.length > 0) ? `
-        <div class="print-avoid-break">
-          <h4 class="text-xs font-extrabold uppercase text-slate-600 mb-1.5">Các đợt khách đã chuyển khoản / thanh toán</h4>
-          <table class="w-full text-left text-xs">
-            <thead class="bg-emerald-50 text-emerald-900 uppercase text-[11px]">
-              <tr>
-                <th class="py-1.5 px-2">Ngày</th>
-                <th class="py-1.5 px-2">Nội dung</th>
-                <th class="py-1.5 px-2 text-right">Đã trả</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${stmt.periodPayments.map(p => {
-                const mLbl = p.method === 'chuyen_khoan' ? 'CK' : 'Tiền mặt';
-                return `
-                  <tr class="border-b border-slate-100">
-                    <td class="py-1.5 px-2 font-bold whitespace-nowrap">${fmtDateVN(p.date)} <span class="text-slate-400 font-normal">(${mLbl})</span></td>
-                    <td class="py-1.5 px-2 text-slate-600">${escapeHtml(p.note || 'Thanh toán gối đầu')}</td>
-                    <td class="py-1.5 px-2 text-right font-extrabold text-emerald-700 whitespace-nowrap">- ${fmtMoney(p.amount)}</td>
-                  </tr>`;
-              }).join('')}
-            </tbody>
-          </table>
-        </div>` : '';
 
       const prodRows = Object.values(prodAgg).map(p => `
         <tr class="border-b border-slate-100">
@@ -10943,21 +10516,6 @@
           <td class="py-1.5 text-right font-bold">${fmtKg(p.kg)} kg</td>
           <td class="py-1.5 text-right font-extrabold">${fmtMoney(p.amount)}</td>
         </tr>`).join('');
-
-      const prevDebtLabel = stmt.prevDebt < 0
-        ? 'Tiền khách trả dư kỳ trước chuyển sang:'
-        : (stmt.hasUncheckedInPeriod
-            ? 'Nợ cũ / chuyến chưa chọn còn gối:'
-            : (stmt.usePrevCutoff
-                ? `Nợ cũ kỳ trước chuyển sang (đến ${fmtShortDate(c.lastInvoiceToDate)}):`
-                : 'Nợ cũ kỳ trước chuyển sang:'));
-      const totalDebtLabel = stmt.debtAtCutoff < 0
-        ? (stmt.isHistoricalCutoff
-            ? `KHÁCH TRẢ DƯ / GỐI TRƯỚC ĐẾN ${fmtDateVN(stmt.cutoffDate)}:`
-            : 'KHÁCH TRẢ DƯ / GỐI TRƯỚC:')
-        : (stmt.isHistoricalCutoff
-            ? `TỔNG CÔNG NỢ ĐẾN ${fmtDateVN(stmt.cutoffDate)}:`
-            : 'TỔNG CÔNG NỢ HIỆN TẠI CẦN THANH TOÁN:');
 
       area.innerHTML = `
         <div class="text-center border-b-2 border-slate-800 pb-3 space-y-0.5">
@@ -11007,19 +10565,17 @@
             </table>
           </div>` : ''}
 
-        ${paymentHistoryHtml}
-
         <div class="print-avoid-break space-y-3">
           <div class="border-t-2 border-slate-800 pt-3 space-y-1 text-sm">
             <div class="flex justify-between text-xs"><span class="text-slate-600">Tổng tiền hàng:</span><span class="font-bold">${fmtMoney(totalGoods)}</span></div>
             ${totalShipCust > 0 ? `<div class="flex justify-between text-xs"><span class="text-slate-600">Tổng phí xe (khách trả):</span><span class="font-bold">${fmtMoney(totalShipCust)}</span></div>` : ''}
-            <div class="flex justify-between font-black text-base pt-1"><span>TỔNG HÓA ĐƠN NÀY:</span><span>${fmtMoney(stmt.totalReceivable)}</span></div>
+            <div class="flex justify-between font-black text-base pt-1"><span>TỔNG HÓA ĐƠN NÀY:</span><span>${fmtMoney(totalReceivable)}</span></div>
             ${showDebt ? `
               <div class="pt-2 mt-2 border-t border-dashed border-slate-300 space-y-1 text-xs">
-                <div class="flex justify-between ${stmt.prevDebt < 0 ? 'text-emerald-700' : 'text-slate-600'}"><span>${prevDebtLabel}</span><span class="font-bold ${stmt.prevDebt < 0 ? 'text-emerald-700' : 'text-slate-800'}">${stmt.prevDebt < 0 ? `- ${fmtMoney(-stmt.prevDebt)}` : fmtMoney(stmt.prevDebt)}</span></div>
-                <div class="flex justify-between text-slate-600"><span>Phát sinh hóa đơn này:</span><span class="font-bold text-slate-800">+ ${fmtMoney(stmt.totalReceivable)}</span></div>
-                ${stmt.periodPaySum > 0 ? `<div class="flex justify-between text-emerald-700"><span>Đã thanh toán / CK (${stmt.periodPayments.length} đợt):</span><span class="font-bold">- ${fmtMoney(stmt.periodPaySum)}</span></div>` : ''}
-                <div class="flex justify-between font-black text-base ${stmt.debtAtCutoff <= 0 ? 'text-emerald-700' : 'text-rose-700'} pt-1 border-t border-slate-200"><span>${totalDebtLabel}</span><span>${fmtMoney(Math.abs(stmt.debtAtCutoff))}</span></div>
+                <div class="flex justify-between text-slate-600"><span>Nợ cũ / chuyến khác còn gối:</span><span class="font-bold text-slate-800">${fmtMoney(otherDebt)}</span></div>
+                <div class="flex justify-between text-slate-600"><span>Phát sinh hóa đơn này:</span><span class="font-bold text-slate-800">+ ${fmtMoney(totalReceivable)}</span></div>
+                ${totalPaidSelected > 0 ? `<div class="flex justify-between text-emerald-700"><span>Đã thanh toán (trên hóa đơn này):</span><span class="font-bold">- ${fmtMoney(totalPaidSelected)}</span></div>` : ''}
+                <div class="flex justify-between font-black text-base text-rose-700 pt-1 border-t border-slate-200"><span>TỔNG CÔNG NỢ CẦN THANH TOÁN:</span><span>${fmtMoney(debtStats.totalDebt)}</span></div>
               </div>` : ''}
           </div>
 
@@ -11028,18 +10584,6 @@
         </div>
       `;
     }
-
-    window.openCustPayFromInvoice = function() {
-      const cid = document.getElementById('inv-customer')?.value || '';
-      if (!cid) return;
-      openCustPayModal(cid, null, 'goi_dau');
-    };
-
-    window.openCustHistoryFromInvoice = function() {
-      const cid = document.getElementById('inv-customer')?.value || '';
-      if (!cid) return;
-      openCustHistoryModal(cid);
-    };
 
     window.copySalesInvoiceZalo = async function() {
       const cid = document.getElementById('inv-customer')?.value || '';
@@ -11052,14 +10596,11 @@
 
       const showGroupProd = document.getElementById('inv-opt-group-prod')?.checked;
       const showDebt = document.getElementById('inv-opt-debt')?.checked;
-      const showPayments = document.getElementById('inv-opt-payments')?.checked;
       const cfg = state.salesConfig;
-      const fromDate = document.getElementById('inv-from')?.value || '';
-      const toDate = document.getElementById('inv-to')?.value || '';
-      const stmt = computeSalesInvoiceStatement(c, selected, fromDate, toDate);
-      const periodText = stmt.minDate === stmt.cutoffDate
-        ? `Ngày ${fmtDateVN(stmt.minDate)}`
-        : `${fmtDateVN(stmt.minDate)} - ${fmtDateVN(stmt.cutoffDate)} (${selected.length} chuyến)`;
+      const dates = selected.map(o => o.date).sort();
+      const periodText = dates[0] === dates[dates.length - 1]
+        ? `Ngày ${fmtDateVN(dates[0])}`
+        : `${fmtDateVN(dates[0])} - ${fmtDateVN(dates[dates.length - 1])} (${selected.length} chuyến)`;
 
       const lines = [
         `HÓA ĐƠN GIAO HÀNG - ${cfg.shopName || 'KHO CỦ SEN TƯƠI'}`,
@@ -11068,19 +10609,22 @@
         '========================'
       ];
 
-      let totalGoods = 0, totalShipCust = 0, totalKg = 0;
+      let totalGoods = 0, totalShipCust = 0, totalReceivable = 0, totalPaidSelected = 0, totalKg = 0;
       const prodAgg = {};
 
       for (const o of selected) {
         totalGoods += Number(o.goodsTotal) || 0;
         if (o.shippingPayer === 'khach') totalShipCust += Number(o.shippingFee) || 0;
-        totalKg = roundKg(totalKg + (Number(o.totalKg) || 0));
+        const oRecv = Number(o.customerReceivable) || 0;
+        totalReceivable += oRecv;
+        totalPaidSelected += o.status === 'da_thu' ? oRecv : Math.min(oRecv, Math.max(0, Number(o.paidAmount) || 0));
+        totalKg += Number(o.totalKg) || 0;
 
         lines.push(`📅 ${fmtDateVN(o.date)}${o.vehicleName ? ` (Xe: ${o.vehicleName})` : ''}:`);
         for (const it of (o.items || [])) {
           lines.push(`  • ${it.productName}: ${formatOrderItemPackText(it)} × ${fmtMoney(it.unitPrice)} = ${fmtMoney(it.subtotal)}`);
           if (!prodAgg[it.productKey]) prodAgg[it.productKey] = { name: it.productName, kg: 0, amount: 0 };
-          prodAgg[it.productKey].kg = roundKg(prodAgg[it.productKey].kg + (Number(it.totalKg) || 0));
+          prodAgg[it.productKey].kg += Number(it.totalKg) || 0;
           prodAgg[it.productKey].amount += Number(it.subtotal) || 0;
         }
         if (o.shippingPayer === 'khach' && o.shippingFee > 0) {
@@ -11102,31 +10646,17 @@
       lines.push('========================');
       lines.push(`Tổng tiền hàng: ${fmtMoney(totalGoods)}`);
       if (totalShipCust > 0) lines.push(`Tổng tiền xe: ${fmtMoney(totalShipCust)}`);
-      lines.push(`=> TỔNG HÓA ĐƠN: ${fmtMoney(stmt.totalReceivable)}`);
-
-      if (showPayments && stmt.periodPayments.length > 0) {
-        lines.push('------------------------');
-        lines.push('CÁC ĐỢT ĐÃ THANH TOÁN / CK:');
-        for (const p of stmt.periodPayments) {
-          const mLbl = p.method === 'chuyen_khoan' ? 'CK' : 'TM';
-          lines.push(`  • ${fmtDateVN(p.date)} (${mLbl}): -${fmtMoney(p.amount)}${p.note ? ` — ${p.note}` : ''}`);
-        }
-      }
+      lines.push(`=> TỔNG HÓA ĐƠN: ${fmtMoney(totalReceivable)}`);
 
       if (showDebt) {
-        const zPrevLabel = stmt.prevDebt < 0
-          ? 'Tiền khách trả dư kỳ trước chuyển sang'
-          : (stmt.hasUncheckedInPeriod
-              ? 'Nợ cũ / chuyến chưa chọn còn gối'
-              : (stmt.usePrevCutoff ? `Nợ cũ kỳ trước (đến ${fmtShortDate(c.lastInvoiceToDate)})` : 'Nợ cũ kỳ trước chuyển sang'));
-        const zTotalLabel = stmt.debtAtCutoff < 0
-          ? (stmt.isHistoricalCutoff ? `KHÁCH TRẢ DƯ ĐẾN ${fmtDateVN(stmt.cutoffDate)}` : 'KHÁCH TRẢ DƯ / GỐI TRƯỚC')
-          : (stmt.isHistoricalCutoff ? `TỔNG CÔNG NỢ ĐẾN ${fmtDateVN(stmt.cutoffDate)}` : 'TỔNG CÔNG NỢ HIỆN TẠI');
+        const debtStats = getCustomerDebtStats(c.id);
+        const selectedUnpaid = selected.reduce((s, o) => s + (o.status === 'cho_thu' ? Math.max(0, (Number(o.customerReceivable) || 0) - (Number(o.paidAmount) || 0)) : 0), 0);
+        const otherDebt = Math.max(0, debtStats.totalDebt - selectedUnpaid);
         lines.push('------------------------');
-        lines.push(`${zPrevLabel}: ${stmt.prevDebt < 0 ? `-${fmtMoney(-stmt.prevDebt)}` : fmtMoney(stmt.prevDebt)}`);
-        lines.push(`Phát sinh hóa đơn này: +${fmtMoney(stmt.totalReceivable)}`);
-        if (stmt.periodPaySum > 0) lines.push(`Đã thanh toán / CK (${stmt.periodPayments.length} đợt): -${fmtMoney(stmt.periodPaySum)}`);
-        lines.push(`=> ${zTotalLabel}: ${fmtMoney(Math.abs(stmt.debtAtCutoff))}`);
+        lines.push(`Nợ cũ / chuyến khác còn gối: ${fmtMoney(otherDebt)}`);
+        lines.push(`Phát sinh hóa đơn này: +${fmtMoney(totalReceivable)}`);
+        if (totalPaidSelected > 0) lines.push(`Đã thanh toán (hóa đơn này): -${fmtMoney(totalPaidSelected)}`);
+        lines.push(`=> TỔNG CÔNG NỢ CẦN THANH TOÁN: ${fmtMoney(debtStats.totalDebt)}`);
       }
       if (cfg.bankInfo) lines.push(`CK: ${cfg.bankInfo}`);
       const invNote = (document.getElementById('inv-custom-note')?.value || '').trim();
@@ -11156,7 +10686,7 @@
       let totalBags = 0, totalKg = 0;
       for (const o of selected) {
         totalBags += getOrderTotalBags(o);
-        totalKg = roundKg(totalKg + (Number(o.totalKg) || 0));
+        totalKg += Number(o.totalKg) || 0;
         lines.push(`📅 ${fmtDateVN(o.date)}${o.vehicleName ? ` • Xe: ${o.vehicleName}` : ''}:`);
         for (const it of (o.items || [])) {
           lines.push(`  • ${it.productName}: ${formatOrderItemPackText(it)}`);
@@ -11777,7 +11307,7 @@
       const vName = getCanonicalVehicleName(key === '__none__' ? '' : key);
       state.vehHistoryKey = key;
       state.vehHistoryName = vName;
-      renderVehHistoryContent(key);
+      renderVehHistoryContent(key, vName);
       openModal('modal-veh-history');
     };
 
@@ -11996,7 +11526,7 @@
       let totalBags = 0, totalKg = 0, totalPayable = 0, totalPaidSel = 0, totalSelfPaid = 0;
       const rowsHtml = selected.map((o, idx) => {
         totalBags += getOrderTotalBags(o);
-        totalKg = roundKg(totalKg + (Number(o.totalKg) || 0));
+        totalKg += Number(o.totalKg) || 0;
         const owes = isWarehouseOwesCarrier(o);
         const isSelfPaid = o.shippingPayer === 'khach_tu_tra';
         const fee = Number(o.shippingFee) || 0;
@@ -12100,7 +11630,7 @@
       for (const o of selected) {
         const oBags = getOrderTotalBags(o);
         totalBags += oBags;
-        totalKg = roundKg(totalKg + (Number(o.totalKg) || 0));
+        totalKg += Number(o.totalKg) || 0;
         const owes = isWarehouseOwesCarrier(o);
         const fee = Number(o.shippingFee) || 0;
         if (owes) {
@@ -12512,7 +12042,7 @@
         if (!vehMap[vKey]) vehMap[vKey] = { key: vKey, name: vName, trips: 0, bags: 0, kg: 0, shipCust: 0, shipOwn: 0, shipSelf: 0 };
         vehMap[vKey].trips++;
         vehMap[vKey].bags += getOrderTotalBags(o);
-        vehMap[vKey].kg = roundKg(vehMap[vKey].kg + (Number(o.totalKg) || 0));
+        vehMap[vKey].kg += Number(o.totalKg) || 0;
         if (o.shippingPayer === 'khach') vehMap[vKey].shipCust += Number(o.shippingFee) || 0;
         else if (o.shippingPayer === 'nha') vehMap[vKey].shipOwn += Number(o.shippingFee) || 0;
         else vehMap[vKey].shipSelf += Number(o.shippingFee) || 0;
@@ -12544,7 +12074,7 @@
             const curDebt = getScopedVehDebt(v.key);
             const totalVehDebt = getVehicleDebtStats(v.key).totalDebt;
             const payablePeriod = v.shipCust + v.shipOwn;
-            totTrips += v.trips; totBags += v.bags; totKg = roundKg(totKg + v.kg);
+            totTrips += v.trips; totBags += v.bags; totKg += v.kg;
             totCust += v.shipCust; totOwn += v.shipOwn; totSelf += v.shipSelf; totNowDebt += curDebt;
             const encKey = encodeURIComponent(v.key);
             return `
@@ -12765,9 +12295,8 @@
           closeSoloWorkerDropdown(true);
           return;
         }
-        // Đóng modal trên cùng trước đúng thứ bậc z-index (z-58 → z-56 → z-55 → z-50)
-        const topPriorityModals = ['modal-ios-print', 'modal-cust-pay', 'modal-cust-history', 'modal-vehicle'];
-        const orderedModals = [...topPriorityModals, ...ALL_MODAL_IDS.filter(id => id !== 'modal-confirm' && !topPriorityModals.includes(id))];
+        // Đóng modal trên cùng trước (ưu tiên modal-ios-print z-58 và modal-vehicle z-55 trước các modal z-50)
+        const orderedModals = ['modal-ios-print', 'modal-vehicle', ...ALL_MODAL_IDS.filter(id => id !== 'modal-confirm' && id !== 'modal-vehicle' && id !== 'modal-ios-print')];
         for (const id of orderedModals) {
           const el = document.getElementById(id);
           if (el && !el.classList.contains('hidden')) {
