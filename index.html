@@ -336,14 +336,17 @@
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-xs font-bold text-slate-500 uppercase">Tổng Nhân Công</p>
           <p id="stat-total-workers" class="text-2xl font-black text-slate-800 mt-1">0 người</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-bold text-slate-500 uppercase">Đang Có Nợ</p>
-          <p id="stat-debt-workers" class="text-2xl font-black text-amber-600 mt-1">0 người</p>
+          <p id="stat-workers-breakdown" class="text-[11px] font-semibold text-slate-500 mt-0.5">0 sạch sổ</p>
         </div>
         <div class="bg-rose-50 p-4 rounded-2xl border border-rose-200 shadow-sm">
-          <p class="text-xs font-bold text-rose-700 uppercase">Tổng Dư Nợ Toàn Kho</p>
+          <p class="text-xs font-bold text-rose-700 uppercase">Thợ Đang Nợ Kho</p>
           <p id="stat-total-debt" class="text-2xl font-black text-rose-700 mt-1">0đ</p>
+          <p id="stat-debt-workers" class="text-[11px] font-bold text-rose-600 mt-0.5">0 người đang nợ</p>
+        </div>
+        <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-200 shadow-sm">
+          <p class="text-xs font-bold text-indigo-700 uppercase">Kho Giữ Tiền Lẻ (Nợ Thợ)</p>
+          <p id="stat-total-change-held" class="text-2xl font-black text-indigo-700 mt-1">0đ</p>
+          <p id="stat-change-workers" class="text-[11px] font-bold text-indigo-600 mt-0.5">0 người gửi tiền lẻ</p>
         </div>
       </div>
 
@@ -817,6 +820,7 @@
             <div class="flex justify-between text-xs"><span class="text-slate-300">Khách mua còn nợ:</span><b id="rec-debt-cust" class="text-emerald-300">0đ</b></div>
             <div class="flex justify-between text-xs"><span class="text-slate-300">Thợ đào còn nợ (Ứng):</span><b id="rec-debt-worker" class="text-sky-300">0đ</b></div>
             <div class="flex justify-between text-xs pt-1 border-t border-white/15"><span class="text-slate-200 font-bold">Tiền công đào chờ trả:</span><b id="rec-pending-worker" class="text-amber-300">0đ</b></div>
+            <div class="flex justify-between text-xs"><span class="text-slate-200 font-bold">Tiền lẻ đang giữ của thợ:</span><b id="rec-worker-change-held" class="text-indigo-300">0đ</b></div>
             <div class="flex justify-between text-xs"><span class="text-slate-200 font-bold">Cước xe còn nợ nhà xe:</span><b id="rec-debt-veh" class="text-rose-300">0đ</b></div>
           </div>
         </div>
@@ -1248,7 +1252,7 @@
         <div id="pay-summary-card" class="p-3 rounded-2xl bg-emerald-900 text-white space-y-1">
           <div class="flex justify-between text-[11px] sm:text-xs text-emerald-200">
             <span>Tổng công: <b id="pay-sum-gross" class="text-white">0đ</b></span>
-            <span class="text-amber-300">Trừ nợ: <b id="pay-sum-deduct">- 0đ</b></span>
+            <span id="pay-sum-adj-wrap" class="text-amber-300"><span id="pay-sum-adj-label">Điều chỉnh:</span> <b id="pay-sum-deduct">0đ</b></span>
           </div>
           <div class="pt-1 border-t border-emerald-700 flex justify-between items-center">
             <span class="text-xs font-extrabold uppercase text-emerald-200">TIỀN MẶT THỰC TRẢ:</span>
@@ -1318,13 +1322,14 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Số tiền (VNĐ) *</label>
-          <input type="number" inputmode="numeric" id="dtx-amount" required min="1" step="1" placeholder="VD: 500000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-black text-lg text-slate-900" />
-          <div class="flex flex-wrap gap-1.5 mt-2">
+          <input type="number" inputmode="numeric" id="dtx-amount" required min="1" step="1" oninput="updateDebtTxPreview()" placeholder="VD: 500000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-black text-lg text-slate-900" />
+          <div id="dtx-quick-btns" class="flex flex-wrap gap-1.5 mt-2">
             <button type="button" onclick="setInputVal('dtx-amount', 100000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">100k</button>
             <button type="button" onclick="setInputVal('dtx-amount', 200000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">200k</button>
             <button type="button" onclick="setInputVal('dtx-amount', 500000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">500k</button>
             <button type="button" onclick="setInputVal('dtx-amount', 1000000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">1 triệu</button>
           </div>
+          <p id="dtx-preview-hint" class="hidden text-[11px] font-bold mt-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-700"></p>
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Ghi chú</label>
@@ -2239,6 +2244,8 @@
       tareSlip: null,
       paySlips: [],
       payDeductions: {},
+      payInitialDebts: {},
+      payWorkerModes: {},
       receiptSlipId: null,
       reportRange: 'today',
       // Bán hàng
@@ -3427,9 +3434,14 @@
         renderVehPayOrdersChecklist();
         updateVehPayPreview();
       }
+      const dtxModal = document.getElementById('modal-debt-tx');
+      if (dtxModal && !dtxModal.classList.contains('hidden')) {
+        renderDebtTxLiveMeta();
+        updateDebtTxPreview();
+      }
       const vehHistModal = document.getElementById('modal-veh-history');
       if (vehHistModal && !vehHistModal.classList.contains('hidden') && state.vehHistoryKey) {
-        renderVehHistoryContent(state.vehHistoryKey, state.vehHistoryName);
+        renderVehHistoryContent(state.vehHistoryKey);
       }
       const recModal = document.getElementById('modal-receipt');
       if (recModal && !recModal.classList.contains('hidden') && state.receiptSlipId) {
@@ -3437,6 +3449,15 @@
       }
       const vstModal = document.getElementById('modal-veh-statement');
       if (vstModal && !vstModal.classList.contains('hidden')) {
+        const vstSel = document.getElementById('vst-vehicle');
+        if (vstSel) {
+          const carriers = getAllCarrierKeysAndNames();
+          const prevKey = state.vstVehicleKey || vstSel.value;
+          vstSel.innerHTML = carriers.map(c => `<option value="${escapeHtml(c.key)}">${escapeHtml(c.name)}</option>`).join('');
+          if (carriers.some(c => c.key === prevKey)) vstSel.value = prevKey;
+          else if (carriers.length > 0) vstSel.value = carriers[0].key;
+          state.vstVehicleKey = vstSel.value;
+        }
         renderVehStatementChecks();
         renderVehStatementPreview();
       }
@@ -3524,7 +3545,11 @@
       const curRepWk = repWorkerSel.value;
 
       workerSel.innerHTML = state.workers.length
-        ? state.workers.map(w => `<option value="${w.id}">${escapeHtml(w.name)}${w.debt > 0 ? ` (Nợ ${fmtMoney(w.debt)})` : ''}</option>`).join('')
+        ? state.workers.map(w => {
+            const d = Number(w.debt) || 0;
+            const tag = d > 0 ? ` (Nợ ${fmtMoney(d)})` : (d < 0 ? ` (Kho giữ lẻ ${fmtMoney(-d)})` : '');
+            return `<option value="${w.id}">${escapeHtml(w.name)}${tag}</option>`;
+          }).join('')
         : '<option value="">-- Chưa có nhân công --</option>';
       if (curWk && state.workers.some(w => w.id === curWk)) workerSel.value = curWk;
 
@@ -3535,6 +3560,41 @@
 
     function getPondDisplayName(slip) {
       return state.ponds.find(p => p.id === slip.pondId)?.name || slip.pondName || 'Hầm sen';
+    }
+
+    function getWorkerDebtAmount(w) {
+      return Math.max(0, Number(w?.debt) || 0);
+    }
+
+    function getWorkerChangeHeld(w) {
+      return Math.max(0, -(Number(w?.debt) || 0));
+    }
+
+    function formatWorkerBalanceShort(rawDebt) {
+      const d = Math.round(Number(rawDebt) || 0);
+      if (d > 0) return `Nợ kho ${fmtMoney(d)}`;
+      if (d < 0) return `Kho giữ lẻ ${fmtMoney(-d)}`;
+      return '0đ (Sạch sổ)';
+    }
+
+    function getSlipAdjustmentSummary(slip) {
+      let debt = 0, hold = 0, payout = 0;
+      const deds = Array.isArray(slip?.deductions) ? slip.deductions : [];
+      if (deds.length > 0) {
+        for (const d of deds) {
+          const amt = Number(d.amount) || 0;
+          if (amt <= 0) continue;
+          const k = d.kind || 'debt';
+          if (k === 'hold') hold += amt;
+          else if (k === 'payout') payout += amt;
+          else debt += amt;
+        }
+      } else {
+        debt = Number(slip?.totalDeducted) || 0;
+        hold = Number(slip?.totalChangeHeld) || 0;
+        payout = Number(slip?.totalChangePaid) || 0;
+      }
+      return { debt, hold, payout };
     }
 
     function getSlipWorkerNames(slip) {
@@ -3699,7 +3759,13 @@
           } else {
             const totalNetKg = filtered.reduce((sum, s) => sum + (Number(s.cuSenNet) || 0) + (Number(s.senGiongNet) || 0), 0);
             const totalCash = filtered.reduce((sum, s) => sum + (Number(s.finalCashPaid) || 0), 0);
-            const totalDeduct = filtered.reduce((sum, s) => sum + (Number(s.totalDeducted) || 0), 0);
+            let totalDeduct = 0, totalHeld = 0, totalPayout = 0;
+            for (const s of filtered) {
+              const adj = getSlipAdjustmentSummary(s);
+              totalDeduct += adj.debt;
+              totalHeld += adj.hold;
+              totalPayout += adj.payout;
+            }
             summaryBar.innerHTML = `
               <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-bold">
                 <span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 font-extrabold">${filtered.length} phiếu đã trả</span>
@@ -3708,6 +3774,8 @@
               <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-bold">
                 <span class="text-emerald-300">Thực chi: <b class="text-white">${fmtMoney(totalCash)}</b></span>
                 ${totalDeduct > 0 ? `<span class="text-amber-300">Trừ nợ: <b>${fmtMoney(totalDeduct)}</b></span>` : ''}
+                ${totalHeld > 0 ? `<span class="text-indigo-300">Giữ lẻ: <b>${fmtMoney(totalHeld)}</b></span>` : ''}
+                ${totalPayout > 0 ? `<span class="text-sky-300">Trả lẻ cũ: <b>+${fmtMoney(totalPayout)}</b></span>` : ''}
               </div>`;
           }
         } else {
@@ -3786,14 +3854,19 @@
               </button>
             </div>`;
         } else {
-          const deductInfo = s.totalDeducted > 0
-            ? `<span class="text-amber-700 font-bold">Trừ nợ: -${fmtMoney(s.totalDeducted)}</span>`
-            : `<span class="text-slate-400">Không trừ nợ</span>`;
+          const adj = getSlipAdjustmentSummary(s);
+          const adjParts = [];
+          if (adj.debt > 0) adjParts.push(`<span class="text-amber-700 font-bold">Trừ nợ: -${fmtMoney(adj.debt)}</span>`);
+          if (adj.hold > 0) adjParts.push(`<span class="text-indigo-700 font-bold">Giữ lẻ: -${fmtMoney(adj.hold)}</span>`);
+          if (adj.payout > 0) adjParts.push(`<span class="text-sky-700 font-bold">Trả lẻ cũ: +${fmtMoney(adj.payout)}</span>`);
+          const deductInfo = adjParts.length > 0
+            ? `<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">${adjParts.join('<span class="text-slate-300">&bull;</span>')}</div>`
+            : `<span class="text-slate-400">Trả đủ (0đ giữ lẻ)</span>`;
           footerHtml = `
             <div class="pt-2.5 border-t border-slate-100 space-y-2">
-              <div class="flex items-center justify-between text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-1 text-xs">
                 ${deductInfo}
-                <span class="text-emerald-700 font-black text-sm">Thực trả: ${fmtMoney(s.finalCashPaid)}</span>
+                <span class="text-emerald-700 font-black text-sm shrink-0">Thực trả: ${fmtMoney(s.finalCashPaid)}</span>
               </div>
               <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
                 <span>Trả: <b>${fmtDateVN(s.paidDate || s.date)}</b></span>
@@ -4324,6 +4397,8 @@
     function openPayModalDirect(slips) {
       state.paySlips = slips;
       state.payDeductions = {};
+      state.payInitialDebts = {};
+      state.payWorkerModes = {};
 
       const isBatch = slips.length > 1;
       const first = slips[0];
@@ -4362,49 +4437,89 @@
         groupShareBox.classList.add('hidden');
       }
 
-      // Render debt controls for each involved worker
+      // Render 2-way adjustment controls for each involved worker (Trừ nợ / Giữ tiền lẻ / Trả kèm tiền lẻ cũ)
       const debtBox = document.getElementById('pay-debt-section');
       const shareBase = Math.round(totalGross / Math.max(1, involvedIds.length));
 
       debtBox.innerHTML = involvedIds.map(wid => {
         const w = state.workers.find(x => x.id === wid);
         const wName = w ? w.name : 'Nhân công';
-        const debt = Math.max(0, Number(w?.debt) || 0);
-        state.payDeductions[wid] = 0;
+        const rawDebt = Math.round(Number(w?.debt) || 0);
+        const debtOwed = Math.max(0, rawDebt);
+        const changeHeld = Math.max(0, -rawDebt);
 
-        if (debt <= 0) {
-          return `
-            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs">
-              <span class="font-bold text-emerald-900">${escapeHtml(wName)}</span>
-              <span class="font-bold text-emerald-700">Không có nợ — nhận tiền đủ</span>
-            </div>`;
+        state.payDeductions[wid] = 0; // >0: giữ lại (trừ nợ / kho giữ lẻ), <0: trả kèm tiền lẻ cũ cho thợ
+        state.payInitialDebts[wid] = rawDebt;
+        state.payWorkerModes[wid] = 'retain';
+
+        const rem10 = shareBase % 10000;
+        const rem50 = shareBase % 50000;
+        const rem100 = shareBase % 100000;
+        const needUp10 = (10000 - rem10) % 10000;
+        const needUp50 = (50000 - rem50) % 50000;
+        const allDebtCap = Math.min(debtOwed, totalGross);
+
+        const cardTheme = debtOwed > 0
+          ? 'bg-amber-50/80 border-amber-200'
+          : (changeHeld > 0 ? 'bg-indigo-50/70 border-indigo-200' : 'bg-slate-50 border-slate-200');
+        const statusBadge = debtOwed > 0
+          ? `<span class="text-xs font-extrabold text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">Nợ kho: ${fmtMoney(debtOwed)}</span>`
+          : (changeHeld > 0
+              ? `<span class="text-xs font-extrabold text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-full border border-indigo-200">Kho giữ lẻ: ${fmtMoney(changeHeld)}</span>`
+              : `<span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">Sạch sổ (0đ)</span>`);
+
+        const quickBtns = [
+          `<button type="button" onclick="setPayDeduction('${wid}', 0)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100">Trả đủ (0đ)</button>`
+        ];
+
+        if (changeHeld > 0) {
+          quickBtns.push(`<button type="button" onclick="setPayDeduction('${wid}', ${-changeHeld})" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm">Trả kèm hết lẻ (+${fmtMoney(changeHeld)})</button>`);
+          if (needUp10 > 0 && needUp10 < changeHeld) {
+            quickBtns.push(`<button type="button" onclick="setPayDeduction('${wid}', ${-needUp10})" class="px-2.5 py-1.5 rounded-lg bg-white border border-indigo-300 text-xs font-bold text-indigo-800 hover:bg-indigo-100">Bù chẵn 10k (+${fmtMoney(needUp10)})</button>`);
+          }
+          if (needUp50 > 0 && needUp50 < changeHeld && needUp50 !== needUp10) {
+            quickBtns.push(`<button type="button" onclick="setPayDeduction('${wid}', ${-needUp50})" class="px-2.5 py-1.5 rounded-lg bg-white border border-indigo-300 text-xs font-bold text-indigo-800 hover:bg-indigo-100">Bù chẵn 50k (+${fmtMoney(needUp50)})</button>`);
+          }
         }
 
-        const rem10 = Math.min(debt, shareBase % 10000);
-        const rem50 = Math.min(debt, shareBase % 50000);
-        const rem100 = Math.min(debt, shareBase % 100000);
-        const allDebt = Math.min(debt, totalGross);
+        const keepVerb = debtOwed > 0 ? 'Lẻ' : 'Giữ lẻ';
+        const seenRems = new Set();
+        [[10, rem10], [50, rem50], [100, rem100]].forEach(([stepK, remVal]) => {
+          if (remVal > 0 && !seenRems.has(remVal)) {
+            seenRems.add(remVal);
+            quickBtns.push(`<button type="button" onclick="setPayDeduction('${wid}', ${remVal})" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-xs font-bold text-amber-900 hover:bg-amber-100">${keepVerb} ${stepK}k (-${fmtMoney(remVal)})</button>`);
+          }
+        });
+
+        if (debtOwed > 0 && allDebtCap > 0) {
+          quickBtns.push(`<button type="button" onclick="setPayMaxForWorker('${wid}')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 border border-rose-300 text-xs font-bold text-rose-800 hover:bg-rose-200">Hết nợ (-${fmtMoney(allDebtCap)})</button>`);
+        }
+
+        const inputRowHtml = changeHeld > 0
+          ? `<div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+              <div class="inline-flex bg-white p-0.5 rounded-xl border border-slate-200 shrink-0">
+                <button type="button" id="pay-wmode-retain-${wid}" onclick="setPayWorkerMode('${wid}', 'retain')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition bg-amber-600 text-white">Giữ thêm (-)</button>
+                <button type="button" id="pay-wmode-payout-${wid}" onclick="setPayWorkerMode('${wid}', 'payout')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition text-slate-600">Trả kèm (+)</button>
+              </div>
+              <input type="number" inputmode="numeric" id="pay-deduct-${wid}" value="0" min="0" step="1" oninput="onPayDeductionInput('${wid}')" placeholder="Nhập số tiền..." class="flex-1 min-w-[120px] px-3 py-2 rounded-xl border border-indigo-300 bg-white font-extrabold text-sm text-slate-900" />
+            </div>`
+          : `<div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-slate-600 shrink-0">${debtOwed > 0 ? 'Trừ nợ / Giữ lẻ:' : 'Giữ tiền lẻ:'}</label>
+              <input type="number" inputmode="numeric" id="pay-deduct-${wid}" value="0" min="0" step="1" oninput="onPayDeductionInput('${wid}')" placeholder="VD: 8000" class="flex-1 px-3 py-2 rounded-xl border border-amber-300 bg-white font-extrabold text-sm text-slate-900" />
+            </div>`;
 
         return `
-          <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-2.5">
-            <div class="flex items-center justify-between">
+          <div class="p-3.5 rounded-2xl border ${cardTheme} space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
               <span class="text-sm font-extrabold text-slate-900">${escapeHtml(wName)}</span>
-              <span class="text-xs font-extrabold text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">Đang nợ: ${fmtMoney(debt)}</span>
+              ${statusBadge}
             </div>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="setPayDeduction('${wid}', 0)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100">Không trừ (0đ)</button>
-              ${rem10 > 0 ? `<button type="button" onclick="setPayDeduction('${wid}', ${rem10})" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-xs font-bold text-amber-900 hover:bg-amber-100">Lẻ 10k (${fmtMoney(rem10)})</button>` : ''}
-              ${rem50 > 0 ? `<button type="button" onclick="setPayDeduction('${wid}', ${rem50})" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-xs font-bold text-amber-900 hover:bg-amber-100">Lẻ 50k (${fmtMoney(rem50)})</button>` : ''}
-              ${rem100 > 0 ? `<button type="button" onclick="setPayDeduction('${wid}', ${rem100})" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-xs font-bold text-amber-900 hover:bg-amber-100">Lẻ 100k (${fmtMoney(rem100)})</button>` : ''}
-              <button type="button" onclick="setPayMaxForWorker('${wid}')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 border border-rose-300 text-xs font-bold text-rose-800 hover:bg-rose-200">Hết nợ (${fmtMoney(allDebt)})</button>
-            </div>
-            <div class="flex items-center gap-2">
-              <label class="text-xs font-bold text-slate-600 shrink-0">Trừ nợ tay:</label>
-              <input type="number" inputmode="numeric" id="pay-deduct-${wid}" value="0" min="0" max="${debt}" step="1" oninput="onPayDeductionInput('${wid}')" class="flex-1 px-3 py-2 rounded-xl border border-amber-300 bg-white font-extrabold text-sm text-rose-700" />
-            </div>
+            <div class="flex flex-wrap gap-1.5">${quickBtns.join('')}</div>
+            ${inputRowHtml}
+            <div id="pay-split-hint-${wid}" class="hidden text-[11px] font-bold text-indigo-800 bg-white/80 px-2.5 py-1 rounded-lg border border-indigo-200"></div>
             <div class="flex items-center justify-between text-[11px] font-bold text-slate-600 pt-0.5">
-              <span>Nợ còn lại sau phiếu này:</span>
-              <span id="pay-remain-${wid}" class="text-rose-700 font-extrabold">${fmtMoney(debt)}</span>
+              <span>Số dư sau phiếu này:</span>
+              <span id="pay-remain-${wid}" class="${debtOwed > 0 ? 'text-rose-700' : (changeHeld > 0 ? 'text-indigo-700' : 'text-emerald-700')} font-extrabold">${formatWorkerBalanceShort(rawDebt)}</span>
             </div>
           </div>`;
       }).join('');
@@ -4414,50 +4529,134 @@
       lucide.createIcons();
     }
 
-    window.setPayDeduction = function(wid, amount) {
+    window.setPayWorkerMode = function(wid, mode) {
+      state.payWorkerModes[wid] = mode;
+      const bR = document.getElementById(`pay-wmode-retain-${wid}`);
+      const bP = document.getElementById(`pay-wmode-payout-${wid}`);
+      if (bR) bR.className = `px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition ${mode === 'retain' ? 'bg-amber-600 text-white' : 'text-slate-600'}`;
+      if (bP) bP.className = `px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition ${mode === 'payout' ? 'bg-indigo-600 text-white' : 'text-slate-600'}`;
+      onPayDeductionInput(wid);
+    };
+
+    window.setPayDeduction = function(wid, signedAmount) {
+      const amt = Math.round(Number(signedAmount) || 0);
       const input = document.getElementById(`pay-deduct-${wid}`);
-      if (input) input.value = amount;
+      if (amt < 0) {
+        state.payWorkerModes[wid] = 'payout';
+        const bR = document.getElementById(`pay-wmode-retain-${wid}`);
+        const bP = document.getElementById(`pay-wmode-payout-${wid}`);
+        if (bR) bR.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition text-slate-600';
+        if (bP) bP.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition bg-indigo-600 text-white';
+        if (input) input.value = Math.abs(amt);
+      } else {
+        state.payWorkerModes[wid] = 'retain';
+        const bR = document.getElementById(`pay-wmode-retain-${wid}`);
+        const bP = document.getElementById(`pay-wmode-payout-${wid}`);
+        if (bR) bR.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition bg-amber-600 text-white';
+        if (bP) bP.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition text-slate-600';
+        if (input) input.value = amt;
+      }
       onPayDeductionInput(wid);
     };
 
     window.setPayMaxForWorker = function(wid) {
       const w = state.workers.find(x => x.id === wid);
-      const maxDebt = Math.max(0, Number(w?.debt) || 0);
+      const maxDebt = getWorkerDebtAmount(w);
       const totalGross = state.paySlips.reduce((sum, s) => sum + (s.totalPay || 0), 0);
-      const othersDeduct = Object.entries(state.payDeductions)
+      const othersNet = Object.entries(state.payDeductions)
         .filter(([id]) => id !== wid)
         .reduce((sum, [, v]) => sum + (Number(v) || 0), 0);
-      const remainingCap = Math.max(0, totalGross - othersDeduct);
+      const remainingCap = Math.max(0, totalGross - othersNet);
       setPayDeduction(wid, Math.min(maxDebt, remainingCap));
     };
 
     window.onPayDeductionInput = function(wid) {
       const w = state.workers.find(x => x.id === wid);
-      const maxDebt = Math.max(0, Number(w?.debt) || 0);
+      const rawDebt = Math.round(Number(w?.debt) || 0);
+      const debtOwed = Math.max(0, rawDebt);
+      const changeHeld = Math.max(0, -rawDebt);
+      const mode = changeHeld > 0 ? (state.payWorkerModes[wid] || 'retain') : 'retain';
       const input = document.getElementById(`pay-deduct-${wid}`);
-      let val = Math.max(0, Math.round(Number(input?.value) || 0));
-      if (val > maxDebt) {
-        val = maxDebt;
-        if (input) input.value = val;
+      let absVal = Math.max(0, Math.round(Number(input?.value) || 0));
+
+      if (mode === 'payout' && absVal > changeHeld) {
+        absVal = changeHeld;
+        if (input) input.value = absVal;
       }
-      state.payDeductions[wid] = val;
+
+      const signedAdj = mode === 'payout' ? -absVal : absVal;
+      state.payDeductions[wid] = signedAdj;
+
+      const splitHint = document.getElementById(`pay-split-hint-${wid}`);
+      if (splitHint) {
+        if (signedAdj > 0 && debtOwed > 0 && signedAdj > debtOwed) {
+          splitHint.textContent = `Tự tách: Trừ sạch nợ cũ ${fmtMoney(debtOwed)} + Giữ tiền lẻ (kho nợ thợ) ${fmtMoney(signedAdj - debtOwed)}`;
+          splitHint.classList.remove('hidden');
+        } else if (signedAdj > 0 && debtOwed === 0) {
+          splitHint.textContent = `Kho giữ lại ${fmtMoney(signedAdj)} tiền lẻ (cộng dồn vào sổ tiền lẻ của thợ)`;
+          splitHint.classList.remove('hidden');
+        } else if (signedAdj < 0) {
+          splitHint.textContent = `Chi trả kèm ${fmtMoney(-signedAdj)} tiền lẻ đã tích lũy trước đó`;
+          splitHint.classList.remove('hidden');
+        } else {
+          splitHint.classList.add('hidden');
+        }
+      }
+
       const remainEl = document.getElementById(`pay-remain-${wid}`);
       if (remainEl) {
-        const remain = Math.max(0, maxDebt - val);
-        remainEl.textContent = remain === 0 ? '0đ (Hết nợ)' : fmtMoney(remain);
-        remainEl.className = remain === 0 ? 'text-emerald-700 font-extrabold' : 'text-rose-700 font-extrabold';
+        const nextDebt = rawDebt - signedAdj;
+        remainEl.textContent = formatWorkerBalanceShort(nextDebt);
+        remainEl.className = nextDebt > 0
+          ? 'text-rose-700 font-extrabold'
+          : (nextDebt < 0 ? 'text-indigo-700 font-extrabold' : 'text-emerald-700 font-extrabold');
       }
       updatePaySummary();
     };
 
     function updatePaySummary() {
       const totalGross = state.paySlips.reduce((sum, s) => sum + (s.totalPay || 0), 0);
-      const totalDeduct = Object.values(state.payDeductions).reduce((sum, v) => sum + (Number(v) || 0), 0);
-      const isOver = totalDeduct > totalGross;
-      const finalCash = Math.max(0, totalGross - totalDeduct);
+      let totalNetRetained = 0, totalDebtPart = 0, totalHoldPart = 0, totalPayoutPart = 0;
+
+      for (const [wid, rawAdj] of Object.entries(state.payDeductions)) {
+        const adj = Math.round(Number(rawAdj) || 0);
+        totalNetRetained += adj;
+        if (adj > 0) {
+          const w = state.workers.find(x => x.id === wid);
+          const debtOwed = getWorkerDebtAmount(w);
+          const dPart = Math.min(adj, debtOwed);
+          totalDebtPart += dPart;
+          totalHoldPart += (adj - dPart);
+        } else if (adj < 0) {
+          totalPayoutPart += (-adj);
+        }
+      }
+
+      const isOver = totalNetRetained > totalGross;
+      const finalCash = Math.max(0, totalGross - totalNetRetained);
 
       document.getElementById('pay-sum-gross').textContent = fmtMoney(totalGross);
-      document.getElementById('pay-sum-deduct').textContent = `- ${fmtMoney(totalDeduct)}`;
+      const adjLabelEl = document.getElementById('pay-sum-adj-label');
+      const adjValEl = document.getElementById('pay-sum-deduct');
+      const adjWrapEl = document.getElementById('pay-sum-adj-wrap');
+
+      if (totalNetRetained > 0) {
+        const lbl = totalDebtPart > 0 && totalHoldPart > 0
+          ? 'Trừ nợ & giữ lẻ:'
+          : (totalHoldPart > 0 ? 'Giữ tiền lẻ:' : 'Trừ nợ:');
+        if (adjLabelEl) adjLabelEl.textContent = lbl;
+        if (adjValEl) adjValEl.textContent = `- ${fmtMoney(totalNetRetained)}`;
+        if (adjWrapEl) adjWrapEl.className = 'text-amber-300';
+      } else if (totalNetRetained < 0) {
+        if (adjLabelEl) adjLabelEl.textContent = 'Trả kèm lẻ cũ:';
+        if (adjValEl) adjValEl.textContent = `+ ${fmtMoney(-totalNetRetained)}`;
+        if (adjWrapEl) adjWrapEl.className = 'text-sky-300';
+      } else {
+        if (adjLabelEl) adjLabelEl.textContent = totalPayoutPart > 0 ? 'Bù trừ nhóm:' : 'Điều chỉnh:';
+        if (adjValEl) adjValEl.textContent = '0đ';
+        if (adjWrapEl) adjWrapEl.className = 'text-emerald-200';
+      }
+
       document.getElementById('pay-sum-final').textContent = isOver ? 'Vượt tiền công!' : fmtMoney(finalCash);
 
       const warnBox = document.getElementById('pay-over-warning');
@@ -4467,7 +4666,7 @@
 
       if (warnBox && warnText) {
         if (isOver) {
-          warnText.textContent = `Tổng trừ nợ đang vượt quá tiền công ${fmtMoney(totalDeduct - totalGross)}. Vui lòng giảm bớt số tiền trừ nợ!`;
+          warnText.textContent = `Tổng trừ nợ / giữ tiền lẻ đang vượt quá tiền công ${fmtMoney(totalNetRetained - totalGross)}. Tiền mặt thực trả không được âm!`;
           warnBox.classList.remove('hidden');
         } else {
           warnBox.classList.add('hidden');
@@ -4510,65 +4709,137 @@
           return;
         }
 
-        const cappedDeductions = {};
-        let totalDeduct = 0;
+        const validatedAdj = {};
+        let totalNetRetained = 0;
         for (const [wid, rawAmt] of Object.entries(state.payDeductions)) {
-          const wantAmt = Math.max(0, Math.round(Number(rawAmt) || 0));
-          if (wantAmt <= 0) continue;
+          const adj = Math.round(Number(rawAmt) || 0);
           const w = state.workers.find(x => x.id === wid);
-          const maxDebt = Math.max(0, Number(w?.debt) || 0);
-          if (wantAmt > maxDebt) {
-            showToast(`Dư nợ của ${w?.name || 'nhân công'} vừa thay đổi (còn ${fmtMoney(maxDebt)})! Vui lòng kiểm tra lại mức trừ nợ.`, 'error');
+          const liveDebt = Math.round(Number(w?.debt) || 0);
+          const initDebt = state.payInitialDebts[wid];
+          if (adj !== 0 && initDebt !== undefined && liveDebt !== initDebt) {
+            showToast(`Số dư của ${w?.name || 'nhân công'} vừa thay đổi trên thiết bị khác (${formatWorkerBalanceShort(liveDebt)})! Vui lòng kiểm tra lại.`, 'error');
             openPayModalDirect(liveSlips);
             return;
           }
-          cappedDeductions[wid] = wantAmt;
-          totalDeduct += wantAmt;
+          if (adj < 0) {
+            const held = Math.max(0, -liveDebt);
+            if (-adj > held) {
+              showToast(`Tiền lẻ kho đang giữ của ${w?.name || 'nhân công'} chỉ còn ${fmtMoney(held)}!`, 'error');
+              openPayModalDirect(liveSlips);
+              return;
+            }
+          }
+          if (adj !== 0) {
+            validatedAdj[wid] = adj;
+            totalNetRetained += adj;
+          }
         }
 
-        if (totalDeduct > totalGross) {
-          showToast('Tổng tiền trừ nợ không được vượt quá tổng tiền công!', 'error');
+        if (totalNetRetained > totalGross) {
+          showToast('Tổng trừ nợ / giữ tiền lẻ không được vượt quá tổng tiền công!', 'error');
           return;
         }
 
-        // Sắp xếp FIFO theo ngày đào cũ nhất trước để trừ nợ khớp logic kế toán
+        // Sắp xếp FIFO theo ngày đào cũ nhất trước
         liveSlips.sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0));
 
         const paidDate = getDateStr(0);
-        const remainingToAssign = { ...cappedDeductions };
-        const totalDeductByWorker = {};
+        const remainingRetain = {};
+        const pendingPayout = {};
+        const runningWorkerDebt = {};
+        for (const [wid, adj] of Object.entries(validatedAdj)) {
+          const w = state.workers.find(x => x.id === wid);
+          runningWorkerDebt[wid] = Math.round(Number(w?.debt) || 0);
+          if (adj > 0) remainingRetain[wid] = adj;
+          else if (adj < 0) pendingPayout[wid] = -adj;
+        }
+
+        const workerDebtDelta = {};
         const slipUpdates = [];
         const newDebtLogs = [];
         const now = Date.now();
+        let logSeq = 0;
 
         for (let idx = 0; idx < liveSlips.length; idx++) {
           const s = liveSlips[idx];
-          let slipCap = s.totalPay || 0;
+          const isLastSlip = idx === liveSlips.length - 1;
           const slipDeductions = [];
-          let slipDeductSum = 0;
+          let slipDebtSum = 0;
+          let slipHoldSum = 0;
+          let slipPayoutSum = 0;
 
+          // 1. Gắn các khoản trả kèm tiền lẻ cũ (nếu có) trước — trên phiếu cuối (hoặc phiếu duy nhất)
+          if (isLastSlip) {
+            for (const wid of (s.workerIds || [])) {
+              const payOut = pendingPayout[wid] || 0;
+              if (payOut > 0) {
+                const w = state.workers.find(x => x.id === wid);
+                const wName = w?.name || 'Nhân công';
+                slipDeductions.push({ workerId: wid, workerName: wName, amount: payOut, kind: 'payout' });
+                slipPayoutSum += payOut;
+                pendingPayout[wid] = 0;
+                runningWorkerDebt[wid] += payOut;
+                workerDebtDelta[wid] = (workerDebtDelta[wid] || 0) + payOut;
+
+                newDebtLogs.push({
+                  workerId: wid,
+                  workerName: wName,
+                  date: paidDate,
+                  type: 'tra_tien_le_tu_phieu',
+                  amount: payOut,
+                  slipId: s.id,
+                  note: `Trả kèm tiền lẻ cũ cùng phiếu ngày ${fmtDateVN(s.date)} (${getPondDisplayName(s)})`,
+                  createdAt: now + (logSeq++)
+                });
+              }
+            }
+          }
+
+          // 2. Gắn các khoản trừ nợ / giữ tiền lẻ trong giới hạn tiền mặt còn lại của phiếu
+          let slipCap = (s.totalPay || 0) + slipPayoutSum;
           for (const wid of (s.workerIds || [])) {
-            const want = remainingToAssign[wid] || 0;
+            const want = remainingRetain[wid] || 0;
             if (want > 0 && slipCap > 0) {
               const take = Math.min(want, slipCap);
               const w = state.workers.find(x => x.id === wid);
               const wName = w?.name || 'Nhân công';
-              slipDeductions.push({ workerId: wid, workerName: wName, amount: take });
-              remainingToAssign[wid] -= take;
-              slipCap -= take;
-              slipDeductSum += take;
-              totalDeductByWorker[wid] = (totalDeductByWorker[wid] || 0) + take;
+              const curD = runningWorkerDebt[wid] ?? (Math.round(Number(w?.debt) || 0));
+              const debtPart = curD > 0 ? Math.min(take, curD) : 0;
+              const holdPart = take - debtPart;
 
-              newDebtLogs.push({
-                workerId: wid,
-                workerName: wName,
-                date: paidDate,
-                type: 'tra_no_tu_phieu',
-                amount: take,
-                slipId: s.id,
-                note: `Trừ tiền lẻ phiếu đào ngày ${fmtDateVN(s.date)} (${getPondDisplayName(s)})`,
-                createdAt: now + idx
-              });
+              if (debtPart > 0) {
+                slipDeductions.push({ workerId: wid, workerName: wName, amount: debtPart, kind: 'debt' });
+                slipDebtSum += debtPart;
+                newDebtLogs.push({
+                  workerId: wid,
+                  workerName: wName,
+                  date: paidDate,
+                  type: 'tra_no_tu_phieu',
+                  amount: debtPart,
+                  slipId: s.id,
+                  note: `Trừ tiền lẻ vào nợ cũ — phiếu ngày ${fmtDateVN(s.date)} (${getPondDisplayName(s)})`,
+                  createdAt: now + (logSeq++)
+                });
+              }
+              if (holdPart > 0) {
+                slipDeductions.push({ workerId: wid, workerName: wName, amount: holdPart, kind: 'hold' });
+                slipHoldSum += holdPart;
+                newDebtLogs.push({
+                  workerId: wid,
+                  workerName: wName,
+                  date: paidDate,
+                  type: 'giu_tien_le',
+                  amount: holdPart,
+                  slipId: s.id,
+                  note: `Giữ tiền lẻ (kho giữ hộ) — phiếu ngày ${fmtDateVN(s.date)} (${getPondDisplayName(s)})`,
+                  createdAt: now + (logSeq++)
+                });
+              }
+
+              remainingRetain[wid] -= take;
+              slipCap -= take;
+              runningWorkerDebt[wid] = curD - take;
+              workerDebtDelta[wid] = (workerDebtDelta[wid] || 0) - take;
             }
           }
 
@@ -4578,10 +4849,18 @@
               status: 'da_tra',
               paidDate,
               deductions: slipDeductions,
-              totalDeducted: slipDeductSum,
-              finalCashPaid: (s.totalPay || 0) - slipDeductSum
+              totalDeducted: slipDebtSum,
+              totalChangeHeld: slipHoldSum,
+              totalChangePaid: slipPayoutSum,
+              finalCashPaid: (s.totalPay || 0) - slipDebtSum - slipHoldSum + slipPayoutSum
             }
           });
+        }
+
+        const targetWorkerDebt = {};
+        for (const [wid, delta] of Object.entries(workerDebtDelta)) {
+          const w = state.workers.find(x => x.id === wid);
+          if (w && delta !== 0) targetWorkerDebt[wid] = Math.round(Number(w.debt) || 0) + delta;
         }
 
         if (useLocalFallback) {
@@ -4589,9 +4868,9 @@
             const item = state.weighings.find(x => x.id === u.id);
             if (item) Object.assign(item, u.patch);
           }
-          for (const [wid, deductSum] of Object.entries(totalDeductByWorker)) {
+          for (const [wid, nextDebt] of Object.entries(targetWorkerDebt)) {
             const w = state.workers.find(x => x.id === wid);
-            if (w) w.debt = Math.max(0, (Number(w.debt) || 0) - deductSum);
+            if (w) w.debt = nextDebt;
           }
           for (const log of newDebtLogs) {
             const id = 'loc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
@@ -4604,19 +4883,13 @@
             showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
             return;
           }
-          // Tính sẵn dư nợ đích tuyệt đối TRƯỚC khi commit để tránh trừ 2 lần khi onSnapshot bắn đồng thời
-          const targetWorkerDebt = {};
-          for (const [wid, deductSum] of Object.entries(totalDeductByWorker)) {
-            const w = state.workers.find(x => x.id === wid);
-            if (w) targetWorkerDebt[wid] = Math.max(0, (Number(w.debt) || 0) - deductSum);
-          }
           const ops = [];
           for (const u of slipUpdates) {
             ops.push({ type: 'update', ref: docRef('weighings', u.id), data: u.patch });
           }
-          for (const [wid, deductSum] of Object.entries(totalDeductByWorker)) {
-            if (deductSum > 0) {
-              ops.push({ type: 'update', ref: docRef('workers', wid), data: { debt: increment(-deductSum) } });
+          for (const [wid, delta] of Object.entries(workerDebtDelta)) {
+            if (delta !== 0) {
+              ops.push({ type: 'update', ref: docRef('workers', wid), data: { debt: increment(delta) } });
             }
           }
           const createdLogs = [];
@@ -4626,7 +4899,6 @@
             createdLogs.push({ id: newLogRef.id, ...log });
           }
           await runChunkedBatch(ops);
-          // Cập nhật lạc quan lũy đẳng (gán giá trị đích tuyệt đối, không cộng/trừ lặp)
           for (const u of slipUpdates) {
             const item = state.weighings.find(x => x.id === u.id);
             if (item) Object.assign(item, u.patch);
@@ -4642,7 +4914,7 @@
         }
 
         closeModal('modal-pay');
-        showToast('Đã xác nhận trả tiền và cập nhật sổ nợ!');
+        showToast('Đã xác nhận trả tiền và cập nhật sổ nợ / tiền lẻ!');
         setOpStage('da_tra');
       });
     };
@@ -4652,7 +4924,7 @@
       if (!s || s.status !== 'da_tra') return;
       const ok = await showConfirm(
         'Hủy trạng thái đã trả?',
-        'Phiếu sẽ quay về "Chờ trả tiền" và toàn bộ số tiền nợ đã trừ từ phiếu này sẽ được hoàn lại vào sổ nợ.'
+        'Phiếu sẽ quay về "Chờ trả tiền" và toàn bộ khoản trừ nợ / giữ tiền lẻ / trả lẻ kèm của phiếu này sẽ được hoàn tác chính xác vào sổ.'
       );
       if (!ok) return;
 
@@ -4663,8 +4935,11 @@
         const refundByWorker = {};
         const refundWorkerNames = {};
         for (const d of (live.deductions || [])) {
-          if (d.workerId && Number(d.amount) > 0) {
-            refundByWorker[d.workerId] = (refundByWorker[d.workerId] || 0) + Number(d.amount);
+          const amt = Math.round(Number(d.amount) || 0);
+          if (d.workerId && amt > 0) {
+            const k = d.kind || 'debt';
+            const delta = k === 'payout' ? -amt : amt;
+            refundByWorker[d.workerId] = (refundByWorker[d.workerId] || 0) + delta;
             if (d.workerName) refundWorkerNames[d.workerId] = d.workerName;
           }
         }
@@ -4674,22 +4949,25 @@
           paidDate: '',
           deductions: [],
           totalDeducted: 0,
+          totalChangeHeld: 0,
+          totalChangePaid: 0,
           finalCashPaid: 0
         };
 
-        // Tính sẵn dư nợ đích tuyệt đối & khôi phục hồ sơ thợ nếu thợ đã bị xóa trước đó (chống nợ mồ côi)
+        // Tính sẵn số dư đích tuyệt đối & khôi phục hồ sơ thợ nếu thợ đã bị xóa trước đó (chống nợ/tiền lẻ mồ côi)
         const targetWorkerDebt = {};
         const restoredWorkers = [];
-        for (const [wid, amt] of Object.entries(refundByWorker)) {
+        for (const [wid, delta] of Object.entries(refundByWorker)) {
+          if (delta === 0) continue;
           const existingW = state.workers.find(x => x.id === wid);
           if (existingW) {
-            targetWorkerDebt[wid] = (Number(existingW.debt) || 0) + amt;
+            targetWorkerDebt[wid] = Math.round(Number(existingW.debt) || 0) + delta;
           } else {
             const idxW = (live.workerIds || []).indexOf(wid);
             const fbName = refundWorkerNames[wid] || (idxW >= 0 ? live.workerNames?.[idxW] : '') || 'Nhân công (Khôi phục)';
             restoredWorkers.push({
               id: wid,
-              data: { name: fbName, phone: '', debt: amt, note: 'Tự động khôi phục khi hủy trả phiếu' }
+              data: { name: fbName, phone: '', debt: delta, note: 'Tự động khôi phục khi hủy trả phiếu' }
             });
           }
         }
@@ -4773,8 +5051,29 @@
 
       const deductLines = (s.deductions || []).map(d => {
         const liveWName = state.workers.find(w => w.id === d.workerId)?.name || d.workerName;
-        return `<div class="flex justify-between text-xs text-rose-700"><span>Trừ nợ (${escapeHtml(liveWName)}):</span><span>- ${fmtMoney(d.amount)}</span></div>`;
+        const k = d.kind || 'debt';
+        if (k === 'hold') {
+          return `<div class="flex justify-between text-xs text-indigo-700 font-semibold"><span>Giữ tiền lẻ (${escapeHtml(liveWName)} gửi kho):</span><span>- ${fmtMoney(d.amount)}</span></div>`;
+        }
+        if (k === 'payout') {
+          return `<div class="flex justify-between text-xs text-emerald-700 font-semibold"><span>Trả kèm tiền lẻ cũ (${escapeHtml(liveWName)}):</span><span>+ ${fmtMoney(d.amount)}</span></div>`;
+        }
+        return `<div class="flex justify-between text-xs text-rose-700 font-semibold"><span>Trừ nợ cũ (${escapeHtml(liveWName)}):</span><span>- ${fmtMoney(d.amount)}</span></div>`;
       }).join('');
+
+      const involvedWids = Array.from(new Set((s.workerIds || []).concat((s.deductions || []).map(d => d.workerId).filter(Boolean))));
+      const balLines = involvedWids.map(wid => {
+        const w = state.workers.find(x => x.id === wid);
+        if (!w) return '';
+        const d = Math.round(Number(w.debt) || 0);
+        const hadAdj = (s.deductions || []).some(x => x.workerId === wid);
+        if (d === 0 && !hadAdj) return '';
+        const txt = d > 0
+          ? `Còn nợ kho: <b class="text-rose-700">${fmtMoney(d)}</b>`
+          : (d < 0 ? `Tiền lẻ kho đang giữ: <b class="text-indigo-700">${fmtMoney(-d)}</b>` : '<b class="text-emerald-700">Sạch sổ (0đ)</b>');
+        return `<div class="flex justify-between text-[11px] text-slate-600"><span>Sổ hiện tại (${escapeHtml(w.name)}):</span><span>${txt}</span></div>`;
+      }).filter(Boolean).join('');
+
       const customNote = document.getElementById('rec-custom-note')?.value || '';
 
       area.innerHTML = `
@@ -4798,6 +5097,7 @@
             <span class="text-sm font-black uppercase">THỰC NHẬN:</span>
             <span class="text-xl font-black">${fmtMoney(s.finalCashPaid)}</span>
           </div>
+          ${balLines ? `<div class="pt-1.5 border-t border-dashed border-slate-200 space-y-0.5">${balLines}</div>` : ''}
           ${renderDocFooterNoteHtml(customNote)}
         </div>`;
     }
@@ -4847,11 +5147,27 @@
       if ((s.deductions || []).length > 0) {
         for (const d of s.deductions) {
           const w = state.workers.find(x => x.id === d.workerId);
-          const remainStr = w ? ` (Nợ còn: ${fmtMoney(w.debt)})` : '';
-          lines.push(`Trừ nợ (${w?.name || d.workerName}): -${fmtMoney(d.amount)}${remainStr}`);
+          const name = w?.name || d.workerName;
+          const k = d.kind || 'debt';
+          if (k === 'hold') {
+            lines.push(`Giữ tiền lẻ (${name} gửi kho): -${fmtMoney(d.amount)}`);
+          } else if (k === 'payout') {
+            lines.push(`Trả kèm tiền lẻ cũ (${name}): +${fmtMoney(d.amount)}`);
+          } else {
+            lines.push(`Trừ nợ cũ (${name}): -${fmtMoney(d.amount)}`);
+          }
         }
       }
       lines.push(`=> THỰC NHẬN: ${fmtMoney(s.finalCashPaid)}`);
+      const involvedWidsZ = Array.from(new Set((s.workerIds || []).concat((s.deductions || []).map(d => d.workerId).filter(Boolean))));
+      for (const wid of involvedWidsZ) {
+        const w = state.workers.find(x => x.id === wid);
+        if (!w) continue;
+        const d = Math.round(Number(w.debt) || 0);
+        const hadAdj = (s.deductions || []).some(x => x.workerId === wid);
+        if (d === 0 && !hadAdj) continue;
+        lines.push(`Sổ hiện tại (${w.name}): ${formatWorkerBalanceShort(d)}`);
+      }
       const recNote = (document.getElementById('rec-custom-note')?.value || '').trim();
       if (recNote) {
         lines.push('------------------------');
@@ -4864,12 +5180,21 @@
     // ==================== TAB 2: WORKERS & DEBT LEDGER ====================
     function renderWorkersTab() {
       const q = normalizeVN(document.getElementById('worker-search')?.value || '');
-      const totalDebt = state.workers.reduce((sum, w) => sum + (Number(w.debt) || 0), 0);
-      const debtCount = state.workers.filter(w => (Number(w.debt) || 0) > 0).length;
+      const totalDebt = state.workers.reduce((sum, w) => sum + getWorkerDebtAmount(w), 0);
+      const debtCount = state.workers.filter(w => getWorkerDebtAmount(w) > 0).length;
+      const totalChangeHeld = state.workers.reduce((sum, w) => sum + getWorkerChangeHeld(w), 0);
+      const changeCount = state.workers.filter(w => getWorkerChangeHeld(w) > 0).length;
+      const cleanCount = state.workers.length - debtCount - changeCount;
 
       document.getElementById('stat-total-workers').textContent = `${state.workers.length} người`;
-      document.getElementById('stat-debt-workers').textContent = `${debtCount} người`;
+      const bdEl = document.getElementById('stat-workers-breakdown');
+      if (bdEl) bdEl.textContent = `${cleanCount} sạch sổ • ${debtCount} nợ kho • ${changeCount} gửi lẻ`;
       document.getElementById('stat-total-debt').textContent = fmtMoney(totalDebt);
+      document.getElementById('stat-debt-workers').textContent = `${debtCount} người đang nợ`;
+      const chTotEl = document.getElementById('stat-total-change-held');
+      const chCntEl = document.getElementById('stat-change-workers');
+      if (chTotEl) chTotEl.textContent = fmtMoney(totalChangeHeld);
+      if (chCntEl) chCntEl.textContent = `${changeCount} người gửi tiền lẻ`;
 
       const list = state.workers.filter(w => {
         if (!q) return true;
@@ -4883,8 +5208,23 @@
       }
 
       container.innerHTML = list.map(w => {
-        const debt = Number(w.debt) || 0;
+        const rawDebt = Math.round(Number(w.debt) || 0);
+        const debt = Math.max(0, rawDebt);
+        const held = Math.max(0, -rawDebt);
         const pendingCount = state.weighings.filter(s => s.status === 'cho_tra_tien' && (s.workerIds || []).includes(w.id)).length;
+        const boxCls = debt > 0
+          ? 'bg-rose-50 border border-rose-200'
+          : (held > 0 ? 'bg-indigo-50 border border-indigo-200' : 'bg-emerald-50 border border-emerald-200');
+        const txtCls = debt > 0 ? 'text-rose-700' : (held > 0 ? 'text-indigo-700' : 'text-emerald-700');
+        const balLbl = debt > 0 ? 'Thợ đang nợ kho:' : (held > 0 ? 'Kho giữ tiền lẻ:' : 'Số dư hiện tại:');
+        const balVal = debt > 0 ? fmtMoney(debt) : (held > 0 ? fmtMoney(held) : '0đ');
+
+        const midBtn = debt > 0
+          ? `<button onclick="openDebtTxModal('${w.id}', 'tra_rieng')" class="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs">Trả nợ riêng</button>`
+          : (held > 0
+              ? `<button onclick="openDebtTxModal('${w.id}', 'chi_tien_le')" class="py-2 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm">Chi tiền lẻ</button>`
+              : `<button disabled class="py-2 px-2 rounded-xl bg-slate-100 text-slate-400 cursor-not-allowed font-bold text-xs">Trả riêng</button>`);
+
         return `
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
             <div>
@@ -4902,16 +5242,16 @@
                   </button>
                 </div>
               </div>
-              <div class="mt-3 p-3 rounded-xl ${debt > 0 ? 'bg-rose-50 border border-rose-200' : 'bg-emerald-50 border border-emerald-200'} flex items-center justify-between">
-                <span class="text-xs font-bold ${debt > 0 ? 'text-rose-700' : 'text-emerald-700'}">Nợ hiện tại:</span>
-                <span class="text-lg font-black ${debt > 0 ? 'text-rose-700' : 'text-emerald-700'}">${fmtMoney(debt)}</span>
+              <div class="mt-3 p-3 rounded-xl ${boxCls} flex items-center justify-between gap-2">
+                <span class="text-xs font-bold ${txtCls}">${balLbl}</span>
+                <span class="text-lg font-black ${txtCls}">${balVal}</span>
               </div>
               ${pendingCount > 0 ? `<p class="text-[11px] font-bold text-sky-700 mt-2">Đang có ${pendingCount} phiếu chờ trả tiền</p>` : ''}
               ${w.note ? `<p class="text-[11px] text-slate-500 mt-1 italic">${escapeHtml(w.note)}</p>` : ''}
             </div>
             <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-100">
               <button onclick="openDebtTxModal('${w.id}', 'muon')" class="py-2 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs">Mượn/Ứng</button>
-              <button onclick="openDebtTxModal('${w.id}', 'tra_rieng')" ${debt <= 0 ? 'disabled' : ''} class="py-2 px-2 rounded-xl ${debt > 0 ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400 cursor-not-allowed'} font-bold text-xs">Trả riêng</button>
+              ${midBtn}
               <button onclick="openDebtHistoryModal('${w.id}')" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">Sổ nợ</button>
             </div>
           </div>`;
@@ -4948,33 +5288,63 @@
       await withActionLock('save_worker', 'btn-save-worker', async () => {
         if (id) {
           const prevW = state.workers.find(x => x.id === id);
-          const oldName = prevW?.name || '';
-          await dbUpdate('workers', id, { name, phone, note });
+          if (!prevW) {
+            showToast('Nhân công này đã bị xóa trên thiết bị khác!', 'error');
+            closeModal('modal-worker');
+            return;
+          }
+          const oldName = prevW.name || '';
+          const workerPatch = { name, phone, note };
+          const slipPatches = [];
+          const logPatches = [];
+
           if (oldName && oldName !== name) {
-            const ops = [];
             for (const s of state.weighings) {
+              const sPatch = {};
               const idxW = (s.workerIds || []).indexOf(id);
               if (idxW >= 0) {
                 const newNames = (s.workerIds || []).map((wid, i) => wid === id ? name : (s.workerNames?.[i] || 'Nhân công'));
-                s.workerNames = newNames;
-                if (!useLocalFallback) ops.push({ type: 'update', ref: docRef('weighings', s.id), data: { workerNames: newNames } });
+                if (JSON.stringify(newNames) !== JSON.stringify(s.workerNames || [])) {
+                  sPatch.workerNames = newNames;
+                }
               }
-              if ((s.deductions || []).some(d => d.workerId === id)) {
-                const newDeds = s.deductions.map(d => d.workerId === id ? { ...d, workerName: name } : d);
-                s.deductions = newDeds;
-                if (!useLocalFallback) ops.push({ type: 'update', ref: docRef('weighings', s.id), data: { deductions: newDeds } });
+              if ((s.deductions || []).some(d => d.workerId === id && d.workerName !== name)) {
+                sPatch.deductions = s.deductions.map(d => d.workerId === id ? { ...d, workerName: name } : d);
               }
+              if (Object.keys(sPatch).length > 0) slipPatches.push({ id: s.id, data: sPatch });
             }
             for (const l of state.debtLogs) {
               if (l.workerId === id && l.workerName !== name) {
-                l.workerName = name;
-                if (!useLocalFallback) ops.push({ type: 'update', ref: docRef('debtLogs', l.id), data: { workerName: name } });
+                logPatches.push({ id: l.id, data: { workerName: name } });
               }
             }
-            if (useLocalFallback) saveLocalStore();
-            else if (ops.length > 0 && currentUser) await runChunkedBatch(ops);
-            refreshAllUI();
           }
+
+          if (!useLocalFallback) {
+            if (!currentUser) {
+              showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
+              return;
+            }
+            const ops = [
+              { type: 'update', ref: docRef('workers', id), data: workerPatch },
+              ...slipPatches.map(p => ({ type: 'update', ref: docRef('weighings', p.id), data: p.data })),
+              ...logPatches.map(p => ({ type: 'update', ref: docRef('debtLogs', p.id), data: p.data }))
+            ];
+            await runChunkedBatch(ops);
+          }
+
+          const wNow = state.workers.find(x => x.id === id);
+          if (wNow) Object.assign(wNow, workerPatch);
+          for (const sp of slipPatches) {
+            const sNow = state.weighings.find(x => x.id === sp.id);
+            if (sNow) Object.assign(sNow, sp.data);
+          }
+          for (const lp of logPatches) {
+            const lNow = state.debtLogs.find(x => x.id === lp.id);
+            if (lNow) Object.assign(lNow, lp.data);
+          }
+          if (useLocalFallback) saveLocalStore();
+          refreshAllUI();
           showToast('Đã cập nhật nhân công và đồng bộ tên!');
         } else {
           const initDebt = Math.max(0, Math.round(Number(document.getElementById('wk-init-debt').value) || 0));
@@ -5036,8 +5406,13 @@
     window.deleteWorker = async function(workerId) {
       const w = state.workers.find(x => x.id === workerId);
       if (!w) return;
-      if ((Number(w.debt) || 0) > 0) {
+      const curBal = Math.round(Number(w.debt) || 0);
+      if (curBal > 0) {
         showToast('Không thể xóa nhân công đang còn dư nợ! Vui lòng xử lý hết nợ trước.', 'error');
+        return;
+      }
+      if (curBal < 0) {
+        showToast(`Không thể xóa nhân công vì kho đang giữ ${fmtMoney(-curBal)} tiền lẻ của họ! Hãy chi trả hết trước.`, 'error');
         return;
       }
       const hasOpenSlips = state.weighings.some(s => s.status !== 'da_tra' && (s.workerIds || []).includes(workerId));
@@ -5053,8 +5428,8 @@
       await withActionLock('delete_worker_' + workerId, null, async () => {
         const liveW = state.workers.find(x => x.id === workerId);
         if (!liveW) return;
-        if ((Number(liveW.debt) || 0) > 0 || state.weighings.some(s => s.status !== 'da_tra' && (s.workerIds || []).includes(workerId))) {
-          showToast('Nhân công vừa phát sinh nợ hoặc phiếu mới nên không thể xóa!', 'error');
+        if (Math.round(Number(liveW.debt) || 0) !== 0 || state.weighings.some(s => s.status !== 'da_tra' && (s.workerIds || []).includes(workerId))) {
+          showToast('Nhân công vừa phát sinh nợ, tiền lẻ hoặc phiếu mới nên không thể xóa!', 'error');
           return;
         }
         await dbDelete('workers', workerId);
@@ -5065,18 +5440,112 @@
     window.openDebtTxModal = function(workerId, type) {
       const w = state.workers.find(x => x.id === workerId);
       if (!w) return;
+      const rawDebt = Math.round(Number(w.debt) || 0);
+      const debtOwed = Math.max(0, rawDebt);
+      const changeHeld = Math.max(0, -rawDebt);
+
       document.getElementById('dtx-worker-id').value = w.id;
       document.getElementById('dtx-type').value = type;
       document.getElementById('dtx-date').value = getDateStr(0);
-      document.getElementById('dtx-amount').value = '';
+      document.getElementById('dtx-amount').value = type === 'chi_tien_le' ? changeHeld : '';
       document.getElementById('dtx-note').value = '';
 
       const isBorrow = type === 'muon';
-      document.getElementById('debt-tx-header').className = `px-5 py-4 ${isBorrow ? 'bg-rose-600' : 'bg-emerald-600'} text-white flex items-center justify-between`;
-      document.getElementById('debt-tx-title').textContent = isBorrow ? 'Ghi Mượn / Ứng Tiền' : 'Ghi Trả Nợ Riêng';
-      document.getElementById('debt-tx-sub').textContent = `${w.name} • Nợ hiện tại: ${fmtMoney(w.debt)}`;
-      document.getElementById('dtx-submit-btn').className = `px-5 py-2 rounded-xl ${isBorrow ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'} text-white font-bold text-sm`;
+      const isChangePay = type === 'chi_tien_le';
+      const hdrCls = isBorrow ? 'bg-rose-600' : (isChangePay ? 'bg-indigo-600' : 'bg-emerald-600');
+      const btnCls = isBorrow ? 'bg-rose-600 hover:bg-rose-700' : (isChangePay ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-emerald-600 hover:bg-emerald-700');
+      const titleTxt = isBorrow
+        ? 'Ghi Mượn / Ứng Tiền'
+        : (isChangePay ? 'Chi Trả Tiền Lẻ Cho Thợ' : 'Ghi Trả Nợ Riêng');
+
+      document.getElementById('debt-tx-header').className = `px-5 py-4 ${hdrCls} text-white flex items-center justify-between shrink-0`;
+      document.getElementById('debt-tx-title').textContent = titleTxt;
+      document.getElementById('dtx-submit-btn').className = `px-5 py-2 rounded-xl ${btnCls} text-white font-bold text-sm`;
+      const noteEl = document.getElementById('dtx-note');
+      if (noteEl) {
+        noteEl.placeholder = isChangePay
+          ? 'VD: Thợ lấy hết tiền lẻ tích lũy...'
+          : (isBorrow ? 'VD: Ứng tiền đóng học cho con...' : 'VD: Trả nợ tiền mặt trực tiếp...');
+      }
+
+      renderDebtTxLiveMeta();
+      updateDebtTxPreview();
       openModal('modal-debt-tx');
+    };
+
+    function renderDebtTxLiveMeta() {
+      const wid = document.getElementById('dtx-worker-id')?.value;
+      const type = document.getElementById('dtx-type')?.value;
+      const w = state.workers.find(x => x.id === wid);
+      if (!w) return;
+      const rawDebt = Math.round(Number(w.debt) || 0);
+      const debtOwed = Math.max(0, rawDebt);
+      const changeHeld = Math.max(0, -rawDebt);
+      const subEl = document.getElementById('debt-tx-sub');
+      if (subEl) subEl.textContent = `${w.name} • ${formatWorkerBalanceShort(rawDebt)}`;
+
+      const quickBox = document.getElementById('dtx-quick-btns');
+      if (!quickBox) return;
+      if (type === 'chi_tien_le') {
+        const presets = [50000, 100000, 200000].filter(v => v < changeHeld);
+        quickBox.innerHTML =
+          (changeHeld > 0 ? `<button type="button" onclick="setInputVal('dtx-amount', ${changeHeld})" class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-extrabold">Chi hết (${fmtMoney(changeHeld)})</button>` : '') +
+          presets.map(v => `<button type="button" onclick="setInputVal('dtx-amount', ${v})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">${v / 1000}k</button>`).join('');
+      } else if (type === 'tra_rieng') {
+        const presets = [100000, 200000, 500000].filter(v => v < debtOwed);
+        quickBox.innerHTML =
+          (debtOwed > 0 ? `<button type="button" onclick="setInputVal('dtx-amount', ${debtOwed})" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-extrabold">Trả hết (${fmtMoney(debtOwed)})</button>` : '') +
+          presets.map(v => `<button type="button" onclick="setInputVal('dtx-amount', ${v})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">${v / 1000}k</button>`).join('');
+      } else {
+        quickBox.innerHTML = `
+          <button type="button" onclick="setInputVal('dtx-amount', 100000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">100k</button>
+          <button type="button" onclick="setInputVal('dtx-amount', 200000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">200k</button>
+          <button type="button" onclick="setInputVal('dtx-amount', 500000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">500k</button>
+          <button type="button" onclick="setInputVal('dtx-amount', 1000000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">1 triệu</button>`;
+      }
+    }
+
+    window.updateDebtTxPreview = function() {
+      const hint = document.getElementById('dtx-preview-hint');
+      if (!hint) return;
+      const wid = document.getElementById('dtx-worker-id')?.value;
+      const type = document.getElementById('dtx-type')?.value;
+      const amt = Math.max(0, Math.round(Number(document.getElementById('dtx-amount')?.value) || 0));
+      const w = state.workers.find(x => x.id === wid);
+      if (!w || amt <= 0) {
+        hint.classList.add('hidden');
+        return;
+      }
+      const curDebt = Math.round(Number(w.debt) || 0);
+      const delta = type === 'tra_rieng' ? -amt : amt;
+      const nextDebt = curDebt + delta;
+      if (type === 'muon' && curDebt < 0) {
+        hint.className = 'text-[11px] font-bold mt-2 px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900';
+        hint.textContent = `Tự cấn trừ ${fmtMoney(-curDebt)} tiền lẻ kho đang giữ → Sau giao dịch: ${formatWorkerBalanceShort(nextDebt)}`;
+        hint.classList.remove('hidden');
+      } else if (type === 'chi_tien_le') {
+        const over = amt > Math.max(0, -curDebt);
+        hint.className = over
+          ? 'text-[11px] font-extrabold mt-2 px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700'
+          : 'text-[11px] font-bold mt-2 px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900';
+        hint.textContent = over
+          ? `Vượt quá tiền lẻ kho đang giữ (${fmtMoney(Math.max(0, -curDebt))})!`
+          : `Sau khi chi trả: ${formatWorkerBalanceShort(nextDebt)}`;
+        hint.classList.remove('hidden');
+      } else if (type === 'tra_rieng') {
+        const over = amt > Math.max(0, curDebt);
+        hint.className = over
+          ? 'text-[11px] font-extrabold mt-2 px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700'
+          : 'text-[11px] font-bold mt-2 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900';
+        hint.textContent = over
+          ? `Vượt quá số nợ hiện tại (${fmtMoney(Math.max(0, curDebt))})!`
+          : `Sau khi trả nợ: ${formatWorkerBalanceShort(nextDebt)}`;
+        hint.classList.remove('hidden');
+      } else {
+        hint.className = 'text-[11px] font-bold mt-2 px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800';
+        hint.textContent = `Sau khi ứng thêm: ${formatWorkerBalanceShort(nextDebt)}`;
+        hint.classList.remove('hidden');
+      }
     };
 
     window.handleSaveDebtTx = async function(e) {
@@ -5093,25 +5562,34 @@
         const w = state.workers.find(x => x.id === wid);
         if (!w) return;
 
-        const curDebt = Number(w.debt) || 0;
-        if (type === 'tra_rieng' && amount > curDebt) {
+        const curDebt = Math.round(Number(w.debt) || 0);
+        if (type === 'tra_rieng' && amount > Math.max(0, curDebt)) {
           showToast('Số tiền trả vượt quá số nợ hiện tại!', 'error');
           return;
         }
+        if (type === 'chi_tien_le' && amount > Math.max(0, -curDebt)) {
+          showToast(`Số tiền chi vượt quá tiền lẻ kho đang giữ (${fmtMoney(Math.max(0, -curDebt))})!`, 'error');
+          return;
+        }
 
-        const delta = type === 'muon' ? amount : -amount;
+        const delta = type === 'tra_rieng' ? -amount : amount;
+        const defaultNote = type === 'muon'
+          ? (curDebt < 0 ? `Ứng tiền mặt (tự cấn trừ ${fmtMoney(Math.min(amount, -curDebt))} tiền lẻ kho giữ)` : 'Ứng / mượn tiền mặt')
+          : (type === 'chi_tien_le' ? 'Chi trả tiền lẻ tích lũy cho thợ' : 'Trả nợ tiền mặt trực tiếp');
         const logData = {
           workerId: w.id,
           workerName: w.name,
           date,
           type,
           amount,
-          note: note || (type === 'muon' ? 'Ứng / mượn tiền mặt' : 'Trả nợ tiền mặt trực tiếp'),
+          note: note || defaultNote,
           createdAt: Date.now()
         };
 
+        const targetDebt = curDebt + delta;
+
         if (useLocalFallback) {
-          w.debt = Math.max(0, curDebt + delta);
+          w.debt = targetDebt;
           const id = 'loc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
           state.debtLogs.push({ id, ...logData });
           saveLocalStore();
@@ -5125,9 +5603,7 @@
           const newLogRef = doc(colRef('debtLogs'));
           batch.update(docRef('workers', w.id), { debt: increment(delta) });
           batch.set(newLogRef, logData);
-          const targetDebt = Math.max(0, curDebt + delta);
           await awaitFirestoreWrite(batch.commit());
-          // Cập nhật lạc quan lũy đẳng theo ID mới nhất trong state
           const wNow = state.workers.find(x => x.id === w.id);
           if (wNow) wNow.debt = targetDebt;
           if (!state.debtLogs.some(x => x.id === newLogRef.id)) {
@@ -5137,30 +5613,55 @@
         }
 
         closeModal('modal-debt-tx');
-        showToast(type === 'muon' ? 'Đã ghi nhận mượn tiền!' : 'Đã ghi nhận trả nợ!');
+        showToast(type === 'muon'
+          ? (curDebt < 0 ? `Đã ghi ứng tiền & tự cấn trừ tiền lẻ (${formatWorkerBalanceShort(targetDebt)})!` : 'Đã ghi nhận mượn tiền!')
+          : (type === 'chi_tien_le' ? 'Đã chi trả tiền lẻ cho thợ!' : 'Đã ghi nhận trả nợ!'));
       });
     };
 
     function renderWorkerDebtHistoryContent(workerId) {
       const w = state.workers.find(x => x.id === workerId);
       if (!w) return;
-      document.getElementById('dh-title').textContent = `Sổ Nợ: ${w.name}`;
-      document.getElementById('dh-sub').textContent = `Tổng nợ hiện tại: ${fmtMoney(w.debt)}`;
+      const rawDebt = Math.round(Number(w.debt) || 0);
+      document.getElementById('dh-title').textContent = `Sổ Nợ & Tiền Lẻ: ${w.name}`;
+      document.getElementById('dh-sub').textContent = rawDebt > 0
+        ? `Thợ đang nợ kho: ${fmtMoney(rawDebt)}`
+        : (rawDebt < 0 ? `Kho đang giữ tiền lẻ (nợ thợ): ${fmtMoney(-rawDebt)}` : 'Số dư hiện tại: 0đ (Sạch sổ)');
 
       const logs = state.debtLogs.filter(l => l.workerId === workerId);
       const listEl = document.getElementById('dh-list');
 
       if (logs.length === 0) {
-        listEl.innerHTML = `<p class="text-center text-sm text-slate-500 py-8">Chưa có lịch sử vay / trả nợ nào.</p>`;
+        listEl.innerHTML = `<p class="text-center text-sm text-slate-500 py-8">Chưa có lịch sử vay / trả nợ hay giữ tiền lẻ nào.</p>`;
       } else {
         listEl.innerHTML = logs.map(l => {
-          const isBorrow = l.type === 'muon';
-          const badge = isBorrow
-            ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold">Mượn / Ứng</span>'
-            : l.type === 'tra_no_tu_phieu'
-              ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">Trừ tiền lẻ</span>'
-              : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold">Trả riêng</span>';
-          const canCancel = l.type === 'muon' || l.type === 'tra_rieng';
+          let badge = '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold">Trả nợ riêng</span>';
+          let amtCls = 'text-emerald-600';
+          let amtTxt = `-${fmtMoney(l.amount)}`;
+
+          if (l.type === 'muon') {
+            badge = '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold">Mượn / Ứng</span>';
+            amtCls = 'text-rose-600';
+            amtTxt = `+${fmtMoney(l.amount)}`;
+          } else if (l.type === 'tra_no_tu_phieu') {
+            badge = '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">Trừ nợ từ phiếu</span>';
+            amtCls = 'text-emerald-600';
+            amtTxt = `-${fmtMoney(l.amount)}`;
+          } else if (l.type === 'giu_tien_le') {
+            badge = '<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">Giữ tiền lẻ</span>';
+            amtCls = 'text-indigo-700';
+            amtTxt = `Kho giữ +${fmtMoney(l.amount)}`;
+          } else if (l.type === 'tra_tien_le_tu_phieu') {
+            badge = '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-extrabold">Trả lẻ kèm phiếu</span>';
+            amtCls = 'text-sky-700';
+            amtTxt = `Kho trả -${fmtMoney(l.amount)}`;
+          } else if (l.type === 'chi_tien_le') {
+            badge = '<span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px] font-extrabold">Chi trả tiền lẻ</span>';
+            amtCls = 'text-teal-700';
+            amtTxt = `Kho trả -${fmtMoney(l.amount)}`;
+          }
+
+          const canCancel = l.type === 'muon' || l.type === 'tra_rieng' || l.type === 'chi_tien_le';
           return `
             <div class="p-3 rounded-xl border border-slate-200 flex items-start justify-between gap-2">
               <div class="min-w-0">
@@ -5171,9 +5672,7 @@
                 <p class="text-xs text-slate-600 mt-1">${escapeHtml(l.note)}</p>
               </div>
               <div class="text-right shrink-0 space-y-1">
-                <div class="text-sm font-black ${isBorrow ? 'text-rose-600' : 'text-emerald-600'}">
-                  ${isBorrow ? '+' : '-'}${fmtMoney(l.amount)}
-                </div>
+                <div class="text-sm font-black ${amtCls}">${amtTxt}</div>
                 ${canCancel
                   ? `<button onclick="cancelWorkerDebtLog('${l.id}')" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold">Hủy</button>`
                   : `<div class="text-[10px] text-slate-400">Hủy ở phiếu cân</div>`}
@@ -5185,23 +5684,21 @@
 
     window.cancelWorkerDebtLog = async function(logId) {
       const log = state.debtLogs.find(x => x.id === logId);
-      if (!log || (log.type !== 'muon' && log.type !== 'tra_rieng')) return;
+      if (!log || (log.type !== 'muon' && log.type !== 'tra_rieng' && log.type !== 'chi_tien_le')) return;
       const w = state.workers.find(x => x.id === log.workerId);
       if (!w) return;
 
-      const isBorrow = log.type === 'muon';
-      const curDebt = Number(w.debt) || 0;
-      const amt = Number(log.amount) || 0;
-      if (isBorrow && amt > curDebt) {
-        showToast(`Không thể hủy khoản mượn ${fmtMoney(amt)} vì nợ hiện tại chỉ còn ${fmtMoney(curDebt)} (đã trả bớt)!`, 'error');
-        return;
-      }
+      const curDebt = Math.round(Number(w.debt) || 0);
+      const amt = Math.round(Number(log.amount) || 0);
+      const delta = log.type === 'tra_rieng' ? amt : -amt;
+      const previewNext = curDebt + delta;
 
+      const titleTxt = log.type === 'muon'
+        ? 'Hủy khoản mượn / ứng này?'
+        : (log.type === 'chi_tien_le' ? 'Hủy khoản chi trả tiền lẻ này?' : 'Hủy khoản trả nợ riêng này?');
       const ok = await showConfirm(
-        isBorrow ? 'Hủy khoản mượn / ứng này?' : 'Hủy khoản trả nợ riêng này?',
-        isBorrow
-          ? `Xóa mục mượn ${fmtMoney(amt)} ngày ${fmtDateVN(log.date)} và trừ lại vào tổng nợ của ${w.name}.`
-          : `Xóa mục trả riêng ${fmtMoney(amt)} ngày ${fmtDateVN(log.date)} và cộng lại vào tổng nợ của ${w.name}.`
+        titleTxt,
+        `Xóa mục ${fmtMoney(amt)} ngày ${fmtDateVN(log.date)}. Số dư của ${w.name} sẽ đổi từ ${formatWorkerBalanceShort(curDebt)} → ${formatWorkerBalanceShort(previewNext)}.`
       );
       if (!ok) return;
 
@@ -5209,20 +5706,16 @@
         const liveLog = state.debtLogs.find(x => x.id === logId);
         const liveW = state.workers.find(x => x.id === log.workerId);
         if (!liveLog || !liveW) return;
-        const delta = liveLog.type === 'muon' ? -amt : amt;
-        if (liveLog.type === 'muon' && amt > (Number(liveW.debt) || 0)) {
-          showToast('Số nợ đã thay đổi, không thể hủy khoản mượn này!', 'error');
-          return;
-        }
+        const liveDelta = liveLog.type === 'tra_rieng' ? amt : -amt;
+        const targetDebt = Math.round(Number(liveW.debt) || 0) + liveDelta;
 
-        const targetDebt = Math.max(0, (Number(liveW.debt) || 0) + delta);
         if (!useLocalFallback) {
           if (!currentUser) {
             showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
             return;
           }
           const batch = writeBatch(db);
-          batch.update(docRef('workers', liveW.id), { debt: increment(delta) });
+          batch.update(docRef('workers', liveW.id), { debt: increment(liveDelta) });
           batch.delete(docRef('debtLogs', logId));
           await awaitFirestoreWrite(batch.commit());
         }
@@ -5298,20 +5791,40 @@
       await withActionLock('save_pond', 'btn-save-pond', async () => {
         if (id) {
           const prevP = state.ponds.find(x => x.id === id);
-          const oldName = prevP?.name || '';
-          await dbUpdate('ponds', id, { name, defaultFuel, note });
-          if (oldName && oldName !== name) {
-            const ops = [];
-            for (const s of state.weighings) {
-              if (s.pondId === id && s.pondName !== name) {
-                s.pondName = name;
-                if (!useLocalFallback) ops.push({ type: 'update', ref: docRef('weighings', s.id), data: { pondName: name } });
-              }
-            }
-            if (useLocalFallback) saveLocalStore();
-            else if (ops.length > 0 && currentUser) await runChunkedBatch(ops);
-            refreshAllUI();
+          if (!prevP) {
+            showToast('Hầm sen này đã bị xóa trên thiết bị khác!', 'error');
+            closeModal('modal-pond');
+            return;
           }
+          const oldName = prevP.name || '';
+          const pondPatch = { name, defaultFuel, note };
+          const slipIds = [];
+          if (oldName && oldName !== name) {
+            for (const s of state.weighings) {
+              if (s.pondId === id && s.pondName !== name) slipIds.push(s.id);
+            }
+          }
+
+          if (!useLocalFallback) {
+            if (!currentUser) {
+              showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
+              return;
+            }
+            const ops = [
+              { type: 'update', ref: docRef('ponds', id), data: pondPatch },
+              ...slipIds.map(sid => ({ type: 'update', ref: docRef('weighings', sid), data: { pondName: name } }))
+            ];
+            await runChunkedBatch(ops);
+          }
+
+          const pNow = state.ponds.find(x => x.id === id);
+          if (pNow) Object.assign(pNow, pondPatch);
+          for (const sid of slipIds) {
+            const sNow = state.weighings.find(x => x.id === sid);
+            if (sNow) sNow.pondName = name;
+          }
+          if (useLocalFallback) saveLocalStore();
+          refreshAllUI();
           showToast('Đã cập nhật hầm sen và đồng bộ tên!');
         } else {
           await dbAdd('ponds', { name, defaultFuel, note });
@@ -5343,7 +5856,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v16_prod',
+        version: 'v17_3_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -5637,7 +6150,7 @@
         const slipIdSet = new Set(slips.map(s => s.id));
         const debtLogs = state.debtLogs.filter(l => {
           if (l.slipId && slipIdSet.has(l.slipId)) return true;
-          if (includeLogs && inRange(l.date) && (l.type === 'muon' || l.type === 'tra_rieng')) return true;
+          if (includeLogs && inRange(l.date) && (l.type === 'muon' || l.type === 'tra_rieng' || l.type === 'chi_tien_le')) return true;
           return false;
         });
 
@@ -5646,17 +6159,20 @@
           for (const s of slips) {
             if (s.status === 'da_tra') {
               for (const d of (s.deductions || [])) {
-                if (d.workerId && Number(d.amount) > 0) {
-                  workerDebtDelta[d.workerId] = (workerDebtDelta[d.workerId] || 0) + Number(d.amount);
+                const amt = Math.round(Number(d.amount) || 0);
+                if (d.workerId && amt > 0) {
+                  const k = d.kind || 'debt';
+                  workerDebtDelta[d.workerId] = (workerDebtDelta[d.workerId] || 0) + (k === 'payout' ? -amt : amt);
                 }
               }
             }
           }
           for (const l of debtLogs) {
-            if (l.type === 'muon') {
-              workerDebtDelta[l.workerId] = (workerDebtDelta[l.workerId] || 0) - (Number(l.amount) || 0);
+            const amt = Math.round(Number(l.amount) || 0);
+            if (l.type === 'muon' || l.type === 'chi_tien_le') {
+              workerDebtDelta[l.workerId] = (workerDebtDelta[l.workerId] || 0) - amt;
             } else if (l.type === 'tra_rieng') {
-              workerDebtDelta[l.workerId] = (workerDebtDelta[l.workerId] || 0) + (Number(l.amount) || 0);
+              workerDebtDelta[l.workerId] = (workerDebtDelta[l.workerId] || 0) + amt;
             }
           }
         }
@@ -5890,7 +6406,7 @@
               for (const [wid, delta] of Object.entries(livePlan.workerDebtDelta)) {
                 const w = state.workers.find(x => x.id === wid);
                 if (w && delta !== 0) {
-                  targetWorkerDebt[wid] = Math.max(0, (Number(w.debt) || 0) + delta);
+                  targetWorkerDebt[wid] = Math.round(Number(w.debt) || 0) + delta;
                 }
               }
             }
@@ -6098,20 +6614,41 @@
         }
       }
 
+      const repPondId = document.getElementById('rep-pond')?.value || 'all';
       const repWorkerId = document.getElementById('rep-worker')?.value || 'all';
-      let cashPaid = 0, debtCollected = 0, oldPaidCount = 0;
+      let cashPaid = 0, debtCollected = 0, changeHeldInPeriod = 0, oldPaidCount = 0;
       for (const s of paidSlips) {
         cashPaid += Number(s.finalCashPaid) || 0;
         if (repWorkerId === 'all') {
-          debtCollected += Number(s.totalDeducted) || 0;
+          const adj = getSlipAdjustmentSummary(s);
+          debtCollected += adj.debt;
+          changeHeldInPeriod += adj.hold;
         } else {
-          debtCollected += (s.deductions || [])
-            .filter(d => d.workerId === repWorkerId)
-            .reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+          for (const d of (s.deductions || [])) {
+            if (d.workerId !== repWorkerId) continue;
+            const k = d.kind || 'debt';
+            if (k === 'debt') debtCollected += Number(d.amount) || 0;
+            else if (k === 'hold') changeHeldInPeriod += Number(d.amount) || 0;
+          }
         }
         if ((from && s.date < from) || (to && s.date > to)) {
           oldPaidCount++;
         }
+      }
+
+      // Chi trả tiền lẻ riêng trong kỳ (tính vào tiền mặt thực chi khi không lọc theo hầm cụ thể)
+      let directChangePaid = 0;
+      if (repPondId === 'all') {
+        directChangePaid = state.debtLogs
+          .filter(l => {
+            if (l.type !== 'chi_tien_le') return false;
+            if (from && l.date < from) return false;
+            if (to && l.date > to) return false;
+            if (repWorkerId !== 'all' && l.workerId !== repWorkerId) return false;
+            return true;
+          })
+          .reduce((sum, l) => sum + (Number(l.amount) || 0), 0);
+        cashPaid += directChangePaid;
       }
 
       document.getElementById('kpi-total-kg').textContent = `${fmtKg(cuKg + giongKg)} kg`;
@@ -6119,15 +6656,19 @@
       document.getElementById('kpi-total-pay').textContent = fmtMoney(totalPay);
       document.getElementById('kpi-fuel-pay').textContent = `Theo ngày đào • Xăng: ${fmtMoney(fuelPay)}`;
       document.getElementById('kpi-cash-paid').textContent = fmtMoney(cashPaid);
-      document.getElementById('kpi-paid-count').textContent = oldPaidCount > 0
-        ? `${paidSlips.length} phiếu trả (gồm ${oldPaidCount} tồn cũ)`
-        : `${paidSlips.length} phiếu trả trong kỳ`;
+      const paidParts = [oldPaidCount > 0 ? `${paidSlips.length} phiếu (${oldPaidCount} tồn cũ)` : `${paidSlips.length} phiếu trả`];
+      if (directChangePaid > 0) paidParts.push(`chi lẻ ${fmtMoney(directChangePaid)}`);
+      document.getElementById('kpi-paid-count').textContent = paidParts.join(' + ');
       document.getElementById('kpi-debt-collected').textContent = fmtMoney(debtCollected);
       const debtNoteEl = document.getElementById('kpi-debt-note');
       if (debtNoteEl) {
-        debtNoteEl.textContent = oldPaidCount > 0
-          ? `Theo ngày trả (có ${oldPaidCount} phiếu tồn cũ)`
-          : 'Trừ qua phiếu trả trong kỳ';
+        if (changeHeldInPeriod > 0) {
+          debtNoteEl.textContent = `Ngoài ra kho giữ lẻ: ${fmtMoney(changeHeldInPeriod)}`;
+        } else {
+          debtNoteEl.textContent = oldPaidCount > 0
+            ? `Theo ngày trả (có ${oldPaidCount} phiếu tồn cũ)`
+            : 'Trừ nợ cũ qua phiếu trả trong kỳ';
+        }
       }
       document.getElementById('kpi-pending-pay').textContent = fmtMoney(pendingPay);
       document.getElementById('kpi-pending-count').textContent = `${pendingCount} phiếu trong kỳ`;
@@ -6242,34 +6783,39 @@
         'Phân loại kỳ', 'Ngày đào', 'Hầm sen', 'Hình thức', 'Số người', 'Người đào',
         'Củ sen thô (kg)', 'Bì củ sen (kg)', 'Củ sen thực tế (kg)', 'Giá củ sen',
         'Sen giống thô (kg)', 'Bì sen giống (kg)', 'Sen giống thực tế (kg)', 'Giá sen giống',
-        'Tiền sen', 'Tiền xăng', 'Tổng tiền công', 'Trừ nợ', 'Thực trả', 'Trạng thái', 'Ngày trả', 'Ghi chú'
+        'Tiền sen', 'Tiền xăng', 'Tổng tiền công', 'Trừ nợ cũ', 'Giữ tiền lẻ (Kho nợ)', 'Trả kèm tiền lẻ cũ', 'Thực trả', 'Trạng thái', 'Ngày trả', 'Ghi chú'
       ];
 
       const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const rows = allSlips.map(s => [
-        digIdSet.has(s.id) ? 'Đào trong kỳ' : 'Tồn cũ - trả trong kỳ',
-        fmtDateVN(s.date),
-        getPondDisplayName(s),
-        s.digMode === 'group' ? 'Đào chung' : '1 người',
-        (s.workerIds || []).length,
-        getSlipWorkerNames(s).join(' + '),
-        s.cuSenGross || 0,
-        s.cuSenTare || 0,
-        s.cuSenNet || 0,
-        s.cuSenPrice || 0,
-        s.senGiongGross || 0,
-        s.senGiongTare || 0,
-        s.senGiongNet || 0,
-        s.senGiongPrice || 0,
-        s.senTotal || 0,
-        s.fuelTotal || 0,
-        s.totalPay || 0,
-        s.totalDeducted || 0,
-        s.finalCashPaid || 0,
-        s.status === 'da_tra' ? 'Đã trả tiền' : 'Chờ trả tiền',
-        s.paidDate ? fmtDateVN(s.paidDate) : '',
-        s.note || ''
-      ].map(csvEscape).join(','));
+      const rows = allSlips.map(s => {
+        const adj = s.status === 'da_tra' ? getSlipAdjustmentSummary(s) : { debt: 0, hold: 0, payout: 0 };
+        return [
+          digIdSet.has(s.id) ? 'Đào trong kỳ' : 'Tồn cũ - trả trong kỳ',
+          fmtDateVN(s.date),
+          getPondDisplayName(s),
+          s.digMode === 'group' ? 'Đào chung' : '1 người',
+          (s.workerIds || []).length,
+          getSlipWorkerNames(s).join(' + '),
+          s.cuSenGross || 0,
+          s.cuSenTare || 0,
+          s.cuSenNet || 0,
+          s.cuSenPrice || 0,
+          s.senGiongGross || 0,
+          s.senGiongTare || 0,
+          s.senGiongNet || 0,
+          s.senGiongPrice || 0,
+          s.senTotal || 0,
+          s.fuelTotal || 0,
+          s.totalPay || 0,
+          adj.debt,
+          adj.hold,
+          adj.payout,
+          s.finalCashPaid || 0,
+          s.status === 'da_tra' ? 'Đã trả tiền' : 'Chờ trả tiền',
+          s.paidDate ? fmtDateVN(s.paidDate) : '',
+          s.note || ''
+        ].map(csvEscape).join(',');
+      });
 
       const csvContent = '\uFEFF' + [headers.map(csvEscape).join(','), ...rows].join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -7612,12 +8158,49 @@
           const nextShipPaidDate = (state.soShippingPayer !== 'khach_tu_tra' && shippingFee > 0 && prevShipPaid >= shippingFee)
             ? (liveOrd.shippingPaidDate || getDateStr(0))
             : '';
-          await dbUpdate('salesOrders', liveOrd.id, {
+          const orderPatch = {
             ...payload,
             status: finalStatus,
             paidDate: finalStatus === 'da_thu' ? (liveOrd.paidDate || getDateStr(0)) : '',
             shippingPaidDate: nextShipPaidDate
-          });
+          };
+          const vpPatches = [];
+          for (const vp of state.vehiclePayments) {
+            const allocs = Array.isArray(vp.allocations) ? vp.allocations : [];
+            let changed = false;
+            const nextAllocs = allocs.map(a => {
+              if (a.orderId === liveOrd.id && (a.orderDate !== date || a.customerName !== customer.name)) {
+                changed = true;
+                return { ...a, orderDate: date, customerName: customer.name };
+              }
+              return a;
+            });
+            if (changed) vpPatches.push({ id: vp.id, data: { allocations: nextAllocs } });
+          }
+
+          if (vpPatches.length === 0) {
+            await dbUpdate('salesOrders', liveOrd.id, orderPatch);
+          } else {
+            if (!useLocalFallback) {
+              if (!currentUser) {
+                showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
+                return;
+              }
+              const ops = [
+                { type: 'update', ref: docRef('salesOrders', liveOrd.id), data: orderPatch },
+                ...vpPatches.map(p => ({ type: 'update', ref: docRef('vehiclePayments', p.id), data: p.data }))
+              ];
+              await runChunkedBatch(ops);
+            }
+            const oNow = state.salesOrders.find(x => x.id === liveOrd.id);
+            if (oNow) Object.assign(oNow, orderPatch);
+            for (const vpp of vpPatches) {
+              const vpNow = state.vehiclePayments.find(x => x.id === vpp.id);
+              if (vpNow) Object.assign(vpNow, vpp.data);
+            }
+            if (useLocalFallback) saveLocalStore();
+            refreshAllUI();
+          }
           showToast(finalStatus === 'da_thu' ? 'Đơn đã khớp số tiền đã thu và chuyển sang Đã thu xong!' : (finalStatus === 'cho_thu' ? 'Đã cập nhật đơn giao hàng!' : 'Đã cập nhật đơn đặt hàng!'));
           closeModal('modal-sales-order');
           setSalesStage(finalStatus);
@@ -7814,32 +8397,82 @@
         const openingDebtVal = Math.max(0, Math.round(Number(document.getElementById('cust-opening-debt').value) || 0));
         if (id) {
           const existing = state.customers.find(x => x.id === id);
-          const oldName = existing?.name || '';
-          const oldCycle = existing?.payCycle || 'ngay';
+          if (!existing) {
+            showToast('Mối mua này đã bị xóa trên thiết bị khác!', 'error');
+            closeModal('modal-customer');
+            return;
+          }
+          const oldName = existing.name || '';
+          const oldCycle = existing.payCycle || 'ngay';
           const patch = { name, phone, payCycle, defaultVehicle, note };
-          if ((Number(existing?.openingDebtPaid) || 0) === 0) {
+          if ((Number(existing.openingDebtPaid) || 0) === 0) {
             patch.openingDebt = openingDebtVal;
           }
-          await dbUpdate('customers', id, patch);
+
+          const ordPatches = [];
+          const payPatches = [];
+          const vpPatches = [];
           if ((oldName && oldName !== name) || oldCycle !== payCycle) {
-            const ops = [];
+            const custOrderIds = new Set();
             for (const o of state.salesOrders) {
-              if (o.customerId === id && (o.customerName !== name || o.payCycle !== payCycle)) {
-                o.customerName = name;
-                o.payCycle = payCycle;
-                if (!useLocalFallback) ops.push({ type: 'update', ref: docRef('salesOrders', o.id), data: { customerName: name, payCycle } });
+              if (o.customerId === id) {
+                custOrderIds.add(o.id);
+                if (o.customerName !== name || o.payCycle !== payCycle) {
+                  ordPatches.push({ id: o.id, data: { customerName: name, payCycle } });
+                }
               }
             }
-            for (const p of state.customerPayments) {
-              if (p.customerId === id && p.customerName !== name) {
-                p.customerName = name;
-                if (!useLocalFallback) ops.push({ type: 'update', ref: docRef('customerPayments', p.id), data: { customerName: name } });
+            if (oldName && oldName !== name) {
+              for (const p of state.customerPayments) {
+                if (p.customerId === id && p.customerName !== name) {
+                  payPatches.push({ id: p.id, data: { customerName: name } });
+                }
+              }
+              for (const vp of state.vehiclePayments) {
+                const allocs = Array.isArray(vp.allocations) ? vp.allocations : [];
+                let changed = false;
+                const nextAllocs = allocs.map(a => {
+                  if (custOrderIds.has(a.orderId) && a.customerName !== name) {
+                    changed = true;
+                    return { ...a, customerName: name };
+                  }
+                  return a;
+                });
+                if (changed) vpPatches.push({ id: vp.id, data: { allocations: nextAllocs } });
               }
             }
-            if (useLocalFallback) saveLocalStore();
-            else if (ops.length > 0 && currentUser) await runChunkedBatch(ops);
-            refreshAllUI();
           }
+
+          if (!useLocalFallback) {
+            if (!currentUser) {
+              showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
+              return;
+            }
+            const ops = [
+              { type: 'update', ref: docRef('customers', id), data: patch },
+              ...ordPatches.map(p => ({ type: 'update', ref: docRef('salesOrders', p.id), data: p.data })),
+              ...payPatches.map(p => ({ type: 'update', ref: docRef('customerPayments', p.id), data: p.data })),
+              ...vpPatches.map(p => ({ type: 'update', ref: docRef('vehiclePayments', p.id), data: p.data }))
+            ];
+            await runChunkedBatch(ops);
+          }
+
+          const cNow = state.customers.find(x => x.id === id);
+          if (cNow) Object.assign(cNow, patch);
+          for (const op of ordPatches) {
+            const oNow = state.salesOrders.find(x => x.id === op.id);
+            if (oNow) Object.assign(oNow, op.data);
+          }
+          for (const pp of payPatches) {
+            const pNow = state.customerPayments.find(x => x.id === pp.id);
+            if (pNow) Object.assign(pNow, pp.data);
+          }
+          for (const vpp of vpPatches) {
+            const vpNow = state.vehiclePayments.find(x => x.id === vpp.id);
+            if (vpNow) Object.assign(vpNow, vpp.data);
+          }
+          if (useLocalFallback) saveLocalStore();
+          refreshAllUI();
           showToast('Đã cập nhật mối mua và đồng bộ đơn hàng!');
         } else {
           await dbAdd('customers', {
@@ -7927,7 +8560,22 @@
     };
 
     function renderCustPayOrdersChecklist() {
+      const c = state.customers.find(x => x.id === state.custPayCustomerId);
       const st = getCustomerDebtStats(state.custPayCustomerId);
+      if (c) {
+        const tEl = document.getElementById('cp-title');
+        const sEl = document.getElementById('cp-sub');
+        if (tEl) tEl.textContent = `Thu Tiền • ${c.name}`;
+        if (sEl) sEl.textContent = `Tổng nợ hiện tại: ${fmtMoney(st.totalDebt)} (Khách trả ${getPayCycleFullLabel(c.payCycle).toLowerCase()})`;
+      }
+      const qBox = document.getElementById('cp-lump-quick-btns');
+      if (qBox) {
+        const allQuick = [1000000, 2000000, 3000000, 5000000, 10000000, 20000000, 30000000, 50000000];
+        const quickVals = allQuick.filter(v => v < st.totalDebt).slice(-4);
+        qBox.innerHTML =
+          quickVals.map(v => `<button type="button" onclick="setCustPayLump(${v})" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-xs font-bold text-amber-900">${v / 1000000} triệu</button>`).join('') +
+          (st.totalDebt > 0 ? `<button type="button" onclick="setCustPayLump(${st.totalDebt})" class="px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 hover:bg-emerald-200 text-xs font-extrabold text-emerald-900">Hết nợ (${fmtMoney(st.totalDebt)})</button>` : '');
+      }
       const box = document.getElementById('cp-orders-list');
       let html = '';
       if (st.openingRemain > 0) {
@@ -8778,6 +9426,12 @@
           }
         }
       }
+      for (const vp of state.vehiclePayments) {
+        const k = normalizeVehicleKey(vp.vehicleName);
+        if (!savedKeys.has(k) && !extraUnpaidMap.has(k)) {
+          extraUnpaidMap.set(k, getCanonicalVehicleName(vp.vehicleName));
+        }
+      }
       const extraUnpaidList = Array.from(extraUnpaidMap.entries()).map(([key, name]) => ({ key, name }));
 
       if (state.vehicles.length === 0 && extraUnpaidList.length === 0) {
@@ -8872,6 +9526,10 @@
       const defaultFlatFee = Math.max(0, Math.round(Number(document.getElementById('veh-flat').value) || 0));
       const note = document.getElementById('veh-note').value.trim();
       if (!name) return;
+      if (normalizeVehicleKey(name) === '__none__') {
+        showToast('Tên nhà xe không hợp lệ vì trùng khóa mặc định hệ thống! Vui lòng đặt tên khác.', 'error');
+        return;
+      }
 
       const dup = state.vehicles.find(v => v.id !== id && normalizeVN(v.name) === normalizeVN(name));
       if (dup) {
@@ -8883,33 +9541,64 @@
       await withActionLock('save_vehicle', 'btn-save-vehicle', async () => {
         if (id) {
           const prevV = state.vehicles.find(x => x.id === id);
-          const oldName = (prevV?.name || '').trim();
-          await dbUpdate('vehicles', id, { name, driverPhone, defaultRatePerKg, defaultFlatFee, note });
+          if (!prevV) {
+            showToast('Nhà xe này đã bị xóa trên thiết bị khác!', 'error');
+            closeModal('modal-vehicle');
+            return;
+          }
+          const oldName = (prevV.name || '').trim();
+          const vehPatch = { name, driverPhone, defaultRatePerKg, defaultFlatFee, note };
+          const custIds = [];
+          const ordIds = [];
+          const vpIds = [];
+          const oldKey = normalizeVehicleKey(oldName);
+          const newKey = normalizeVehicleKey(name);
+
           if (oldName && oldName !== name) {
-            const oldKey = oldName.toLowerCase();
-            const ops = [];
             for (const c of state.customers) {
-              if ((c.defaultVehicle || '').trim().toLowerCase() === oldKey) {
-                c.defaultVehicle = name;
-                if (!useLocalFallback) ops.push({ type: 'update', ref: docRef('customers', c.id), data: { defaultVehicle: name } });
-              }
+              if (normalizeVehicleKey(c.defaultVehicle) === oldKey) custIds.push(c.id);
             }
             for (const o of state.salesOrders) {
-              if ((o.vehicleName || '').trim().toLowerCase() === oldKey) {
-                o.vehicleName = name;
-                if (!useLocalFallback) ops.push({ type: 'update', ref: docRef('salesOrders', o.id), data: { vehicleName: name } });
-              }
+              if (normalizeVehicleKey(o.vehicleName) === oldKey) ordIds.push(o.id);
             }
             for (const vp of state.vehiclePayments) {
-              if ((vp.vehicleName || '').trim().toLowerCase() === oldKey) {
-                vp.vehicleName = name;
-                if (!useLocalFallback) ops.push({ type: 'update', ref: docRef('vehiclePayments', vp.id), data: { vehicleName: name } });
-              }
+              if (normalizeVehicleKey(vp.vehicleName) === oldKey) vpIds.push(vp.id);
             }
-            if (useLocalFallback) saveLocalStore();
-            else if (ops.length > 0 && currentUser) await runChunkedBatch(ops);
-            refreshAllUI();
           }
+
+          if (!useLocalFallback) {
+            if (!currentUser) {
+              showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
+              return;
+            }
+            const ops = [
+              { type: 'update', ref: docRef('vehicles', id), data: vehPatch },
+              ...custIds.map(cid => ({ type: 'update', ref: docRef('customers', cid), data: { defaultVehicle: name } })),
+              ...ordIds.map(oid => ({ type: 'update', ref: docRef('salesOrders', oid), data: { vehicleName: name } })),
+              ...vpIds.map(vpid => ({ type: 'update', ref: docRef('vehiclePayments', vpid), data: { vehicleName: name } }))
+            ];
+            await runChunkedBatch(ops);
+          }
+
+          const vNow = state.vehicles.find(x => x.id === id);
+          if (vNow) Object.assign(vNow, vehPatch);
+          for (const cid of custIds) {
+            const cNow = state.customers.find(x => x.id === cid);
+            if (cNow) cNow.defaultVehicle = name;
+          }
+          for (const oid of ordIds) {
+            const oNow = state.salesOrders.find(x => x.id === oid);
+            if (oNow) oNow.vehicleName = name;
+          }
+          for (const vpid of vpIds) {
+            const vpNow = state.vehiclePayments.find(x => x.id === vpid);
+            if (vpNow) vpNow.vehicleName = name;
+          }
+          if (state.vehPayKey === oldKey) { state.vehPayKey = newKey; state.vehPayName = name; }
+          if (state.vehHistoryKey === oldKey) { state.vehHistoryKey = newKey; state.vehHistoryName = name; }
+          if (state.vstVehicleKey === oldKey) { state.vstVehicleKey = newKey; }
+          if (useLocalFallback) saveLocalStore();
+          refreshAllUI();
           showToast('Đã cập nhật nhà xe và đồng bộ tên xe!');
         } else {
           const res = await dbAdd('vehicles', { name, driverPhone, defaultRatePerKg, defaultFlatFee, note });
@@ -9006,9 +9695,21 @@
       const st = getVehicleDebtStats(state.vehPayKey);
       const box = document.getElementById('vp-orders-list');
       if (!box) return;
+      const liveVName = getCanonicalVehicleName(state.vehPayKey === '__none__' ? '' : state.vehPayKey);
+      state.vehPayName = liveVName;
+      const tEl = document.getElementById('vp-title');
+      if (tEl) tEl.textContent = `Trả Tiền Xe • ${liveVName}`;
       const subEl = document.getElementById('vp-sub');
       if (subEl) {
         subEl.textContent = `Tổng nợ cước: ${fmtMoney(st.totalDebt)} (${st.unpaidOrders.length} đơn • ${st.totalBagsUnpaid} bọc / ${fmtKg(st.totalKgUnpaid)} kg)`;
+      }
+      const qBox = document.getElementById('vp-lump-quick-btns');
+      if (qBox) {
+        const allQuick = [200000, 500000, 1000000, 2000000, 3000000, 5000000, 10000000, 20000000];
+        const quickVals = allQuick.filter(v => v < st.totalDebt).slice(-4);
+        qBox.innerHTML =
+          quickVals.map(v => `<button type="button" onclick="setVehPayLump(${v})" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-xs font-bold text-amber-900">${v >= 1000000 ? `${v / 1000000} triệu` : `${v / 1000}k`}</button>`).join('') +
+          (st.totalDebt > 0 ? `<button type="button" onclick="setVehPayLump(${st.totalDebt})" class="px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 hover:bg-emerald-200 text-xs font-extrabold text-emerald-900">Hết nợ (${fmtMoney(st.totalDebt)})</button>` : '');
       }
       box.innerHTML = st.unpaidOrders.map(o => {
         const rem = getOrderCarrierRemain(o);
@@ -9242,9 +9943,9 @@
       });
     };
 
-    function renderVehHistoryContent(vKey, vName) {
+    function renderVehHistoryContent(vKey) {
       const key = vKey === '__none__' ? '__none__' : normalizeVehicleKey(vKey);
-      const dispName = vName || getCanonicalVehicleName(key === '__none__' ? '' : key);
+      const dispName = getCanonicalVehicleName(key === '__none__' ? '' : key);
       const st = getVehicleDebtStats(key);
       document.getElementById('vh-title').textContent = `Sổ Trả Tiền Xe • ${dispName}`;
       document.getElementById('vh-sub').textContent = `Kho còn nợ nhà xe này: ${fmtMoney(st.totalDebt)}`;
@@ -9884,7 +10585,15 @@
       const recKgIn = harvestInPeriod.reduce((s, w) => s + (Number(w.cuSenNet) || 0) + (Number(w.senGiongNet) || 0), 0);
       const recKgOut = allSalesInPeriod.reduce((s, o) => s + (Number(o.totalKg) || 0), 0);
       const recMoneyIn = allPaymentsInPeriod.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-      const harvestCashOut = harvestPaidInPeriod.reduce((s, w) => s + (Number(w.finalCashPaid) || 0), 0);
+      const workerChangePayoutInPeriod = state.debtLogs
+        .filter(l => {
+          if (l.type !== 'chi_tien_le') return false;
+          if (from && l.date < from) return false;
+          if (to && l.date > to) return false;
+          return true;
+        })
+        .reduce((s, l) => s + (Number(l.amount) || 0), 0);
+      const harvestCashOut = harvestPaidInPeriod.reduce((s, w) => s + (Number(w.finalCashPaid) || 0), 0) + workerChangePayoutInPeriod;
       const carrierCashOut = allVehPaymentsInPeriod.reduce((s, vp) => s + (Number(vp.amount) || 0), 0);
       const recMoneyOut = harvestCashOut + carrierCashOut;
       const recMoneyNet = recMoneyIn - recMoneyOut;
@@ -9901,7 +10610,8 @@
       const cashboxNet = recMoneyNet - workerAdvanceOut + workerDirectRepayIn;
 
       const totalCustDebtNow = getTotalCustomerDebtAll().totalDebt;
-      const totalWorkerDebtNow = state.workers.reduce((s, w) => s + (Number(w.debt) || 0), 0);
+      const totalWorkerDebtNow = state.workers.reduce((s, w) => s + getWorkerDebtAmount(w), 0);
+      const totalWorkerChangeHeldNow = state.workers.reduce((s, w) => s + getWorkerChangeHeld(w), 0);
       const totalWorkerPendingNow = state.weighings.filter(w => w.status === 'cho_tra_tien').reduce((s, w) => s + (Number(w.totalPay) || 0), 0);
       const totalCarrierDebtNow = getTotalCarrierDebtAll();
 
@@ -9930,6 +10640,8 @@
       document.getElementById('rec-debt-cust').textContent = fmtMoney(totalCustDebtNow);
       document.getElementById('rec-debt-worker').textContent = fmtMoney(totalWorkerDebtNow);
       document.getElementById('rec-pending-worker').textContent = fmtMoney(totalWorkerPendingNow);
+      const wChHeldEl = document.getElementById('rec-worker-change-held');
+      if (wChHeldEl) wChHeldEl.textContent = fmtMoney(totalWorkerChangeHeldNow);
       const vehDebtEl = document.getElementById('rec-debt-veh');
       if (vehDebtEl) vehDebtEl.textContent = fmtMoney(totalCarrierDebtNow);
 
