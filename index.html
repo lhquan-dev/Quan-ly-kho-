@@ -99,32 +99,139 @@
       break-inside: avoid;
       page-break-inside: avoid;
     }
-    /* Khung xuất PDF cố định khổ A4 — độc lập hoàn toàn với kích thước màn hình điện thoại để không lệch tọa độ ngắt trang */
+    /* Khung xuất PDF & Ảnh cố định khổ A4 — khớp 100% bố cục In gốc và triệt tiêu lỗi CSS Grid / sm: của html2canvas */
     .pdf-export-host {
-      position: fixed !important;
-      left: -10000px !important;
+      position: absolute !important;
+      left: -99999px !important;
       top: 0 !important;
       max-width: none !important;
       background: #ffffff !important;
-      color: #0f172a !important;
-      padding: 18px 22px !important;
+      color: #000000 !important;
+      padding: 18px 20px !important;
       box-sizing: border-box !important;
       z-index: -1 !important;
       font-family: 'Inter', system-ui, sans-serif !important;
       line-height: 1.45 !important;
+      -webkit-font-smoothing: antialiased !important;
     }
-    .pdf-export-host.pdf-wide .grid-cols-1 {
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    .pdf-export-host,
+    .pdf-export-host * {
+      box-shadow: none !important;
+      color: #000000 !important;
     }
-    .pdf-export-host.pdf-wide h2 {
-      font-size: 20px !important;
+    .pdf-export-host .overflow-x-auto,
+    .pdf-export-host .truncate {
+      overflow: visible !important;
+      text-overflow: clip !important;
+    }
+    .pdf-export-host .bw-doc {
+      width: 100% !important;
+      font-size: 12px !important;
+      line-height: 1.45 !important;
+    }
+    .pdf-export-host .bw-doc h2 {
+      font-size: 17px !important;
       line-height: 1.3 !important;
     }
-    .pdf-export-host .overflow-x-auto {
-      overflow: visible !important;
+    .pdf-export-host .bw-doc h3 {
+      font-size: 15px !important;
+      line-height: 1.3 !important;
     }
-    .pdf-export-host table {
+    /* Chuyển toàn bộ Grid sang Flexbox trong pdf-export-host để html2canvas vẽ thẳng hàng tuyệt đối trên mọi điện thoại & máy tính */
+    .pdf-export-host .bw-doc .bw-header {
+      display: flex !important;
+      flex-direction: row !important;
+      justify-content: space-between !important;
+      align-items: flex-start !important;
+      gap: 16px !important;
+      border-bottom: 2px solid #000000 !important;
+      padding-bottom: 10px !important;
+    }
+    .pdf-export-host .bw-doc .bw-header > div {
+      min-width: 0 !important;
+    }
+    .pdf-export-host .bw-doc .bw-header > div:last-child {
+      text-align: right !important;
+      margin-left: auto !important;
+    }
+    .pdf-export-host .bw-doc .bw-kpi-grid {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      gap: 8px !important;
+      width: 100% !important;
+    }
+    .pdf-export-host .bw-doc .bw-kpi-card {
+      flex: 1 1 0% !important;
+      min-width: 0 !important;
+      border: 1px solid #000000 !important;
+      border-radius: 6px !important;
+      padding: 7px 9px !important;
+      background: #ffffff !important;
+      box-sizing: border-box !important;
+    }
+    .pdf-export-host .bw-doc .bw-sig-grid {
+      display: flex !important;
+      flex-direction: row !important;
+      justify-content: space-between !important;
+      gap: 24px !important;
+      width: 100% !important;
+      padding-top: 12px !important;
+    }
+    .pdf-export-host .bw-doc .bw-sig-grid > div {
+      flex: 1 1 0% !important;
+      text-align: center !important;
+    }
+    .pdf-export-host.pdf-wide .bw-doc .bw-meta-box.grid {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: wrap !important;
+      gap: 4px 16px !important;
+    }
+    .pdf-export-host.pdf-wide .bw-doc .bw-meta-box.grid > div {
+      width: calc(50% - 8px) !important;
+      box-sizing: border-box !important;
+    }
+    .pdf-export-host.pdf-wide .bw-doc .grid.grid-cols-1:not(.bw-meta-box) {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      gap: 10px !important;
+      width: 100% !important;
+    }
+    .pdf-export-host.pdf-wide .bw-doc .grid.grid-cols-1:not(.bw-meta-box) > div {
+      flex: 1 1 0% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+    }
+    .pdf-export-host table,
+    .pdf-export-host .bw-doc table.bw-table {
+      width: 100% !important;
       border-collapse: collapse !important;
+      table-layout: auto !important;
+    }
+    .pdf-export-host .bw-doc table.bw-table th,
+    .pdf-export-host .bw-doc table.bw-table td {
+      border: 1px solid #000000 !important;
+      padding: 5px 6px !important;
+      vertical-align: top !important;
+      line-height: 1.4 !important;
+      color: #000000 !important;
+    }
+    .pdf-export-host .bw-doc table.bw-table thead th {
+      background: #ededed !important;
+      border-top: 1.5px solid #000000 !important;
+      border-bottom: 1.5px solid #000000 !important;
+    }
+    .pdf-export-host .bw-doc table.bw-table tr.bw-total-row td {
+      background: #ededed !important;
+      border-top: 2px solid #000000 !important;
+      border-bottom: 2px solid #000000 !important;
+    }
+    .pdf-export-host .bw-doc .bw-grand-total {
+      border-top: 2px solid #000000 !important;
+      border-bottom: 2px solid #000000 !important;
+      padding: 7px 0 !important;
     }
     /* ==================== CHUẨN IN GIẤY A4 TRẮNG ĐEN (HIGH-CONTRAST) ==================== */
     .bw-doc {
@@ -203,12 +310,7 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
-    .pdf-export-host .bw-doc .bw-header {
-      flex-direction: row !important;
-    }
-    .pdf-export-host .bw-doc .bw-kpi-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    }
+
     .bw-doc .bw-kpi-card {
       border: 1px solid #000000;
       border-radius: 6px;
@@ -1664,7 +1766,13 @@
         </div>
         <button onclick="closeModal('modal-debt-history')" class="p-1.5 rounded-xl hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div id="dh-list" class="modal-scroll p-4 overflow-y-auto space-y-2.5 flex-1 safe-pb"></div>
+      <div id="dh-list" class="modal-scroll p-4 overflow-y-auto space-y-2.5 flex-1"></div>
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0 safe-pb">
+        <button type="button" onclick="openWorkerStatementFromDebtHistory()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="printer" class="w-4 h-4"></i> In / Xuất Phiếu Chi Tiết
+        </button>
+        <button type="button" onclick="closeModal('modal-debt-history')" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm">Đóng</button>
+      </div>
     </div>
   </div>
 
@@ -1752,11 +1860,14 @@
         <button onclick="copyReceiptText()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center gap-1.5">
           <i data-lucide="copy" class="w-4 h-4"></i> Chép gửi Zalo
         </button>
+        <button id="btn-img-receipt" onclick="exportCleanImage('print-area', 'btn-img-receipt')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center gap-1.5">
+          <i data-lucide="image" class="w-4 h-4"></i> Xuất Ảnh
+        </button>
         <button id="btn-print-receipt" onclick="printElement('print-area', 'btn-print-receipt')" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-sm flex items-center gap-1.5">
           <i data-lucide="printer" class="w-4 h-4"></i> In
         </button>
         <button id="btn-pdf-receipt" onclick="exportCleanPDF('print-area', 'btn-pdf-receipt')" class="px-3.5 py-2 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-bold text-sm flex items-center gap-1.5">
-          <i data-lucide="file-down" class="w-4 h-4"></i> Tải PDF (Sạch)
+          <i data-lucide="file-down" class="w-4 h-4"></i> Tải PDF
         </button>
       </div>
     </div>
@@ -2283,11 +2394,14 @@
         <button onclick="copySalesInvoiceZalo()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center gap-1.5">
           <i data-lucide="copy" class="w-4 h-4"></i> Chép gửi Khách
         </button>
+        <button id="btn-img-invoice" onclick="exportCleanImage('sales-invoice-print', 'btn-img-invoice')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-1.5">
+          <i data-lucide="image" class="w-4 h-4"></i> Xuất Ảnh
+        </button>
         <button id="btn-print-invoice" onclick="printElement('sales-invoice-print', 'btn-print-invoice')" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-sm flex items-center justify-center gap-1.5">
           <i data-lucide="printer" class="w-4 h-4"></i> In
         </button>
-        <button id="btn-pdf-invoice" onclick="exportCleanPDF('sales-invoice-print', 'btn-pdf-invoice')" class="col-span-2 sm:col-span-1 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm flex items-center justify-center gap-1.5">
-          <i data-lucide="file-down" class="w-4 h-4"></i> Tải PDF (Sạch)
+        <button id="btn-pdf-invoice" onclick="exportCleanPDF('sales-invoice-print', 'btn-pdf-invoice')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm flex items-center justify-center gap-1.5">
+          <i data-lucide="file-down" class="w-4 h-4"></i> Tải PDF
         </button>
       </div>
     </div>
@@ -2494,11 +2608,14 @@
         <button onclick="copyVehStatementZalo()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center gap-1.5">
           <i data-lucide="copy" class="w-4 h-4"></i> Chép gửi Zalo Nhà Xe
         </button>
+        <button id="btn-img-veh" onclick="exportCleanImage('veh-statement-print', 'btn-img-veh')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center gap-1.5">
+          <i data-lucide="image" class="w-4 h-4"></i> Xuất Ảnh
+        </button>
         <button id="btn-print-veh" onclick="printElement('veh-statement-print', 'btn-print-veh')" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-sm flex items-center gap-1.5">
           <i data-lucide="printer" class="w-4 h-4"></i> In
         </button>
         <button id="btn-pdf-veh" onclick="exportCleanPDF('veh-statement-print', 'btn-pdf-veh')" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm flex items-center gap-1.5">
-          <i data-lucide="file-down" class="w-4 h-4"></i> Tải PDF (Sạch)
+          <i data-lucide="file-down" class="w-4 h-4"></i> Tải PDF
         </button>
       </div>
     </div>
@@ -2756,11 +2873,14 @@
         <button onclick="copySalesSummaryZalo()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center gap-1.5">
           <i data-lucide="copy" class="w-4 h-4"></i> Chép gửi Zalo
         </button>
+        <button id="btn-img-sales-summary" onclick="exportCleanImage('sales-summary-print', 'btn-img-sales-summary')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center gap-1.5">
+          <i data-lucide="image" class="w-4 h-4"></i> Xuất Ảnh
+        </button>
         <button id="btn-print-sales-summary" onclick="printElement('sales-summary-print', 'btn-print-sales-summary')" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-sm flex items-center gap-1.5">
           <i data-lucide="printer" class="w-4 h-4"></i> In
         </button>
         <button id="btn-pdf-sales-summary" onclick="exportCleanPDF('sales-summary-print', 'btn-pdf-sales-summary')" class="px-3.5 py-2 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-bold text-sm flex items-center gap-1.5">
-          <i data-lucide="file-down" class="w-4 h-4"></i> Tải PDF (Sạch)
+          <i data-lucide="file-down" class="w-4 h-4"></i> Tải PDF
         </button>
       </div>
     </div>
@@ -2901,30 +3021,167 @@
         <button onclick="copyHarvestSummaryZalo()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center gap-1.5">
           <i data-lucide="copy" class="w-4 h-4"></i> Chép gửi Zalo
         </button>
+        <button id="btn-img-harvest-summary" onclick="exportCleanImage('harvest-summary-print', 'btn-img-harvest-summary')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center gap-1.5">
+          <i data-lucide="image" class="w-4 h-4"></i> Xuất Ảnh
+        </button>
         <button id="btn-print-harvest-summary" onclick="printElement('harvest-summary-print', 'btn-print-harvest-summary')" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-sm flex items-center gap-1.5">
           <i data-lucide="printer" class="w-4 h-4"></i> In
         </button>
         <button id="btn-pdf-harvest-summary" onclick="exportCleanPDF('harvest-summary-print', 'btn-pdf-harvest-summary')" class="px-3.5 py-2 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-bold text-sm flex items-center gap-1.5">
-          <i data-lucide="file-down" class="w-4 h-4"></i> Tải PDF (Sạch)
+          <i data-lucide="file-down" class="w-4 h-4"></i> Tải PDF
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL HỖ TRỢ IN & LƯU PDF TRÊN IPHONE / IPAD (AIRPRINT / SHARE SHEET) -->
+  <!-- MODAL IN / XUẤT PHIẾU LỊCH SỬ CHI TIẾT CỦA RIÊNG TỪNG NGƯỜI ĐÀO -->
+  <div id="modal-worker-statement" class="fixed inset-0 z-[54] hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-5xl max-h-[95dvh] sm:max-h-[94dvh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 bg-indigo-800 text-white flex items-center justify-between shrink-0 no-print">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold">Phiếu Lịch Sử Chi Tiết Người Đào (Công &amp; Sổ Nợ / Tiền Lẻ)</h3>
+          <p class="text-xs text-indigo-100">Đối chiếu đầy đủ các chuyến đào, sản lượng, tiền xăng và toàn bộ lịch sử ứng / trả nợ / giữ tiền lẻ của từng người</p>
+        </div>
+        <button onclick="closeModal('modal-worker-statement')" class="p-1.5 rounded-xl hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="modal-scroll p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-3 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-indigo-900 uppercase flex items-center gap-1.5">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-indigo-600"></i> Bộ lọc &amp; Tùy chọn mục in Lịch Sử Người Đào
+            </span>
+            <button type="button" id="btn-toggle-wst-controls" onclick="togglePrintControlsCollapse('wst')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 text-indigo-700 text-[11px] font-extrabold flex items-center gap-1">
+              <span>Thu gọn bộ lọc để soi bản in</span>
+            </button>
+          </div>
+
+          <div id="wst-controls-body" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-indigo-700 mb-1">Người đào</label>
+                <select id="wst-worker" onchange="onWorkerStatementFilterChange()" class="w-full px-3 py-2 rounded-xl border border-indigo-200 text-xs sm:text-sm font-extrabold text-indigo-950 bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">Từ ngày</label>
+                <input type="date" id="wst-from" onchange="onDateRangeChange('wst', 'from')" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">Đến ngày</label>
+                <input type="date" id="wst-to" onchange="onDateRangeChange('wst', 'to')" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">Trạng thái phiếu cân</label>
+                <select id="wst-status" onchange="onWorkerStatementFilterChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white">
+                  <option value="settled">Đã chốt bì (Chờ trả + Đã trả)</option>
+                  <option value="da_tra">3. Chỉ phiếu Đã trả tiền</option>
+                  <option value="cho_tra_tien">2. Chỉ phiếu Chờ trả tiền</option>
+                  <option value="all">Tất cả (gồm cả Chờ cân bì)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-wstr="today" onclick="setWorkerStatementQuickRange('today')" class="wst-qr-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700">Hôm nay</button>
+              <button type="button" data-wstr="week" onclick="setWorkerStatementQuickRange('week')" class="wst-qr-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700">7 ngày qua</button>
+              <button type="button" data-wstr="month" onclick="setWorkerStatementQuickRange('month')" class="wst-qr-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700">Tháng này</button>
+              <button type="button" data-wstr="last_month" onclick="setWorkerStatementQuickRange('last_month')" class="wst-qr-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700">Tháng trước</button>
+              <button type="button" data-wstr="all" onclick="setWorkerStatementQuickRange('all')" class="wst-qr-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700">Tất cả từ đầu</button>
+            </div>
+
+            <div class="bg-white rounded-xl border border-indigo-200/80 p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold text-indigo-900 uppercase">Chọn chi tiết các mục in / xuất kèm theo:</span>
+                <div class="flex flex-wrap items-center gap-1">
+                  <button type="button" onclick="applyPrintPreset('wst', 'full')" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold">Đầy đủ</button>
+                  <button type="button" onclick="applyPrintPreset('wst', 'compact')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">Gọn nhanh</button>
+                  <button type="button" onclick="applyPrintPreset('wst', 'debt_only')" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold">Chỉ sổ nợ &amp; tiền lẻ</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-xs font-bold text-slate-700">
+                <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:border-indigo-300">
+                  <span class="flex items-center gap-1.5"><input type="checkbox" id="wst-opt-kpi" checked onchange="onPrintOptionChange('wst')" class="rounded text-indigo-600" /><span>4 ô tóm tắt nhanh (KPI)</span></span>
+                </label>
+                <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:border-indigo-300">
+                  <span class="flex items-center gap-1.5"><input type="checkbox" id="wst-opt-slips" checked onchange="onPrintOptionChange('wst')" class="rounded text-indigo-600" /><span>Lịch sử các phiếu cân</span></span>
+                  <span id="wst-badge-slips" class="text-[10px] font-extrabold text-slate-500"></span>
+                </label>
+                <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:border-indigo-300">
+                  <span class="flex items-center gap-1.5"><input type="checkbox" id="wst-opt-tare" checked onchange="onPrintOptionChange('wst')" class="rounded text-indigo-600" /><span>Chi tiết Thô − Bì &amp; Giá</span></span>
+                </label>
+                <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:border-indigo-300">
+                  <span class="flex items-center gap-1.5"><input type="checkbox" id="wst-opt-slip-note" checked onchange="onPrintOptionChange('wst')" class="rounded text-indigo-600" /><span>Ghi chú từng phiếu</span></span>
+                </label>
+                <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:border-indigo-300">
+                  <span class="flex items-center gap-1.5"><input type="checkbox" id="wst-opt-ponds" checked onchange="onPrintOptionChange('wst')" class="rounded text-indigo-600" /><span>Tổng hợp theo Hầm sen</span></span>
+                  <span id="wst-badge-ponds" class="text-[10px] font-extrabold text-slate-500"></span>
+                </label>
+                <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:border-indigo-300">
+                  <span class="flex items-center gap-1.5"><input type="checkbox" id="wst-opt-debtlogs" checked onchange="onPrintOptionChange('wst')" class="rounded text-indigo-600" /><span>Sổ Nợ &amp; Tiền Lẻ chi tiết</span></span>
+                  <span id="wst-badge-debtlogs" class="text-[10px] font-extrabold text-slate-500"></span>
+                </label>
+                <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:border-indigo-300">
+                  <span class="flex items-center gap-1.5"><input type="checkbox" id="wst-opt-summary" checked onchange="onPrintOptionChange('wst')" class="rounded text-indigo-600" /><span>Khung chốt số dư &amp; Bằng chữ</span></span>
+                </label>
+                <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:border-indigo-300">
+                  <span class="flex items-center gap-1.5"><input type="checkbox" id="wst-opt-sig" checked onchange="onPrintOptionChange('wst')" class="rounded text-indigo-600" /><span>Khung ký xác nhận</span></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="pt-1 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="wst-custom-note" class="text-[11px] font-extrabold text-slate-600 uppercase flex items-center gap-1">
+                  <i data-lucide="sticky-note" class="w-3.5 h-3.5 text-indigo-600"></i> Ghi chú cuối phiếu (tùy chọn — hiện khi in / ảnh / PDF / Zalo)
+                </label>
+                <button type="button" onclick="clearDocNote('wst-custom-note', 'renderWorkerStatementPreview')" class="text-[11px] font-bold text-slate-400 hover:text-rose-600 shrink-0">Xóa</button>
+              </div>
+              <textarea id="wst-custom-note" rows="2" oninput="renderWorkerStatementPreview()" placeholder="VD: Hai bên đã đối chiếu đầy đủ các chuyến đào và số dư nợ/tiền lẻ..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div id="worker-statement-print" class="bg-white border border-slate-300 rounded-2xl p-4 sm:p-6 space-y-4 text-slate-900"></div>
+      </div>
+
+      <div class="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-end gap-2 shrink-0 no-print safe-pb">
+        <button onclick="closeModal('modal-worker-statement')" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">Đóng</button>
+        <button onclick="copyWorkerStatementZalo()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center gap-1.5">
+          <i data-lucide="copy" class="w-4 h-4"></i> Chép gửi Zalo
+        </button>
+        <button id="btn-img-worker-statement" onclick="exportCleanImage('worker-statement-print', 'btn-img-worker-statement')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center gap-1.5">
+          <i data-lucide="image" class="w-4 h-4"></i> Xuất Ảnh
+        </button>
+        <button id="btn-print-worker-statement" onclick="printElement('worker-statement-print', 'btn-print-worker-statement')" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-sm flex items-center gap-1.5">
+          <i data-lucide="printer" class="w-4 h-4"></i> In
+        </button>
+        <button id="btn-pdf-worker-statement" onclick="exportCleanPDF('worker-statement-print', 'btn-pdf-worker-statement')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm flex items-center gap-1.5">
+          <i data-lucide="file-down" class="w-4 h-4"></i> Tải PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL HỖ TRỢ IN, LƯU PDF & LƯU ẢNH TRÊN IPHONE / IPAD (AIRPRINT / SHARE SHEET) -->
   <div id="modal-ios-print" class="fixed inset-0 z-[58] hidden bg-slate-900/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
-    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 bg-lotus-800 text-white flex items-center justify-between">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-sm max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-lotus-800 text-white flex items-center justify-between shrink-0">
         <div>
           <h3 id="ios-print-title" class="text-base font-extrabold">Bản In Sẵn Sàng (iPhone)</h3>
           <p id="ios-print-sub" class="text-xs text-emerald-100 mt-0.5"></p>
         </div>
         <button type="button" onclick="closeIosPrintModal()" class="p-1.5 rounded-xl hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="p-5 space-y-2.5 safe-pb">
+      <div class="modal-scroll p-5 overflow-y-auto space-y-2.5 safe-pb">
         <p id="ios-print-desc" class="text-xs text-slate-600 leading-relaxed">
           Chọn nút xanh bên dưới để mở bảng <b>In (AirPrint)</b>, <b>Gửi Zalo</b> hoặc <b>Lưu vào Tệp</b> trực tiếp trên iPhone (không bị hiện đường dẫn web, không cắt chữ).
         </p>
+        <div id="ios-img-preview-wrap" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-2 space-y-1.5">
+          <p class="text-[11px] font-bold text-emerald-800 text-center">Mẹo iPhone: Chạm giữ trực tiếp vào hình dưới đây → Chọn "Lưu vào Ảnh"</p>
+          <div class="max-h-56 overflow-y-auto rounded-lg border border-slate-200 bg-white">
+            <img id="ios-img-preview" src="" alt="Ảnh phiếu xuất" class="w-full h-auto block" />
+          </div>
+        </div>
         <button type="button" id="btn-ios-share-now" onclick="triggerIosPdfShareNow()" class="w-full py-3.5 px-4 rounded-xl bg-lotus-600 hover:bg-lotus-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
           <i data-lucide="share" class="w-5 h-5"></i> <span id="ios-share-label">Mở Bảng In (AirPrint) / Chia Sẻ</span>
         </button>
@@ -2932,7 +3189,7 @@
           <i data-lucide="external-link" class="w-4 h-4"></i> <span id="ios-open-label">Xem Trước File PDF (Rồi Bấm Chia Sẻ → In)</span>
         </a>
         <a id="btn-ios-download-pdf" href="#" download="ChungTu.pdf" onclick="onIosDirectDownloadClick()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5">
-          <i data-lucide="file-down" class="w-4 h-4"></i> Tải Trực Tiếp File PDF (Safari)
+          <i data-lucide="file-down" class="w-4 h-4"></i> <span id="ios-dl-label">Tải Trực Tiếp File (Safari)</span>
         </a>
         <button type="button" id="btn-ios-native-fallback" onclick="triggerNativePrintFromIosModal()" class="w-full py-2 px-3 rounded-xl text-slate-500 hover:bg-slate-100 font-bold text-[11px]">
           Thử lệnh in nhanh trình duyệt Safari
@@ -3243,6 +3500,7 @@
       vstOnlyUnpaid: false,
       ssumSelectedOrderIds: [],
       hsumSelectedSlipIds: [],
+      wstWorkerId: '',
       charts: { daily: null, ponds: null, salesProducts: null, salesDaily: null },
       chartSigs: { daily: '', ponds: '', salesProducts: '', salesDaily: '' }
     };
@@ -3522,13 +3780,14 @@
       else if (prefix === 'vst') onVehStatementDateManualChange();
       else if (prefix === 'ssum') onSalesSummaryDateManualChange();
       else if (prefix === 'hsum') onHarvestSummaryDateManualChange();
+      else if (prefix === 'wst') onWorkerStatementDateManualChange();
     };
 
     const ALL_MODAL_IDS = [
       'modal-weighing', 'modal-tare', 'modal-pay', 'modal-worker',
       'modal-debt-tx', 'modal-debt-history', 'modal-pond', 'modal-receipt',
       'modal-sales-order', 'modal-customer', 'modal-cust-pay',
-      'modal-cust-history', 'modal-vehicle', 'modal-sales-invoice', 'modal-sales-summary', 'modal-harvest-summary', 'modal-veh-pay', 'modal-veh-history', 'modal-veh-statement', 'modal-clear-data', 'modal-ios-print', 'modal-confirm'
+      'modal-cust-history', 'modal-vehicle', 'modal-sales-invoice', 'modal-sales-summary', 'modal-harvest-summary', 'modal-worker-statement', 'modal-veh-pay', 'modal-veh-history', 'modal-veh-statement', 'modal-clear-data', 'modal-ios-print', 'modal-confirm'
     ];
 
     function openModal(id) {
@@ -3662,6 +3921,14 @@
         const span = f && t ? (f === t ? f : `${f}_den_${t}`) : (f || t || today);
         return `SoThuHoach_${span}`;
       }
+      if (elId === 'worker-statement-print') {
+        const wid = document.getElementById('wst-worker')?.value || state.wstWorkerId || '';
+        const wName = state.workers.find(w => w.id === wid)?.name || 'NguoiDao';
+        const f = document.getElementById('wst-from')?.value || '';
+        const t = document.getElementById('wst-to')?.value || '';
+        const span = f && t ? (f === t ? f : `${f}_den_${t}`) : (f || t || today);
+        return `LichSu_${sanitizeFilenamePart(wName)}_${span}`;
+      }
       if (elId === 'print-area') {
         const s = state.weighings.find(x => x.id === state.receiptSlipId);
         const wName = s ? getSlipWorkerNames(s).join('_') : 'ThoDao';
@@ -3704,41 +3971,69 @@
       releasePreparedIosPdf();
       preparedIosPdf = { ...pdfBundle, elId, mode };
       const isPdf = mode === 'pdf';
+      const isImg = mode === 'image';
       const titleEl = document.getElementById('ios-print-title');
       const subEl = document.getElementById('ios-print-sub');
       const descEl = document.getElementById('ios-print-desc');
+      const imgWrap = document.getElementById('ios-img-preview-wrap');
+      const imgEl = document.getElementById('ios-img-preview');
       const shareBtn = document.getElementById('btn-ios-share-now');
       const shareLbl = document.getElementById('ios-share-label');
       const openLink = document.getElementById('btn-ios-open-pdf');
       const openLbl = document.getElementById('ios-open-label');
       const dlLink = document.getElementById('btn-ios-download-pdf');
+      const dlLbl = document.getElementById('ios-dl-label');
       const nativeBtn = document.getElementById('btn-ios-native-fallback');
 
-      if (titleEl) titleEl.textContent = isPdf ? 'File PDF Đã Sẵn Sàng (iPhone)' : 'Bản In Sẵn Sàng (iPhone)';
-      if (subEl) subEl.textContent = `${pdfBundle.fileName} • ${pdfBundle.pageCount} trang A4`;
+      if (titleEl) {
+        titleEl.textContent = isImg
+          ? 'Hình Ảnh Phiếu Đã Sẵn Sàng'
+          : (isPdf ? 'File PDF Đã Sẵn Sàng (iPhone)' : 'Bản In Sẵn Sàng (iPhone)');
+      }
+      if (subEl) {
+        subEl.textContent = isImg
+          ? `${pdfBundle.fileName} • ${pdfBundle.width}×${pdfBundle.height}px`
+          : `${pdfBundle.fileName} • ${pdfBundle.pageCount} trang A4`;
+      }
       if (descEl) {
-        descEl.innerHTML = isPdf
-          ? 'Trên iPhone, bấm nút xanh bên dưới rồi chọn <b>Lưu vào Tệp</b> hoặc <b>Gửi Zalo</b> (bản PDF sạch A4, không hiện đường dẫn web, không cắt chữ).'
-          : 'Chọn nút xanh bên dưới để mở bảng <b>In (AirPrint)</b>, <b>Gửi Zalo</b> hoặc <b>Lưu vào Tệp</b> trực tiếp trên iPhone (không bị hiện đường dẫn web, không cắt chữ).';
+        descEl.innerHTML = isImg
+          ? 'Bấm nút xanh bên dưới để <b>Lưu vào Ảnh</b> hoặc <b>Gửi thẳng qua Zalo</b>, hoặc chạm giữ trực tiếp vào ảnh xem trước.'
+          : (isPdf
+              ? 'Trên iPhone, bấm nút xanh bên dưới rồi chọn <b>Lưu vào Tệp</b> hoặc <b>Gửi Zalo</b> (bản PDF sạch A4, chuẩn đúng bố cục in).'
+              : 'Chọn nút xanh bên dưới để mở bảng <b>In (AirPrint)</b>, <b>Gửi Zalo</b> hoặc <b>Lưu vào Tệp</b> trực tiếp trên iPhone.');
+      }
+      if (imgWrap && imgEl) {
+        if (isImg && pdfBundle.blobUrl) {
+          imgEl.src = pdfBundle.blobUrl;
+          imgWrap.classList.remove('hidden');
+        } else {
+          imgEl.src = '';
+          imgWrap.classList.add('hidden');
+        }
       }
       if (shareLbl) {
-        shareLbl.textContent = isPdf ? 'Lưu vào Tệp / Gửi Zalo (Khuyên dùng)' : 'Mở Bảng In (AirPrint) / Chia Sẻ';
+        shareLbl.textContent = isImg
+          ? 'Lưu vào Ảnh / Gửi Zalo (Khuyên dùng)'
+          : (isPdf ? 'Lưu vào Tệp / Gửi Zalo (Khuyên dùng)' : 'Mở Bảng In (AirPrint) / Chia Sẻ');
       }
       if (openLink) openLink.href = pdfBundle.blobUrl;
       if (openLbl) {
-        openLbl.textContent = isPdf
-          ? 'Mở Xem File PDF (Rồi Bấm Chia Sẻ → Lưu vào Tệp)'
-          : 'Xem Trước File PDF (Rồi Bấm Chia Sẻ → In)';
+        openLbl.textContent = isImg
+          ? 'Mở Xem Ảnh Phóng To (Tab mới)'
+          : (isPdf ? 'Mở Xem File PDF (Rồi Bấm Chia Sẻ → Lưu vào Tệp)' : 'Xem Trước File PDF (Rồi Bấm Chia Sẻ → In)');
       }
       if (dlLink) {
         dlLink.href = pdfBundle.blobUrl;
         dlLink.setAttribute('download', pdfBundle.fileName);
         dlLink.classList.toggle('hidden', isStandalonePWA());
       }
+      if (dlLbl) {
+        dlLbl.textContent = isImg ? 'Tải Trực Tiếp Ảnh PNG' : 'Tải Trực Tiếp File PDF (Safari)';
+      }
 
       const canShareFile = Boolean(navigator.share && (!navigator.canShare || navigator.canShare({ files: [pdfBundle.file] })));
       if (shareBtn) shareBtn.classList.toggle('hidden', !canShareFile);
-      if (nativeBtn) nativeBtn.classList.toggle('hidden', isPdf || isStandalonePWA());
+      if (nativeBtn) nativeBtn.classList.toggle('hidden', isPdf || isImg || isStandalonePWA());
 
       openModal('modal-ios-print');
       refreshIcons();
@@ -3777,7 +4072,8 @@
       ssum: ['ssum-opt-kpi', 'ssum-opt-detail', 'ssum-opt-order-meta', 'ssum-opt-referrers', 'ssum-opt-prods', 'ssum-opt-vehicles', 'ssum-opt-cashflow', 'ssum-opt-summary', 'ssum-opt-sig'],
       hsum: ['hsum-opt-kpi', 'hsum-opt-detail', 'hsum-opt-tare-detail', 'hsum-opt-slip-note', 'hsum-opt-ponds', 'hsum-opt-workers', 'hsum-opt-debtlogs', 'hsum-opt-summary', 'hsum-opt-sig'],
       vst: ['vst-opt-status', 'vst-opt-order-note', 'vst-opt-payments', 'vst-opt-debt', 'vst-opt-sig'],
-      rec: ['rec-opt-tare', 'rec-opt-balance', 'rec-opt-words', 'rec-opt-sig']
+      rec: ['rec-opt-tare', 'rec-opt-balance', 'rec-opt-words', 'rec-opt-sig'],
+      wst: ['wst-opt-kpi', 'wst-opt-slips', 'wst-opt-tare', 'wst-opt-slip-note', 'wst-opt-ponds', 'wst-opt-debtlogs', 'wst-opt-summary', 'wst-opt-sig']
     };
 
     const PRINT_PRESETS = {
@@ -3803,6 +4099,11 @@
       rec: {
         full: { 'rec-opt-tare': true, 'rec-opt-balance': true, 'rec-opt-words': true, 'rec-opt-sig': true },
         compact: { 'rec-opt-tare': false, 'rec-opt-balance': true, 'rec-opt-words': false, 'rec-opt-sig': false }
+      },
+      wst: {
+        full: { 'wst-opt-kpi': true, 'wst-opt-slips': true, 'wst-opt-tare': true, 'wst-opt-slip-note': true, 'wst-opt-ponds': true, 'wst-opt-debtlogs': true, 'wst-opt-summary': true, 'wst-opt-sig': true },
+        compact: { 'wst-opt-kpi': true, 'wst-opt-slips': true, 'wst-opt-tare': false, 'wst-opt-slip-note': false, 'wst-opt-ponds': false, 'wst-opt-debtlogs': true, 'wst-opt-summary': true, 'wst-opt-sig': false },
+        debt_only: { 'wst-opt-kpi': true, 'wst-opt-slips': false, 'wst-opt-tare': false, 'wst-opt-slip-note': false, 'wst-opt-ponds': false, 'wst-opt-debtlogs': true, 'wst-opt-summary': true, 'wst-opt-sig': true }
       }
     };
 
@@ -3852,6 +4153,7 @@
       else if (groupKey === 'hsum') renderHarvestSummaryPreview();
       else if (groupKey === 'vst') renderVehStatementPreview();
       else if (groupKey === 'rec') renderReceiptPreview();
+      else if (groupKey === 'wst') renderWorkerStatementPreview();
     }
 
     window.onPrintOptionChange = function(groupKey) {
@@ -4019,15 +4321,14 @@
       return curY;
     }
 
-    async function buildCleanPDFDoc(elId) {
+    // Bộ dựng Canvas chuẩn A4 dùng chung cho cả Xuất PDF & Xuất Hình Ảnh PNG (khớp 100% bố cục bản In)
+    async function renderDocToCanvas(elId, { maxScale = 2 } = {}) {
       const target = document.getElementById(elId);
-      const fileName = getPrintableDocTitle(elId) + '.pdf';
       const isReceipt = elId === 'print-area';
-      const domWidth = isReceipt ? 460 : 760;
+      const baseDomWidth = isReceipt ? 480 : 840;
 
-      // Dựng bản sao cố định khổ A4 ngoài màn hình với CSS độc lập kích thước viewport để KHÔNG BAO GIỜ lệch dòng trên điện thoại
       const host = document.createElement('div');
-      host.style.width = `${domWidth}px`;
+      host.style.width = `${baseDomWidth}px`;
       host.className = `pdf-export-host ${isReceipt ? '' : 'pdf-wide'} space-y-3.5`;
       host.innerHTML = target.innerHTML;
       host.querySelectorAll('.overflow-x-auto').forEach(el => { el.style.overflow = 'visible'; });
@@ -4039,15 +4340,24 @@
         }
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
-        const hostRect = host.getBoundingClientRect();
-        const estW = Math.max(1, Math.ceil(Math.max(hostRect.width || 0, host.scrollWidth || 0, domWidth)));
-        const estH = Math.max(1, Math.ceil(Math.max(hostRect.height || 0, host.scrollHeight || 0, host.offsetHeight || 0, 400)) + 20);
-        // Tự động chọn scale an toàn dưới ngưỡng bộ nhớ & chiều cao tối đa Canvas (chống mất phần cuối trên mọi trình duyệt/iOS)
-        const MAX_CANVAS_PIXELS = 12000000;
-        const MAX_CANVAS_HEIGHT = 13500;
-        const scale = Math.max(1, Math.min(2, MAX_CANVAS_HEIGHT / estH, Math.sqrt(MAX_CANVAS_PIXELS / (estW * estH))));
+        // Nếu có bảng nhiều cột rộng hơn chiều ngang mặc định, tự nới host trước khi đo khối để tiêu đề/KPI/chốt tiền căng đều 100% theo bảng
+        const measuredScrollW = Math.ceil(Math.max(host.scrollWidth || 0, host.getBoundingClientRect().width || 0));
+        const finalW = Math.max(baseDomWidth, Math.min(1180, measuredScrollW + 4));
+        if (finalW > baseDomWidth) {
+          host.style.width = `${finalW}px`;
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        }
 
-        // Đo tọa độ DOM thô (sẽ nhân với actualScaleY sau khi html2canvas dựng xong để khớp 100% pixel)
+        const hostRect = host.getBoundingClientRect();
+        const estW = Math.max(1, Math.ceil(Math.max(hostRect.width || 0, host.scrollWidth || 0, finalW)));
+        const estH = Math.max(1, Math.ceil(Math.max(hostRect.height || 0, host.scrollHeight || 0, host.offsetHeight || 0, 260)) + 16);
+
+        // Chọn scale sắc nét nhưng luôn an toàn dưới giới hạn bộ nhớ Canvas trên iOS/Android
+        const MAX_CANVAS_PIXELS = 13500000;
+        const MAX_CANVAS_HEIGHT = 14000;
+        const scale = Math.max(1, Math.min(maxScale, MAX_CANVAS_HEIGHT / estH, Math.sqrt(MAX_CANVAS_PIXELS / (estW * estH))));
+
+        // Đo tọa độ các khối không được cắt ngang (đã đồng nhất layout 100% giữa host & bản sao html2canvas)
         const rawBlocks = [];
         const addBlock = (topDom, bottomDom) => {
           if (bottomDom > topDom + 1) rawBlocks.push({ topDom, bottomDom });
@@ -4057,7 +4367,6 @@
           const r = el.getBoundingClientRect();
           addBlock(r.top - hostRect.top, r.bottom - hostRect.top);
         });
-        // Giữ tiêu đề mục (h4 / .bw-sec-title) dính liền với đầu bảng (thead + dòng đầu tiên) ngay bên dưới để không bị mồ côi cuối trang
         host.querySelectorAll('h4, .bw-sec-title').forEach(hdr => {
           const parent = hdr.parentElement;
           const tbl = parent ? parent.querySelector('table') : null;
@@ -4080,94 +4389,178 @@
           logging: false,
           width: estW,
           height: estH,
-          windowWidth: Math.max(1024, estW + 64)
+          windowWidth: estW,
+          windowHeight: estH,
+          scrollX: 0,
+          scrollY: 0,
+          x: 0,
+          y: 0,
+          onclone: (clonedDoc, clonedEl) => {
+            clonedDoc.documentElement.style.overflow = 'visible';
+            clonedDoc.body.style.margin = '0';
+            clonedDoc.body.style.padding = '0';
+            clonedDoc.body.style.overflow = 'visible';
+            clonedEl.style.position = 'relative';
+            clonedEl.style.left = '0px';
+            clonedEl.style.top = '0px';
+            clonedEl.style.width = `${estW}px`;
+          }
         });
 
-        // Chuẩn hóa tỷ lệ dọc thực tế của canvas so với DOM để chống sai lệch pixel
         const actualScaleY = canvas.height / Math.max(1, estH);
         const atomicBlocks = rawBlocks
           .map(b => ({ top: b.topDom * actualScaleY, bottom: b.bottomDom * actualScaleY }))
           .sort((a, b) => a.top - b.top || b.bottom - a.bottom);
 
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
-        const pageW = 210;
-        const pageH = 297;
-        const marginX = isReceipt ? 35 : 10;
-        const marginTop = 10;
-        const marginBottom = 13;
-        const contentW = pageW - marginX * 2;
-        const maxContentH = pageH - marginTop - marginBottom;
-        const pxPerMm = canvas.width / contentW;
-        const maxPagePx = Math.floor(maxContentH * pxPerMm);
-
-        const slices = [];
-        let curY = 0;
-        let safety = 0;
-        while (curY < canvas.height - 2 && safety < 60) {
-          safety++;
-          if (slices.length > 0) {
-            curY = findTrimmedTopY(canvas, curY, canvas.height);
-            if (curY >= canvas.height - 2) break;
-          }
-          let cutY = Math.min(canvas.height, curY + maxPagePx);
-          if (cutY < canvas.height) {
-            const minCutY = curY + Math.min(80, Math.floor(maxPagePx * 0.2));
-            let bestCut = cutY;
-            // Bước 1: Hội tụ không cắt ngang bất kỳ khối atomic (tr, thead, h4+thead, .print-avoid-break)
-            for (let pass = 0; pass < 12; pass++) {
-              let changed = false;
-              for (const b of atomicBlocks) {
-                if ((b.bottom - b.top) > maxPagePx * 0.9) continue;
-                if (b.top < bestCut + 3 && b.bottom > bestCut - 2 && b.top > minCutY) {
-                  const nextCut = Math.max(minCutY, Math.floor(b.top) - 4);
-                  if (nextCut < bestCut) {
-                    bestCut = nextCut;
-                    changed = true;
-                  }
-                }
-              }
-              if (!changed) break;
-            }
-            // Bước 2: Quét trực tiếp pixel trên canvas để chốt chính xác giữa khe trắng (0% cắt chữ)
-            cutY = findSafeWhitespaceCutY(canvas, curY, bestCut, minCutY);
-          }
-          if (cutY <= curY) cutY = Math.min(canvas.height, curY + maxPagePx);
-          slices.push({ y: curY, h: Math.max(1, Math.round(cutY - curY)) });
-          curY = cutY;
-        }
-
-        const totalPages = slices.length;
-        slices.forEach((sl, idx) => {
-          const sliceCanvas = document.createElement('canvas');
-          sliceCanvas.width = canvas.width;
-          sliceCanvas.height = sl.h;
-          const ctx = sliceCanvas.getContext('2d');
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
-          ctx.drawImage(canvas, 0, sl.y, canvas.width, sl.h, 0, 0, canvas.width, sl.h);
-
-          if (idx > 0) pdf.addPage();
-          const imgData = sliceCanvas.toDataURL('image/jpeg', 0.94);
-          const sliceMm = sl.h / pxPerMm;
-          pdf.addImage(imgData, 'JPEG', marginX, marginTop, contentW, sliceMm, undefined, 'FAST');
-
-          if (totalPages > 1) {
-            pdf.setFont('helvetica', 'normal');
-            pdf.setFontSize(8.5);
-            pdf.setTextColor(120, 130, 145);
-            pdf.text(`Trang ${idx + 1} / ${totalPages}`, pageW / 2, pageH - 6, { align: 'center' });
-          }
-        });
-
-        const blob = pdf.output('blob');
-        const file = new File([blob], fileName, { type: 'application/pdf' });
-        const blobUrl = URL.createObjectURL(blob);
-        return { pdf, blob, file, fileName, blobUrl, pageCount: totalPages };
+        return { canvas, estW, estH, atomicBlocks, isReceipt };
       } finally {
         host.remove();
       }
     }
+
+    async function buildCleanPDFDoc(elId) {
+      const fileName = getPrintableDocTitle(elId) + '.pdf';
+      const { canvas, atomicBlocks, isReceipt } = await renderDocToCanvas(elId, { maxScale: 2 });
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+      const pageW = 210;
+      const pageH = 297;
+      const marginX = isReceipt ? 35 : 9;
+      const marginTop = 9;
+      const marginBottom = 12;
+      const contentW = pageW - marginX * 2;
+      const maxContentH = pageH - marginTop - marginBottom;
+      const pxPerMm = canvas.width / contentW;
+      const maxPagePx = Math.floor(maxContentH * pxPerMm);
+
+      const slices = [];
+      let curY = 0;
+      let safety = 0;
+      while (curY < canvas.height - 2 && safety < 60) {
+        safety++;
+        if (slices.length > 0) {
+          curY = findTrimmedTopY(canvas, curY, canvas.height);
+          if (curY >= canvas.height - 2) break;
+        }
+        let cutY = Math.min(canvas.height, curY + maxPagePx);
+        if (cutY < canvas.height) {
+          const minCutY = curY + Math.min(80, Math.floor(maxPagePx * 0.2));
+          let bestCut = cutY;
+          for (let pass = 0; pass < 12; pass++) {
+            let changed = false;
+            for (const b of atomicBlocks) {
+              if ((b.bottom - b.top) > maxPagePx * 0.9) continue;
+              if (b.top < bestCut + 3 && b.bottom > bestCut - 2 && b.top > minCutY) {
+                const nextCut = Math.max(minCutY, Math.floor(b.top) - 4);
+                if (nextCut < bestCut) {
+                  bestCut = nextCut;
+                  changed = true;
+                }
+              }
+            }
+            if (!changed) break;
+          }
+          cutY = findSafeWhitespaceCutY(canvas, curY, bestCut, minCutY);
+        }
+        if (cutY <= curY) cutY = Math.min(canvas.height, curY + maxPagePx);
+        slices.push({ y: curY, h: Math.max(1, Math.round(cutY - curY)) });
+        curY = cutY;
+      }
+
+      const totalPages = slices.length;
+      slices.forEach((sl, idx) => {
+        const sliceCanvas = document.createElement('canvas');
+        sliceCanvas.width = canvas.width;
+        sliceCanvas.height = sl.h;
+        const ctx = sliceCanvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+        ctx.drawImage(canvas, 0, sl.y, canvas.width, sl.h, 0, 0, canvas.width, sl.h);
+
+        if (idx > 0) pdf.addPage();
+        const imgData = sliceCanvas.toDataURL('image/png');
+        const sliceMm = sl.h / pxPerMm;
+        pdf.addImage(imgData, 'PNG', marginX, marginTop, contentW, sliceMm, undefined, 'FAST');
+
+        if (totalPages > 1) {
+          pdf.setFont('helvetica', 'normal');
+          pdf.setFontSize(8.5);
+          pdf.setTextColor(90, 100, 115);
+          pdf.text(`Trang ${idx + 1} / ${totalPages}`, pageW / 2, pageH - 6, { align: 'center' });
+        }
+      });
+
+      const blob = pdf.output('blob');
+      const file = new File([blob], fileName, { type: 'application/pdf' });
+      const blobUrl = URL.createObjectURL(blob);
+      return { pdf, blob, file, fileName, blobUrl, pageCount: totalPages };
+    }
+
+    async function buildCleanImageBundle(elId) {
+      const fileName = getPrintableDocTitle(elId) + '.png';
+      const { canvas } = await renderDocToCanvas(elId, { maxScale: 2.2 });
+
+      // Thêm viền trắng đều xung quanh để ảnh khi gửi Zalo / lưu thư viện đẹp như tờ giấy in
+      const pad = 24;
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = canvas.width + pad * 2;
+      outCanvas.height = canvas.height + pad * 2;
+      const ctx = outCanvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+      ctx.drawImage(canvas, pad, pad);
+
+      const blob = await new Promise((resolve, reject) => {
+        outCanvas.toBlob(b => (b ? resolve(b) : reject(new Error('PNG export failed'))), 'image/png');
+      });
+      const file = new File([blob], fileName, { type: 'image/png' });
+      const blobUrl = URL.createObjectURL(blob);
+      return { blob, file, fileName, blobUrl, width: outCanvas.width, height: outCanvas.height };
+    }
+
+    window.exportCleanImage = async function(elId, btnId = null) {
+      const target = document.getElementById(elId);
+      if (isPrintableTargetEmpty(target)) {
+        showToast('Chưa có nội dung phiếu để xuất hình ảnh!', 'error');
+        return;
+      }
+      if (typeof window.html2canvas !== 'function') {
+        showToast('Thư viện xuất ảnh cần có mạng để tải lần đầu. Vui lòng thử lại khi có mạng!', 'error');
+        return;
+      }
+
+      await withActionLock('export_img_' + elId, btnId, async () => {
+        const bundle = await buildCleanImageBundle(elId);
+        if (isIOSDevice()) {
+          const canShareFile = Boolean(navigator.share && (!navigator.canShare || navigator.canShare({ files: [bundle.file] })));
+          if (canShareFile) {
+            try {
+              await navigator.share({ files: [bundle.file], title: bundle.fileName });
+              setTimeout(() => URL.revokeObjectURL(bundle.blobUrl), 10000);
+              return;
+            } catch (err) {
+              if (err && err.name === 'AbortError') {
+                setTimeout(() => URL.revokeObjectURL(bundle.blobUrl), 5000);
+                return;
+              }
+              console.warn('iOS image share deferred to preview modal:', err);
+            }
+          }
+          openIosPrintModal(bundle, elId, 'image');
+          return;
+        }
+
+        const a = document.createElement('a');
+        a.href = bundle.blobUrl;
+        a.download = bundle.fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(bundle.blobUrl), 15000);
+        showToast(`Đã tải hình ảnh PNG sắc nét (${bundle.fileName})!`);
+      });
+    };
 
     window.printElement = async function(elId, btnId = null) {
       const target = document.getElementById(elId);
@@ -5316,6 +5709,11 @@
         populateHarvestSummaryPondFilter();
         renderHarvestSummaryChecks();
         renderHarvestSummaryPreview();
+      }
+      const wstModal = document.getElementById('modal-worker-statement');
+      if (wstModal && !wstModal.classList.contains('hidden') && !isTypingIn(wstModal)) {
+        populateWorkerStatementSelect();
+        renderWorkerStatementPreview();
       }
       refreshIcons();
     }
@@ -7557,6 +7955,9 @@
               <button onclick="openDebtTxModal('${w.id}', 'giu_tien_le_cu')" class="py-2 px-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 font-bold text-xs">${held > 0 ? '+ Thêm tiền lẻ' : 'Nhập tiền lẻ cũ'}</button>
               ${settleBtn}
               <button onclick="openDebtHistoryModal('${w.id}')" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">Sổ nợ &amp; lẻ</button>
+              <button onclick="openWorkerStatementModal('${w.id}')" class="col-span-2 py-2 px-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200/80 font-extrabold text-xs flex items-center justify-center gap-1.5">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> In / Xuất Phiếu Lịch Sử Chi Tiết
+              </button>
             </div>
           </div>`;
       }).join('');
@@ -8230,7 +8631,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v35_prod',
+        version: 'v36_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -16607,6 +17008,667 @@
       await copyTextToClipboard(lines.join('\n'), 'Đã sao chép Sổ tổng hợp thu hoạch! Dán thẳng vào Zalo.');
     };
 
+
+    // =========================================================================
+    // ==================== PHIẾU LỊCH SỬ CHI TIẾT TỪNG NGƯỜI ĐÀO ===============
+    // =========================================================================
+    function populateWorkerStatementSelect() {
+      const sel = document.getElementById('wst-worker');
+      if (!sel) return;
+      const cur = state.wstWorkerId || sel.value;
+      if (state.workers.length === 0) {
+        sel.innerHTML = '<option value="">-- Chưa có nhân công --</option>';
+        state.wstWorkerId = '';
+        return;
+      }
+      sel.innerHTML = state.workers.map(w => {
+        const d = Math.round(Number(w.debt) || 0);
+        const balSuffix = d > 0 ? ` (Nợ ${fmtMoney(d)})` : (d < 0 ? ` (Giữ lẻ ${fmtMoney(-d)})` : '');
+        return `<option value="${w.id}">${escapeHtml(w.name)}${balSuffix}</option>`;
+      }).join('');
+      if (cur && state.workers.some(w => w.id === cur)) {
+        sel.value = cur;
+        state.wstWorkerId = cur;
+      } else {
+        sel.value = state.workers[0].id;
+        state.wstWorkerId = state.workers[0].id;
+      }
+    }
+
+    function updateWorkerStatementQuickRangeUI(activeKey) {
+      document.querySelectorAll('.wst-qr-btn').forEach(btn => {
+        const active = btn.dataset.wstr === activeKey;
+        btn.className = `wst-qr-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+          active ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white border-slate-200 text-slate-700 hover:bg-indigo-50'
+        }`;
+      });
+    }
+
+    window.openWorkerStatementFromDebtHistory = function() {
+      const wid = state.workerHistoryId;
+      closeModal('modal-debt-history');
+      if (wid) openWorkerStatementModal(wid);
+    };
+
+    window.openWorkerStatementModal = function(workerId = null) {
+      if (state.workers.length === 0) {
+        showToast('Chưa có nhân công nào để xuất phiếu lịch sử!', 'error');
+        return;
+      }
+      if (workerId && state.workers.some(w => w.id === workerId)) {
+        state.wstWorkerId = workerId;
+      }
+      populateWorkerStatementSelect();
+      restorePrintPrefs('wst');
+      togglePrintControlsCollapse('wst', false);
+      const noteEl = document.getElementById('wst-custom-note');
+      if (noteEl) noteEl.value = '';
+      const statusSel = document.getElementById('wst-status');
+      if (statusSel) statusSel.value = 'settled';
+
+      // Mặc định mở "Tháng này"; nếu tháng này chưa có phát sinh thì tự mở "Tất cả từ đầu"
+      setWorkerStatementQuickRange('month');
+      const w = state.workers.find(x => x.id === state.wstWorkerId);
+      if (w) {
+        const f = document.getElementById('wst-from')?.value || '';
+        const t = document.getElementById('wst-to')?.value || '';
+        const st = document.getElementById('wst-status')?.value || 'settled';
+        const dCheck = computeWorkerStatementData(w, f, t, st);
+        if (dCheck.slips.length === 0 && dCheck.periodLogs.length === 0) {
+          setWorkerStatementQuickRange('all');
+        }
+      }
+
+      openModal('modal-worker-statement');
+      refreshIcons();
+    };
+
+    window.setWorkerStatementQuickRange = function(range) {
+      const today = getDateStr(0);
+      const d = new Date();
+      let from = today, to = today;
+      if (range === 'week') {
+        from = getDateStr(-6);
+      } else if (range === 'month') {
+        from = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+      } else if (range === 'last_month') {
+        const firstPrev = new Date(d.getFullYear(), d.getMonth() - 1, 1);
+        const lastPrev = new Date(d.getFullYear(), d.getMonth(), 0);
+        from = `${firstPrev.getFullYear()}-${String(firstPrev.getMonth() + 1).padStart(2, '0')}-01`;
+        to = `${lastPrev.getFullYear()}-${String(lastPrev.getMonth() + 1).padStart(2, '0')}-${String(lastPrev.getDate()).padStart(2, '0')}`;
+      } else if (range === 'all') {
+        from = '';
+        to = '';
+      }
+      const fEl = document.getElementById('wst-from');
+      const tEl = document.getElementById('wst-to');
+      if (fEl) fEl.value = from;
+      if (tEl) tEl.value = to;
+      updateWorkerStatementQuickRangeUI(range);
+      renderWorkerStatementPreview();
+    };
+
+    window.onWorkerStatementDateManualChange = function() {
+      updateWorkerStatementQuickRangeUI('custom');
+      renderWorkerStatementPreview();
+    };
+
+    window.onWorkerStatementFilterChange = function() {
+      const sel = document.getElementById('wst-worker');
+      if (sel) state.wstWorkerId = sel.value;
+      renderWorkerStatementPreview();
+    };
+
+    function getWorkerDebtLogSignedDelta(log) {
+      const amt = Math.round(Number(log?.amount) || 0);
+      if (log.type === 'muon' || log.type === 'tra_tien_le_tu_phieu' || log.type === 'chi_tien_le') {
+        return amt;
+      }
+      if (log.type === 'tra_rieng' || log.type === 'tra_no_tu_phieu' || log.type === 'giu_tien_le' || log.type === 'giu_tien_le_cu') {
+        return -amt;
+      }
+      return 0;
+    }
+
+    function getWorkerDebtLogMeta(log) {
+      switch (log.type) {
+        case 'muon': return { label: 'Mượn / Ứng tiền', shortSign: `+ ${fmtMoney(log.amount)} (Nợ)` };
+        case 'tra_rieng': return { label: 'Trả nợ riêng', shortSign: `- ${fmtMoney(log.amount)} (Trả)` };
+        case 'tra_no_tu_phieu': return { label: 'Trừ nợ từ phiếu', shortSign: `- ${fmtMoney(log.amount)} (Trừ)` };
+        case 'giu_tien_le': return { label: 'Kho giữ tiền lẻ', shortSign: `Giữ +${fmtMoney(log.amount)}` };
+        case 'giu_tien_le_cu': return { label: 'Tiền lẻ cũ (Đầu kỳ)', shortSign: `Giữ +${fmtMoney(log.amount)}` };
+        case 'tra_tien_le_tu_phieu': return { label: 'Trả lẻ kèm phiếu', shortSign: `Trả -${fmtMoney(log.amount)}` };
+        case 'chi_tien_le': return { label: 'Chi trả tiền lẻ', shortSign: `Chi -${fmtMoney(log.amount)}` };
+        default: return { label: 'Giao dịch khác', shortSign: fmtMoney(log.amount) };
+      }
+    }
+
+    function computeWorkerStatementData(worker, from, to, stFilter) {
+      const wid = worker.id;
+      const slips = state.weighings
+        .filter(s => {
+          if (!(s.workerIds || []).includes(wid)) return false;
+          if (stFilter === 'settled') {
+            if (s.status === 'cho_can_bi') return false;
+          } else if (stFilter !== 'all' && s.status !== stFilter) {
+            return false;
+          }
+          if (from && (s.date || '') < from) return false;
+          if (to && (s.date || '') > to) return false;
+          return true;
+        })
+        .slice()
+        .sort(cmpDateAsc);
+
+      const allWorkerLogs = state.debtLogs
+        .filter(l => l.workerId === wid)
+        .slice()
+        .sort(cmpDateAsc);
+
+      const periodLogs = allWorkerLogs.filter(l => {
+        if (from && (l.date || '') < from) return false;
+        if (to && (l.date || '') > to) return false;
+        return true;
+      });
+      const afterLogs = to ? allWorkerLogs.filter(l => (l.date || '') > to) : [];
+
+      const currentDebt = Math.round(Number(worker.debt) || 0);
+      const afterDelta = afterLogs.reduce((s, l) => s + getWorkerDebtLogSignedDelta(l), 0);
+      const periodDelta = periodLogs.reduce((s, l) => s + getWorkerDebtLogSignedDelta(l), 0);
+      const balanceAtPeriodEnd = currentDebt - afterDelta;
+      const openingBalance = balanceAtPeriodEnd - periodDelta;
+
+      let runBal = openingBalance;
+      const periodLogsWithBal = periodLogs.map(l => {
+        const delta = getWorkerDebtLogSignedDelta(l);
+        runBal += delta;
+        return { ...l, signedDelta: delta, balanceAfter: runBal };
+      });
+
+      let soloCount = 0, groupCount = 0, cntBi = 0, cntWait = 0, cntDone = 0;
+      let soloCuNet = 0, soloGiongNet = 0, soloSenMoney = 0, soloFuel = 0, soloTotalPay = 0;
+      let soloPendingPay = 0, soloSlipCashPaid = 0;
+      let groupTotalNetKg = 0, groupTotalPay = 0, groupEstSharePay = 0;
+      let workerDebtDeduct = 0, workerChangeHold = 0, workerChangePayout = 0;
+      const pondAgg = {};
+
+      for (const s of slips) {
+        if (s.status === 'cho_can_bi') cntBi++;
+        else if (s.status === 'cho_tra_tien') cntWait++;
+        else cntDone++;
+
+        const isUnsettled = s.status === 'cho_can_bi';
+        const isGroup = s.digMode === 'group' || (s.workerIds || []).length > 1;
+        const memberCnt = Math.max(1, (s.workerIds || []).length);
+        const sCuN = isUnsettled ? 0 : roundKg(s.cuSenNet || 0);
+        const sGiN = isUnsettled ? 0 : roundKg(s.senGiongNet || 0);
+        const sSen = isUnsettled ? 0 : Math.round(Number(s.senTotal) || 0);
+        const sFuel = isUnsettled ? 0 : Math.round(Number(s.fuelTotal) || 0);
+        const sPay = isUnsettled ? 0 : Math.round(Number(s.totalPay) || 0);
+
+        if (isGroup) {
+          groupCount++;
+          groupTotalNetKg = roundKg(groupTotalNetKg + sCuN + sGiN);
+          groupTotalPay += sPay;
+          groupEstSharePay += Math.round(sPay / memberCnt);
+        } else {
+          soloCount++;
+          soloCuNet = roundKg(soloCuNet + sCuN);
+          soloGiongNet = roundKg(soloGiongNet + sGiN);
+          soloSenMoney += sSen;
+          soloFuel += sFuel;
+          soloTotalPay += sPay;
+          if (s.status === 'cho_tra_tien') soloPendingPay += sPay;
+          else if (s.status === 'da_tra') soloSlipCashPaid += Math.round(Number(s.finalCashPaid) || 0);
+        }
+
+        if (s.status === 'da_tra') {
+          for (const d of (s.deductions || [])) {
+            if (d.workerId !== wid) continue;
+            const amt = Math.round(Number(d.amount) || 0);
+            if (amt <= 0) continue;
+            const k = d.kind || 'debt';
+            if (k === 'hold') workerChangeHold += amt;
+            else if (k === 'payout') workerChangePayout += amt;
+            else workerDebtDeduct += amt;
+          }
+        }
+
+        const pName = getPondDisplayName(s);
+        const pKey = s.pondId || pName;
+        if (!pondAgg[pKey]) {
+          pondAgg[pKey] = { name: pName, soloCount: 0, groupCount: 0, soloCuNet: 0, soloGiongNet: 0, soloPay: 0 };
+        }
+        if (isGroup) {
+          pondAgg[pKey].groupCount++;
+        } else {
+          pondAgg[pKey].soloCount++;
+          pondAgg[pKey].soloCuNet = roundKg(pondAgg[pKey].soloCuNet + sCuN);
+          pondAgg[pKey].soloGiongNet = roundKg(pondAgg[pKey].soloGiongNet + sGiN);
+          pondAgg[pKey].soloPay += sPay;
+        }
+      }
+
+      let logMuon = 0, logTraRieng = 0, logTruPhieu = 0, logGiuLe = 0, logTraLe = 0;
+      for (const l of periodLogs) {
+        const amt = Math.round(Number(l.amount) || 0);
+        if (l.type === 'muon') logMuon += amt;
+        else if (l.type === 'tra_rieng') logTraRieng += amt;
+        else if (l.type === 'tra_no_tu_phieu') logTruPhieu += amt;
+        else if (l.type === 'giu_tien_le' || l.type === 'giu_tien_le_cu') logGiuLe += amt;
+        else if (l.type === 'tra_tien_le_tu_phieu' || l.type === 'chi_tien_le') logTraLe += amt;
+      }
+
+      const allDates = [...slips.map(s => s.date), ...periodLogs.map(l => l.date)].filter(Boolean).sort();
+      const minDate = allDates[0] || from || getDateStr(0);
+      const maxDate = allDates[allDates.length - 1] || to || minDate;
+      const periodText = (!from && !to)
+        ? (allDates.length > 0 ? `Tất cả (${fmtDateVN(minDate)} → ${fmtDateVN(maxDate)})` : 'Tất cả thời gian')
+        : ((from && to && from === to)
+            ? `Ngày ${fmtDateVN(from)}`
+            : `Từ ${fmtDateVN(from || minDate)} đến ${fmtDateVN(to || maxDate)}`);
+
+      const pondList = Object.values(pondAgg).sort((a, b) => (b.soloCuNet + b.soloGiongNet) - (a.soloCuNet + a.soloGiongNet));
+
+      return {
+        worker, from, to, stFilter, periodText,
+        slips, periodLogs: periodLogsWithBal, afterLogs,
+        currentDebt, openingBalance, balanceAtPeriodEnd, periodDelta,
+        soloCount, groupCount, cntBi, cntWait, cntDone,
+        soloCuNet, soloGiongNet, soloTotalNetKg: roundKg(soloCuNet + soloGiongNet),
+        soloSenMoney, soloFuel, soloTotalPay, soloPendingPay, soloSlipCashPaid,
+        groupTotalNetKg, groupTotalPay, groupEstSharePay,
+        workerDebtDeduct, workerChangeHold, workerChangePayout,
+        logMuon, logTraRieng, logTruPhieu, logGiuLe, logTraLe,
+        pondList
+      };
+    }
+
+    function renderWorkerStatementPreview() {
+      const area = document.getElementById('worker-statement-print');
+      if (!area) return;
+      const wid = document.getElementById('wst-worker')?.value || state.wstWorkerId;
+      const worker = state.workers.find(w => w.id === wid);
+      if (!worker) {
+        area.innerHTML = `<p class="text-center text-sm text-slate-400 py-8">Vui lòng chọn người đào để xem phiếu lịch sử chi tiết.</p>`;
+        return;
+      }
+      state.wstWorkerId = worker.id;
+
+      const from = document.getElementById('wst-from')?.value || '';
+      const to = document.getElementById('wst-to')?.value || '';
+      const stFilter = document.getElementById('wst-status')?.value || 'settled';
+      const customNote = (document.getElementById('wst-custom-note')?.value || '').trim();
+      const cfg = state.salesConfig;
+
+      const d = computeWorkerStatementData(worker, from, to, stFilter);
+
+      setOptBadge('wst-badge-slips', `(${d.slips.length} phiếu)`, d.slips.length > 0);
+      setOptBadge('wst-badge-ponds', `(${d.pondList.length} hầm)`, d.pondList.length > 0);
+      setOptBadge('wst-badge-debtlogs', `(${d.periodLogs.length} mục)`, d.periodLogs.length > 0);
+
+      const showKpi = getOptChecked('wst-opt-kpi', true);
+      const showSlips = getOptChecked('wst-opt-slips', true);
+      const showTare = getOptChecked('wst-opt-tare', true);
+      const showSlipNote = getOptChecked('wst-opt-slip-note', true);
+      const showPonds = getOptChecked('wst-opt-ponds', true);
+      const showDebtLogs = getOptChecked('wst-opt-debtlogs', true);
+      const showSummary = getOptChecked('wst-opt-summary', true);
+      const showSig = getOptChecked('wst-opt-sig', true);
+
+      let secIdx = 0;
+
+      const slipsSectionHtml = showSlips ? (() => {
+        const curSec = ++secIdx;
+        if (d.slips.length === 0) {
+          return `
+            <div class="bw-section print-avoid-break">
+              <div class="bw-sec-title">${curSec}. Chi tiết các phiếu cân thu hoạch (0 phiếu)</div>
+              <div class="bw-empty-note">Không có phiếu cân thu hoạch nào trong khoảng thời gian đang lọc.</div>
+            </div>`;
+        }
+        return `
+          <div class="bw-section">
+            <div class="bw-sec-title">${curSec}. Chi tiết các phiếu cân thu hoạch (${d.slips.length} phiếu${d.groupCount > 0 ? ` — gồm ${d.soloCount} đào riêng, ${d.groupCount} đào chung` : ''})</div>
+            <div class="overflow-x-auto">
+              <table class="bw-table">
+                <thead>
+                  <tr>
+                    <th style="width:26px;" class="text-center">#</th>
+                    <th style="width:76px;">Ngày đào</th>
+                    <th style="width:120px;">Hầm sen / Nhóm</th>
+                    <th>Chi tiết Củ sen &amp; Sen giống</th>
+                    <th class="text-right" style="width:66px;">Xăng</th>
+                    <th class="text-right" style="width:86px;">Tổng công</th>
+                    <th class="text-right" style="width:118px;">Trạng thái / Thực trả</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${d.slips.map((s, idx) => {
+                    const isUnsettled = s.status === 'cho_can_bi';
+                    const isGroup = s.digMode === 'group' || (s.workerIds || []).length > 1;
+                    const memberCnt = Math.max(1, (s.workerIds || []).length);
+                    const pName = getPondDisplayName(s);
+                    const coWorkers = isGroup ? getSlipWorkerNames(s).filter((_, i) => (s.workerIds || [])[i] !== wid) : [];
+
+                    const itemLines = [];
+                    if (s.cuSenGross > 0) {
+                      itemLines.push(isUnsettled
+                        ? `• Củ sen: Thô <b>${fmtKg(s.cuSenGross)}kg</b> (chờ bì)`
+                        : (showTare
+                            ? `• Củ: ${fmtKg(s.cuSenGross)}−${fmtKg(s.cuSenTare)}=<b>${fmtKg(s.cuSenNet)}kg</b> × ${fmtMoney(s.cuSenPrice)} = <b>${fmtMoney(calcLineMoney(s.cuSenNet, s.cuSenPrice))}</b>`
+                            : `• Củ: <b>${fmtKg(s.cuSenNet)}kg</b> = <b>${fmtMoney(calcLineMoney(s.cuSenNet, s.cuSenPrice))}</b>`));
+                    }
+                    if (s.senGiongGross > 0) {
+                      itemLines.push(isUnsettled
+                        ? `• Giống: Thô <b>${fmtKg(s.senGiongGross)}kg</b> (chờ bì)`
+                        : (showTare
+                            ? `• Giống: ${fmtKg(s.senGiongGross)}−${fmtKg(s.senGiongTare)}=<b>${fmtKg(s.senGiongNet)}kg</b> × ${fmtMoney(s.senGiongPrice)} = <b>${fmtMoney(calcLineMoney(s.senGiongNet, s.senGiongPrice))}</b>`
+                            : `• Giống: <b>${fmtKg(s.senGiongNet)}kg</b> = <b>${fmtMoney(calcLineMoney(s.senGiongNet, s.senGiongPrice))}</b>`));
+                    }
+                    if (showSlipNote && s.note) {
+                      itemLines.push(`<span style="font-size:10px;font-style:italic;">Ghi chú: ${escapeHtml(s.note)}</span>`);
+                    }
+
+                    // Điều chỉnh của riêng người đào này trên phiếu
+                    const myAdjs = [];
+                    if (s.status === 'da_tra') {
+                      for (const dd of (s.deductions || [])) {
+                        if (dd.workerId !== wid) continue;
+                        const a = Math.round(Number(dd.amount) || 0);
+                        if (a <= 0) continue;
+                        const k = dd.kind || 'debt';
+                        if (k === 'hold') myAdjs.push(`Giữ lẻ -${fmtMoney(a)}`);
+                        else if (k === 'payout') myAdjs.push(`Trả lẻ +${fmtMoney(a)}`);
+                        else myAdjs.push(`Trừ nợ -${fmtMoney(a)}`);
+                      }
+                    }
+
+                    let stHtml = '';
+                    if (isUnsettled) {
+                      stHtml = `<div class="font-bold">Chờ cân bì</div>`;
+                    } else if (s.status === 'cho_tra_tien') {
+                      stHtml = `<div class="font-extrabold">Chờ trả tiền</div>${isGroup ? `<div style="font-size:10px;">(TB ~${fmtMoney(Math.round((s.totalPay || 0) / memberCnt))}/ng)</div>` : ''}`;
+                    } else {
+                      stHtml = `
+                        <div class="font-extrabold">${isGroup ? `Phiếu chung: ${fmtMoney(s.finalCashPaid)}` : fmtMoney(s.finalCashPaid)}</div>
+                        ${myAdjs.length > 0 ? `<div style="font-size:10px;">${myAdjs.join(', ')}</div>` : ''}
+                        <div style="font-size:9.5px;">Trả: ${fmtShortDate(s.paidDate || s.date)}</div>`;
+                    }
+
+                    return `
+                      <tr>
+                        <td class="text-center font-bold">${idx + 1}</td>
+                        <td class="font-bold whitespace-nowrap">${fmtDateVN(s.date)}</td>
+                        <td>
+                          <div class="font-bold">${escapeHtml(pName)}</div>
+                          ${isGroup ? `<div style="font-size:10px;font-weight:700;">[Đào chung ×${memberCnt}${coWorkers.length > 0 ? `: cùng ${escapeHtml(coWorkers.join(', '))}` : ''}]</div>` : ''}
+                        </td>
+                        <td style="font-size:10.5px;">${itemLines.join('<br/>')}</td>
+                        <td class="text-right whitespace-nowrap">${isUnsettled ? '-' : fmtMoney(s.fuelTotal)}</td>
+                        <td class="text-right font-extrabold whitespace-nowrap">
+                          ${isUnsettled ? '-' : fmtMoney(s.totalPay)}
+                          ${!isUnsettled && isGroup ? `<div style="font-size:9.5px;font-weight:600;">(chung ${memberCnt} ng)</div>` : ''}
+                        </td>
+                        <td class="text-right" style="font-size:10.5px;">${stHtml}</td>
+                      </tr>`;
+                  }).join('')}
+                  ${d.soloCount > 0 ? `
+                    <tr class="bw-total-row">
+                      <td colspan="3" class="uppercase">Tổng phiếu đào riêng (${d.soloCount} phiếu)</td>
+                      <td>Củ: ${fmtKg(d.soloCuNet)} kg • Giống: ${fmtKg(d.soloGiongNet)} kg • Tổng: <b>${fmtKg(d.soloTotalNetKg)} kg</b></td>
+                      <td class="text-right whitespace-nowrap">${fmtMoney(d.soloFuel)}</td>
+                      <td class="text-right whitespace-nowrap">${fmtMoney(d.soloTotalPay)}</td>
+                      <td class="text-right whitespace-nowrap">Đã chi: ${fmtMoney(d.soloSlipCashPaid)}</td>
+                    </tr>` : ''}
+                </tbody>
+              </table>
+            </div>
+            ${d.groupCount > 0 ? `<p style="font-size:10px;font-style:italic;margin-top:3px;">* Ghi chú đào chung: Người đào tham gia <b>${d.groupCount} phiếu đào chung</b> (tổng phiếu chung: ${fmtKg(d.groupTotalNetKg)} kg / ${fmtMoney(d.groupTotalPay)} — chia bình quân tham khảo ~<b>${fmtMoney(d.groupEstSharePay)}</b>). Dòng tổng trên tách riêng phần đào 1 mình để tránh cộng nhầm.</p>` : ''}
+          </div>`;
+      })() : '';
+
+      const pondsSectionHtml = (showPonds && d.pondList.length > 0) ? (() => {
+        const curSec = ++secIdx;
+        return `
+          <div class="bw-section">
+            <div class="bw-sec-title">${curSec}. Tổng hợp theo từng hầm sen đã đào (${d.pondList.length} hầm)</div>
+            <div class="overflow-x-auto">
+              <table class="bw-table">
+                <thead>
+                  <tr>
+                    <th>Hầm sen</th>
+                    <th class="text-right">Số phiếu</th>
+                    <th class="text-right">Củ sen (1 mình)</th>
+                    <th class="text-right">Sen giống (1 mình)</th>
+                    <th class="text-right">Tổng ký (1 mình)</th>
+                    <th class="text-right">Tiền công (1 mình)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${d.pondList.map(p => `
+                    <tr>
+                      <td class="font-bold">${escapeHtml(p.name)}</td>
+                      <td class="text-right whitespace-nowrap">${p.soloCount} riêng${p.groupCount > 0 ? ` + <b>${p.groupCount} chung</b>` : ''}</td>
+                      <td class="text-right whitespace-nowrap">${p.soloCuNet > 0 ? `${fmtKg(p.soloCuNet)} kg` : '-'}</td>
+                      <td class="text-right whitespace-nowrap">${p.soloGiongNet > 0 ? `${fmtKg(p.soloGiongNet)} kg` : '-'}</td>
+                      <td class="text-right font-bold whitespace-nowrap">${(p.soloCuNet + p.soloGiongNet) > 0 ? `${fmtKg(p.soloCuNet + p.soloGiongNet)} kg` : '-'}</td>
+                      <td class="text-right font-extrabold whitespace-nowrap">${p.soloPay > 0 ? fmtMoney(p.soloPay) : '-'}</td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      })() : '';
+
+      const debtLogsSectionHtml = showDebtLogs ? (() => {
+        const curSec = ++secIdx;
+        const hasPeriodBounds = Boolean(from || to);
+        if (d.periodLogs.length === 0) {
+          return `
+            <div class="bw-section print-avoid-break">
+              <div class="bw-sec-title">${curSec}. Lịch sử Sổ Nợ &amp; Tiền Lẻ chi tiết (0 giao dịch)</div>
+              <div class="bw-empty-note">Không phát sinh giao dịch mượn/ứng, trừ nợ hay giữ/trả tiền lẻ nào trong khoảng thời gian này. Số dư hiện tại: <b>${formatWorkerBalanceShort(d.currentDebt)}</b>.</div>
+            </div>`;
+        }
+        return `
+          <div class="bw-section">
+            <div class="bw-sec-title">${curSec}. Lịch sử Sổ Nợ &amp; Tiền Lẻ chi tiết (${d.periodLogs.length} giao dịch)</div>
+            <div class="overflow-x-auto">
+              <table class="bw-table">
+                <thead>
+                  <tr>
+                    <th style="width:78px;">Ngày</th>
+                    <th style="width:130px;">Loại giao dịch</th>
+                    <th>Nội dung / Ghi chú</th>
+                    <th class="text-right" style="width:105px;">Số tiền</th>
+                    <th class="text-right" style="width:125px;">Số dư sau GD</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${hasPeriodBounds ? `
+                    <tr class="bw-trip-sub">
+                      <td colspan="4">Số dư đầu kỳ ${from ? `(trước ngày ${fmtDateVN(from)})` : '(từ đầu)'}</td>
+                      <td class="text-right font-extrabold whitespace-nowrap">${formatWorkerBalanceShort(d.openingBalance)}</td>
+                    </tr>` : ''}
+                  ${d.periodLogs.map(l => {
+                    const meta = getWorkerDebtLogMeta(l);
+                    return `
+                      <tr>
+                        <td class="font-bold whitespace-nowrap">${fmtDateVN(l.date)}</td>
+                        <td class="font-bold">${meta.label}</td>
+                        <td style="font-size:10.5px;">${escapeHtml(l.note || '')}</td>
+                        <td class="text-right font-extrabold whitespace-nowrap">${meta.shortSign}</td>
+                        <td class="text-right font-bold whitespace-nowrap" style="font-size:10.5px;">${formatWorkerBalanceShort(l.balanceAfter)}</td>
+                      </tr>`;
+                  }).join('')}
+                  <tr class="bw-total-row">
+                    <td colspan="4" class="uppercase">Số dư cuối kỳ ${to ? `(tính đến ${fmtDateVN(to)})` : '(hiện tại)'}</td>
+                    <td class="text-right whitespace-nowrap">${formatWorkerBalanceShort(d.balanceAtPeriodEnd)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      })() : '';
+
+      const curBalAmt = Math.abs(d.currentDebt);
+      const curBalTitle = d.currentDebt > 0
+        ? 'SỐ DƯ HIỆN TẠI — THỢ ĐANG NỢ KHO:'
+        : (d.currentDebt < 0 ? 'SỐ DƯ HIỆN TẠI — KHO ĐANG GIỮ TIỀN LẺ (NỢ THỢ):' : 'SỐ DƯ SỔ HIỆN TẠI:');
+      const curBalDisplay = d.currentDebt === 0 ? '0đ (Sạch sổ)' : fmtMoney(curBalAmt);
+
+      area.innerHTML = `
+        <div class="bw-doc space-y-3.5">
+          <div class="bw-header print-avoid-break">
+            <div class="space-y-0.5">
+              <h2 class="text-base sm:text-lg font-black uppercase">${escapeHtml(cfg.shopName || 'KHO CỦ SEN TƯƠI')}</h2>
+              ${cfg.shopPhone ? `<div class="text-xs font-bold">SĐT Kho: ${escapeHtml(cfg.shopPhone)}</div>` : ''}
+            </div>
+            <div class="sm:text-right space-y-0.5">
+              <h3 class="text-sm sm:text-base font-black uppercase">PHIẾU LỊCH SỬ CHI TIẾT NGƯỜI ĐÀO</h3>
+              <div class="text-xs font-bold">${d.periodText}</div>
+              <div style="font-size:11px;">${getHarvestStatusScopeLabel(stFilter)}</div>
+            </div>
+          </div>
+
+          <div class="bw-meta-box print-avoid-break grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs">
+            <div><span class="font-bold">Người đào:</span> <b class="uppercase">${escapeHtml(worker.name)}</b></div>
+            <div><span class="font-bold">Số điện thoại:</span> ${escapeHtml(worker.phone || 'Chưa cập nhật')}</div>
+            <div><span class="font-bold">Số dư sổ hiện tại:</span> <b>${formatWorkerBalanceShort(d.currentDebt)}</b></div>
+            <div><span class="font-bold">Ngày lập phiếu:</span> ${fmtDateVN(getDateStr(0))}</div>
+            ${worker.note ? `<div style="width:100%;"><span class="font-bold">Ghi chú hồ sơ:</span> ${escapeHtml(worker.note)}</div>` : ''}
+          </div>
+
+          ${showKpi ? `
+            <div class="bw-kpi-grid print-avoid-break text-xs">
+              <div class="bw-kpi-card">
+                <div style="font-size:10px;font-weight:800;text-transform:uppercase;">Số phiếu trong kỳ</div>
+                <div class="text-sm font-black mt-0.5">${d.slips.length} phiếu</div>
+                <div style="font-size:10.5px;">Riêng: ${d.soloCount}${d.groupCount > 0 ? ` • Chung: ${d.groupCount}` : ''}</div>
+              </div>
+              <div class="bw-kpi-card">
+                <div style="font-size:10px;font-weight:800;text-transform:uppercase;">Ký đào riêng</div>
+                <div class="text-sm font-black mt-0.5">${fmtKg(d.soloTotalNetKg)} kg</div>
+                <div style="font-size:10.5px;">Củ: ${fmtKg(d.soloCuNet)} • Giống: ${fmtKg(d.soloGiongNet)}</div>
+              </div>
+              <div class="bw-kpi-card">
+                <div style="font-size:10px;font-weight:800;text-transform:uppercase;">Tiền công (riêng)</div>
+                <div class="text-sm font-black mt-0.5">${fmtMoney(d.soloTotalPay)}</div>
+                <div style="font-size:10.5px;">Đã chi: ${fmtMoney(d.soloSlipCashPaid)}${d.soloPendingPay > 0 ? ` • Chờ: ${fmtMoney(d.soloPendingPay)}` : ''}</div>
+              </div>
+              <div class="bw-kpi-card">
+                <div style="font-size:10px;font-weight:800;text-transform:uppercase;">Số dư sổ hiện tại</div>
+                <div class="text-sm font-black mt-0.5">${curBalDisplay}</div>
+                <div style="font-size:10.5px;">${d.currentDebt > 0 ? 'Thợ nợ kho' : (d.currentDebt < 0 ? 'Kho giữ tiền lẻ' : 'Đã tất toán')}</div>
+              </div>
+            </div>` : ''}
+
+          ${slipsSectionHtml}
+          ${pondsSectionHtml}
+          ${debtLogsSectionHtml}
+
+          ${showSummary ? `
+            <div class="bw-summary-box print-avoid-break space-y-1 text-xs">
+              ${d.soloCount > 0 ? `
+                <div class="flex justify-between"><span>Tổng tiền công phiếu đào riêng (${d.soloCount} phiếu • ${fmtKg(d.soloTotalNetKg)} kg):</span><span class="font-bold">${fmtMoney(d.soloTotalPay)}</span></div>
+                <div class="flex justify-between"><span>Tiền mặt đã nhận qua phiếu đào riêng:</span><span class="font-bold">${fmtMoney(d.soloSlipCashPaid)}</span></div>
+                ${d.soloPendingPay > 0 ? `<div class="flex justify-between"><span>Tiền công đào riêng còn chờ trả:</span><span class="font-bold">${fmtMoney(d.soloPendingPay)}</span></div>` : ''}
+              ` : ''}
+              ${d.groupCount > 0 ? `<div class="flex justify-between"><span>Số phiếu đào chung tham gia trong kỳ (${d.groupCount} phiếu — TB tham khảo ~${fmtMoney(d.groupEstSharePay)}):</span><span class="font-bold">${fmtKg(d.groupTotalNetKg)} kg chung</span></div>` : ''}
+              <div class="pt-1.5 mt-1.5 border-t border-dashed border-slate-500 space-y-1">
+                ${(from || to) ? `<div class="flex justify-between"><span>Số dư sổ đầu kỳ:</span><span class="font-bold">${formatWorkerBalanceShort(d.openingBalance)}</span></div>` : ''}
+                ${d.logMuon > 0 ? `<div class="flex justify-between"><span>(+) Mượn / Ứng thêm trong kỳ:</span><span class="font-bold">+ ${fmtMoney(d.logMuon)}</span></div>` : ''}
+                ${d.logTruPhieu > 0 ? `<div class="flex justify-between"><span>(-) Đã trừ nợ cũ qua phiếu công:</span><span class="font-bold">- ${fmtMoney(d.logTruPhieu)}</span></div>` : ''}
+                ${d.logTraRieng > 0 ? `<div class="flex justify-between"><span>(-) Đã trả nợ tiền mặt riêng:</span><span class="font-bold">- ${fmtMoney(d.logTraRieng)}</span></div>` : ''}
+                ${d.logGiuLe > 0 ? `<div class="flex justify-between"><span>(-) Kho giữ tiền lẻ trong kỳ:</span><span class="font-bold">Kho giữ +${fmtMoney(d.logGiuLe)}</span></div>` : ''}
+                ${d.logTraLe > 0 ? `<div class="flex justify-between"><span>(+) Kho đã trả lại tiền lẻ trong kỳ:</span><span class="font-bold">Kho trả -${fmtMoney(d.logTraLe)}</span></div>` : ''}
+                ${d.afterLogs.length > 0 ? `<div class="flex justify-between"><span>Số dư chốt cuối kỳ (${fmtDateVN(to)}):</span><span class="font-bold">${formatWorkerBalanceShort(d.balanceAtPeriodEnd)}</span></div>` : ''}
+                <div class="bw-grand-total flex justify-between items-center">
+                  <span>${curBalTitle}</span>
+                  <span>${curBalDisplay}</span>
+                </div>
+                <div class="bw-words">Bằng chữ: ${escapeHtml(moneyToVietnameseWords(curBalAmt))}.</div>
+              </div>
+            </div>` : ''}
+
+          ${renderDocFooterNoteHtml(customNote)}
+
+          ${showSig ? `
+            <div class="bw-sig-grid print-avoid-break">
+              <div><div class="font-extrabold uppercase">Chủ kho / Người lập</div><div style="font-size:10px;margin-top:34px;">(Ký, ghi rõ họ tên)</div></div>
+              <div><div class="font-extrabold uppercase">Xác nhận của người đào</div><div style="font-size:10px;margin-top:34px;">(${escapeHtml(worker.name)})</div></div>
+            </div>` : ''}
+        </div>`;
+    }
+
+    window.copyWorkerStatementZalo = async function() {
+      const wid = document.getElementById('wst-worker')?.value || state.wstWorkerId;
+      const worker = state.workers.find(w => w.id === wid);
+      if (!worker) {
+        showToast('Vui lòng chọn người đào!', 'error');
+        return;
+      }
+      const from = document.getElementById('wst-from')?.value || '';
+      const to = document.getElementById('wst-to')?.value || '';
+      const stFilter = document.getElementById('wst-status')?.value || 'settled';
+      const cfg = state.salesConfig;
+      const d = computeWorkerStatementData(worker, from, to, stFilter);
+
+      const showSlips = getOptChecked('wst-opt-slips', true);
+      const showTare = getOptChecked('wst-opt-tare', true);
+      const showDebtLogs = getOptChecked('wst-opt-debtlogs', true);
+      const showSummary = getOptChecked('wst-opt-summary', true);
+
+      const lines = [
+        `LỊCH SỬ CHI TIẾT NGƯỜI ĐÀO - ${cfg.shopName || 'KHO CỦ SEN TƯƠI'}`,
+        `Người đào: ${worker.name}${worker.phone ? ` (${worker.phone})` : ''}`,
+        `Kỳ: ${d.periodText}`,
+        '========================'
+      ];
+
+      if (showSlips && d.slips.length > 0) {
+        lines.push(`1. PHIẾU CÂN THU HOẠCH (${d.slips.length} phiếu):`);
+        for (const s of d.slips) {
+          const isGroup = s.digMode === 'group' || (s.workerIds || []).length > 1;
+          const parts = [];
+          if (s.cuSenGross > 0) parts.push(s.status === 'cho_can_bi' ? `Củ thô ${fmtKg(s.cuSenGross)}kg` : (showTare ? `Củ ${fmtKg(s.cuSenGross)}-${fmtKg(s.cuSenTare)}=${fmtKg(s.cuSenNet)}kg` : `Củ ${fmtKg(s.cuSenNet)}kg`));
+          if (s.senGiongGross > 0) parts.push(s.status === 'cho_can_bi' ? `Giống thô ${fmtKg(s.senGiongGross)}kg` : (showTare ? `Giống ${fmtKg(s.senGiongGross)}-${fmtKg(s.senGiongTare)}=${fmtKg(s.senGiongNet)}kg` : `Giống ${fmtKg(s.senGiongNet)}kg`));
+          const stTxt = s.status === 'cho_can_bi' ? 'Chờ bì' : (s.status === 'cho_tra_tien' ? `Công ${fmtMoney(s.totalPay)} (Chờ trả)` : `Công ${fmtMoney(s.totalPay)} | Thực trả ${fmtMoney(s.finalCashPaid)}`);
+          lines.push(`• ${fmtShortDate(s.date)} | ${getPondDisplayName(s)}${isGroup ? ` [Chung ×${s.workerIds.length}]` : ''}: ${parts.join(', ')} => ${stTxt}`);
+        }
+      }
+
+      if (showDebtLogs && d.periodLogs.length > 0) {
+        lines.push('------------------------');
+        lines.push(`2. SỔ NỢ & TIỀN LẺ (${d.periodLogs.length} mục):`);
+        if (from || to) lines.push(`• Đầu kỳ: ${formatWorkerBalanceShort(d.openingBalance)}`);
+        for (const l of d.periodLogs) {
+          const meta = getWorkerDebtLogMeta(l);
+          lines.push(`• ${fmtShortDate(l.date)} | ${meta.label}: ${meta.shortSign} -> Dư: ${formatWorkerBalanceShort(l.balanceAfter)}${l.note ? ` (${l.note})` : ''}`);
+        }
+      }
+
+      if (showSummary) {
+        lines.push('========================');
+        if (d.soloCount > 0) {
+          lines.push(`Đào riêng (${d.soloCount} phiếu): ${fmtKg(d.soloTotalNetKg)} kg • Tổng công ${fmtMoney(d.soloTotalPay)} • Đã chi ${fmtMoney(d.soloSlipCashPaid)}`);
+          if (d.soloPendingPay > 0) lines.push(`Còn chờ trả (đào riêng): ${fmtMoney(d.soloPendingPay)}`);
+        }
+        if (d.groupCount > 0) {
+          lines.push(`Đào chung: ${d.groupCount} phiếu (TB tham khảo ~${fmtMoney(d.groupEstSharePay)})`);
+        }
+        lines.push(`=> SỐ DƯ HIỆN TẠI: ${formatWorkerBalanceShort(d.currentDebt)}`);
+      }
+      const customNote = (document.getElementById('wst-custom-note')?.value || '').trim();
+      if (customNote) {
+        lines.push('------------------------');
+        lines.push(`Ghi chú: ${customNote}`);
+      }
+
+      await copyTextToClipboard(lines.join('\n'), `Đã chép lịch sử chi tiết của ${worker.name}! Dán thẳng vào Zalo.`);
+    };
+
     // Expose render helpers to global window for inline HTML handlers inside type="module"
     window.renderOperationsTab = renderOperationsTab;
     window.renderWorkersTab = renderWorkersTab;
@@ -16618,13 +17680,14 @@
     window.renderSalesInvoicePreview = renderSalesInvoicePreview;
     window.renderSalesSummaryPreview = renderSalesSummaryPreview;
     window.renderHarvestSummaryPreview = renderHarvestSummaryPreview;
+    window.renderWorkerStatementPreview = renderWorkerStatementPreview;
     window.renderVehStatementPreview = renderVehStatementPreview;
     window.renderReceiptPreview = renderReceiptPreview;
     window.renderGroupWorkerChips = renderGroupWorkerChips;
 
     // Chỉ cho chạm ra nền tối để đóng ở các modal XEM (lịch sử/in phiếu), CHẶN đóng nhầm ở modal nhập liệu
     const viewOnlyBackdropModals = [
-      'modal-debt-history', 'modal-receipt', 'modal-cust-history', 'modal-sales-invoice', 'modal-sales-summary', 'modal-harvest-summary', 'modal-veh-history', 'modal-veh-statement', 'modal-ios-print'
+      'modal-debt-history', 'modal-receipt', 'modal-cust-history', 'modal-sales-invoice', 'modal-sales-summary', 'modal-harvest-summary', 'modal-worker-statement', 'modal-veh-history', 'modal-veh-statement', 'modal-ios-print'
     ];
     viewOnlyBackdropModals.forEach(id => {
       const el = document.getElementById(id);
@@ -16655,7 +17718,7 @@
           return;
         }
         // Đóng modal trên cùng trước đúng thứ bậc z-index (z-58 → z-56 → z-55 → z-50)
-        const topPriorityModals = ['modal-ios-print', 'modal-cust-pay', 'modal-cust-history', 'modal-vehicle'];
+        const topPriorityModals = ['modal-ios-print', 'modal-cust-pay', 'modal-cust-history', 'modal-vehicle', 'modal-worker-statement'];
         const orderedModals = [...topPriorityModals, ...ALL_MODAL_IDS.filter(id => id !== 'modal-confirm' && !topPriorityModals.includes(id))];
         for (const id of orderedModals) {
           const el = document.getElementById(id);
