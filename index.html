@@ -1393,7 +1393,7 @@
             <span class="text-xs font-extrabold text-slate-700 uppercase">Hình thức đào</span>
             <div class="inline-flex bg-slate-200 p-0.5 rounded-xl">
               <button type="button" id="btn-mode-solo" onclick="setDigMode('solo')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">1 người đào</button>
-              <button type="button" id="btn-mode-group" onclick="setDigMode('group')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">Đào chung (chia đều)</button>
+              <button type="button" id="btn-mode-group" onclick="setDigMode('group')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">Đào chung (× xăng)</button>
             </div>
           </div>
 
@@ -1590,17 +1590,6 @@
           </div>
         </div>
 
-        <!-- Group auto-split live preview (Only visible when slip has 2+ workers) -->
-        <div id="tare-group-split-box" class="hidden p-3.5 rounded-2xl border-2 border-indigo-200 bg-indigo-50/70 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold text-indigo-900 uppercase flex items-center gap-1.5">
-              <i data-lucide="split" class="w-4 h-4 text-indigo-600"></i> Tự động chia đều &amp; tách phiếu riêng
-            </span>
-            <span id="tare-group-split-count" class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-black">2 phiếu</span>
-          </div>
-          <p class="text-[11px] text-indigo-800">Khi bấm chốt bì, hệ thống chia đều số ký cho từng người đào chung và tách thành phiếu riêng để trả tiền / trừ nợ độc lập.</p>
-          <div id="tare-group-split-list" class="space-y-1.5 text-xs"></div>
-        </div>
       </div>
 
       <!-- Sticky Footer -->
@@ -1611,12 +1600,12 @@
             <span>Xăng: <b id="tare-preview-fuel" class="text-amber-300">0đ</b></span>
           </div>
           <div class="pt-1 border-t border-slate-700 flex justify-between items-center">
-            <span id="tare-preview-total-label" class="text-xs font-extrabold uppercase text-emerald-300">Tổng công dự kiến:</span>
+            <span class="text-xs font-extrabold uppercase text-emerald-300">Tổng công dự kiến:</span>
             <span id="tare-preview-total" class="text-xl font-black text-emerald-300">0đ</span>
           </div>
         </div>
 
-        <div id="tare-btn-grid" class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 gap-2">
           <button type="button" id="btn-tare-wait" onclick="saveTare(false)" class="py-3 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-sm">
             Chốt Bì (Chờ Trả)
           </button>
@@ -1645,16 +1634,10 @@
         <!-- Slip Breakdown -->
         <div id="pay-breakdown" class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2 text-xs sm:text-sm"></div>
 
-        <!-- Group Share Reference (Only for legacy unsplit group slips) -->
-        <div id="pay-group-share" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-indigo-900 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span>Chia bình quân tham khảo:</span>
-            <span id="pay-group-share-val" class="text-sm font-black text-indigo-800">0đ / người</span>
-          </div>
-          <div id="pay-group-split-cta" class="hidden pt-1.5 border-t border-indigo-200/80 flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[11px] font-semibold text-indigo-800">Phiếu đào chung cũ — nên tách riêng để tính tiền &amp; trừ nợ chuẩn từng người:</span>
-            <button type="button" id="btn-pay-split-group" onclick="splitGroupSlipFromPayModal()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold shadow-sm shrink-0">Tách thành phiếu riêng ngay</button>
-          </div>
+        <!-- Group Share Reference -->
+        <div id="pay-group-share" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-indigo-800 flex items-center justify-between">
+          <span>Chia bình quân tham khảo:</span>
+          <span id="pay-group-share-val" class="text-sm font-black">0đ / người</span>
         </div>
 
         <!-- Debt Deduction Controls per Worker -->
@@ -3698,220 +3681,6 @@
       return Math.round(Number(prod.toFixed(4)));
     }
 
-    // Chia đều số ký cho N người đào chung (đơn vị 0.01 kg, tổng N phần LUÔN bằng đúng totalKg, không rơi vãi)
-    function splitKgEvenly(totalKg, count) {
-      const n = Math.max(1, Math.round(Number(count) || 1));
-      const totalCents = Math.max(0, Math.round(roundKg(totalKg) * 100));
-      const base = Math.floor(totalCents / n);
-      const rem = totalCents - base * n;
-      const out = [];
-      for (let i = 0; i < n; i++) {
-        out.push(roundKg((base + (i < rem ? 1 : 0)) / 100));
-      }
-      return out;
-    }
-
-    function splitMoneyEvenly(totalMoney, count) {
-      const n = Math.max(1, Math.round(Number(count) || 1));
-      const total = Math.round(Number(totalMoney) || 0);
-      const base = Math.trunc(total / n);
-      const rem = total - base * n;
-      const step = rem >= 0 ? 1 : -1;
-      const absRem = Math.abs(rem);
-      const out = [];
-      for (let i = 0; i < n; i++) {
-        out.push(base + (i < absRem ? step : 0));
-      }
-      return out;
-    }
-
-    function getSlipGroupSplitMeta(slip) {
-      if (!slip?.fromGroupSplit) return null;
-      const cnt = Math.max(2, Number(slip.groupMemberCount) || (Array.isArray(slip.groupMemberNames) ? slip.groupMemberNames.length : 2));
-      const allNames = Array.isArray(slip.groupMemberNames) ? slip.groupMemberNames : [];
-      const selfName = getSlipWorkerNames(slip)[0] || '';
-      const coWorkers = allNames.filter(nm => nm && nm !== selfName);
-      return { count: cnt, allNames, coWorkers };
-    }
-
-    // Tạo danh sách N phiếu riêng cho từng người đào từ 1 phiếu đào chung (đã biết cân thô & bì)
-    function buildSplitSlipsFromGroup(sourceSlip, cuTare, giongTare) {
-      const wIds = Array.isArray(sourceSlip.workerIds) ? sourceSlip.workerIds : [];
-      const wNames = getSlipWorkerNames(sourceSlip);
-      const n = wIds.length;
-      if (n <= 1) return [];
-
-      const totalCuGross = roundKg(sourceSlip.cuSenGross || 0);
-      const totalCuTare = totalCuGross > 0 ? roundKg(Math.min(totalCuGross, Math.max(0, cuTare || 0))) : 0;
-      const totalCuNet = calcNetKg(totalCuGross, totalCuTare);
-
-      const totalGiGross = roundKg(sourceSlip.senGiongGross || 0);
-      const totalGiTare = totalGiGross > 0 ? roundKg(Math.min(totalGiGross, Math.max(0, giongTare || 0))) : 0;
-      const totalGiNet = calcNetKg(totalGiGross, totalGiTare);
-
-      const cuGrossParts = splitKgEvenly(totalCuGross, n);
-      const cuNetParts = splitKgEvenly(totalCuNet, n);
-      const giGrossParts = splitKgEvenly(totalGiGross, n);
-      const giNetParts = splitKgEvenly(totalGiNet, n);
-
-      const cuPrice = Math.max(0, Math.round(Number(sourceSlip.cuSenPrice) || 0));
-      const giPrice = Math.max(0, Math.round(Number(sourceSlip.senGiongPrice) || 0));
-      const fuelPerPerson = Math.max(0, Math.round(Number(sourceSlip.fuelPerPerson) || 0));
-      const baseCreatedAt = Number(sourceSlip.createdAt) || Date.now();
-      const splitGroupKey = sourceSlip.groupSplitId || ('grp_' + (sourceSlip.id || Date.now().toString(36)));
-
-      return wIds.map((wid, i) => {
-        const wName = wNames[i] || 'Nhân công';
-        const cG = cuGrossParts[i];
-        const cN = cuNetParts[i];
-        const cT = roundKg(Math.max(0, cG - cN));
-        const gG = giGrossParts[i];
-        const gN = giNetParts[i];
-        const gT = roundKg(Math.max(0, gG - gN));
-        const senTotal = calcLineMoney(cN, cuPrice) + calcLineMoney(gN, giPrice);
-        const totalPay = senTotal + fuelPerPerson;
-
-        return {
-          date: sourceSlip.date,
-          pondId: sourceSlip.pondId,
-          pondName: getPondDisplayName(sourceSlip),
-          digMode: 'solo',
-          workerIds: [wid],
-          workerNames: [wName],
-          fuelPerPerson,
-          fuelTotal: fuelPerPerson,
-          cuSenGrossExpr: cG > 0 ? String(cG) : '',
-          cuSenGross: cG,
-          cuSenTareExpr: cT > 0 ? String(cT) : '',
-          cuSenTare: cT,
-          cuSenNet: cN,
-          cuSenPrice: cuPrice,
-          senGiongGrossExpr: gG > 0 ? String(gG) : '',
-          senGiongGross: gG,
-          senGiongTareExpr: gT > 0 ? String(gT) : '',
-          senGiongTare: gT,
-          senGiongNet: gN,
-          senGiongPrice: giPrice,
-          senTotal,
-          totalPay,
-          status: 'cho_tra_tien',
-          deductions: [],
-          totalDeducted: 0,
-          totalChangeHeld: 0,
-          totalChangePaid: 0,
-          finalCashPaid: 0,
-          paidDate: '',
-          note: sourceSlip.note || '',
-          fromGroupSplit: true,
-          groupSplitId: splitGroupKey,
-          groupMemberCount: n,
-          groupMemberNames: [...wNames],
-          groupTotalCuNet: totalCuNet,
-          groupTotalGiongNet: totalGiNet,
-          createdAt: baseCreatedAt + i
-        };
-      });
-    }
-
-    // Tính chính xác phần sản lượng & tiền công của 1 người đào trên 1 phiếu (tự chia đều 1/N cho phiếu đào chung cũ còn lưu từ bản trước)
-    function getWorkerSlipShare(slip, workerId) {
-      const wIds = Array.isArray(slip?.workerIds) ? slip.workerIds : [];
-      const idx = wIds.indexOf(workerId);
-      const isUnsettled = slip?.status === 'cho_can_bi';
-      if (idx < 0) {
-        return {
-          isLegacyGroup: false, memberCount: 0,
-          cuGross: 0, cuTare: 0, cuNet: 0,
-          giongGross: 0, giongTare: 0, giongNet: 0,
-          totalNetKg: 0, senTotal: 0, fuelTotal: 0, totalPay: 0,
-          debtDeduct: 0, changeHold: 0, changePayout: 0, cashPaid: 0
-        };
-      }
-
-      let myDebt = 0, myHold = 0, myPayout = 0;
-      if (slip.status === 'da_tra') {
-        const deds = Array.isArray(slip.deductions) ? slip.deductions : [];
-        if (deds.length > 0) {
-          for (const d of deds) {
-            if (d.workerId !== workerId) continue;
-            const amt = Math.round(Number(d.amount) || 0);
-            if (amt <= 0) continue;
-            const k = d.kind || 'debt';
-            if (k === 'hold') myHold += amt;
-            else if (k === 'payout') myPayout += amt;
-            else myDebt += amt;
-          }
-        } else if (wIds.length === 1) {
-          const adj = getSlipAdjustmentSummary(slip);
-          myDebt = adj.debt; myHold = adj.hold; myPayout = adj.payout;
-        }
-      }
-
-      if (wIds.length === 1) {
-        const cuGross = roundKg(slip.cuSenGross || 0);
-        const cuTare = roundKg(slip.cuSenTare || 0);
-        const cuNet = isUnsettled ? 0 : roundKg(slip.cuSenNet || 0);
-        const giongGross = roundKg(slip.senGiongGross || 0);
-        const giongTare = roundKg(slip.senGiongTare || 0);
-        const giongNet = isUnsettled ? 0 : roundKg(slip.senGiongNet || 0);
-        const senTotal = isUnsettled ? 0 : Math.round(Number(slip.senTotal) || 0);
-        const fuelTotal = isUnsettled ? 0 : Math.round(Number(slip.fuelTotal) || 0);
-        const totalPay = isUnsettled ? 0 : Math.round(Number(slip.totalPay) || 0);
-        const cashPaid = slip.status === 'da_tra' ? Math.round(Number(slip.finalCashPaid) || 0) : 0;
-        return {
-          isLegacyGroup: false, memberCount: 1,
-          cuGross, cuTare, cuNet,
-          giongGross, giongTare, giongNet,
-          totalNetKg: roundKg(cuNet + giongNet),
-          senTotal, fuelTotal, totalPay,
-          debtDeduct: myDebt, changeHold: myHold, changePayout: myPayout, cashPaid
-        };
-      }
-
-      // Phiếu đào chung cũ (từ bản v30–v36 chưa tách): tự động chia đều theo đúng số người N
-      const n = wIds.length;
-      const cuGrossParts = splitKgEvenly(slip.cuSenGross || 0, n);
-      const cuNetParts = isUnsettled ? new Array(n).fill(0) : splitKgEvenly(slip.cuSenNet || 0, n);
-      const giGrossParts = splitKgEvenly(slip.senGiongGross || 0, n);
-      const giNetParts = isUnsettled ? new Array(n).fill(0) : splitKgEvenly(slip.senGiongNet || 0, n);
-
-      const cuGross = cuGrossParts[idx];
-      const cuNet = cuNetParts[idx];
-      const cuTare = isUnsettled ? 0 : roundKg(Math.max(0, cuGross - cuNet));
-      const giongGross = giGrossParts[idx];
-      const giongNet = giNetParts[idx];
-      const giongTare = isUnsettled ? 0 : roundKg(Math.max(0, giongGross - giongNet));
-
-      const cuPrice = Math.max(0, Math.round(Number(slip.cuSenPrice) || 0));
-      const giPrice = Math.max(0, Math.round(Number(slip.senGiongPrice) || 0));
-      let senTotal = 0;
-      let fuelTotal = 0;
-      let totalPay = 0;
-      if (!isUnsettled) {
-        const rawSenShares = cuNetParts.map((cn, i) => calcLineMoney(cn, cuPrice) + calcLineMoney(giNetParts[i], giPrice));
-        const rawSenSum = rawSenShares.reduce((a, b) => a + b, 0);
-        const actualSen = Math.round(Number(slip.senTotal) || 0);
-        if (actualSen > 0 && rawSenSum !== actualSen) {
-          rawSenShares[0] += (actualSen - rawSenSum);
-        }
-        senTotal = rawSenShares[idx];
-        fuelTotal = splitMoneyEvenly(Math.round(Number(slip.fuelTotal) || 0), n)[idx];
-        totalPay = senTotal + fuelTotal;
-      }
-      const cashPaid = slip.status === 'da_tra'
-        ? (totalPay - myDebt - myHold + myPayout)
-        : 0;
-
-      return {
-        isLegacyGroup: true, memberCount: n,
-        cuGross, cuTare, cuNet,
-        giongGross, giongTare, giongNet,
-        totalNetKg: roundKg(cuNet + giongNet),
-        senTotal, fuelTotal, totalPay,
-        debtDeduct: myDebt, changeHold: myHold, changePayout: myPayout, cashPaid
-      };
-    }
-
     function parseWeightDetails(raw) {
       if (raw === null || raw === undefined) return { total: 0, count: 0, hasInvalid: false };
       const cleaned = String(raw).replace(/,/g, '.').trim();
@@ -5459,80 +5228,36 @@
           createdAt: now - 5000
         },
         {
-          id: 'slip_2a',
+          id: 'slip_2',
           date: today,
           pondId: 'pond_2',
           pondName: 'Hầm Kinh Xáng',
-          digMode: 'solo',
-          workerIds: ['wk_1'],
-          workerNames: ['Anh Tuấn'],
+          digMode: 'group',
+          workerIds: ['wk_1', 'wk_2'],
+          workerNames: ['Anh Tuấn', 'Anh Tèo'],
           fuelPerPerson: 30000,
-          fuelTotal: 30000,
-          cuSenGrossExpr: '51.5',
-          cuSenGross: 51.5,
-          cuSenTareExpr: '2.75',
-          cuSenTare: 2.75,
-          cuSenNet: 48.75,
+          fuelTotal: 60000,
+          cuSenGrossExpr: '55+48',
+          cuSenGross: 103,
+          cuSenTareExpr: '3+2.5',
+          cuSenTare: 5.5,
+          cuSenNet: 97.5,
           cuSenPrice: 4000,
-          senGiongGrossExpr: '9',
-          senGiongGross: 9,
-          senGiongTareExpr: '0.75',
-          senGiongTare: 0.75,
-          senGiongNet: 8.25,
+          senGiongGrossExpr: '18',
+          senGiongGross: 18,
+          senGiongTareExpr: '1.5',
+          senGiongTare: 1.5,
+          senGiongNet: 16.5,
           senGiongPrice: 5000,
-          senTotal: 236250,
-          totalPay: 266250,
+          senTotal: 472500,
+          totalPay: 532500,
           status: 'cho_tra_tien',
           deductions: [],
           totalDeducted: 0,
           finalCashPaid: 0,
           paidDate: '',
-          note: 'Đào chung 2 người (đã chia đều)',
-          fromGroupSplit: true,
-          groupSplitId: 'grp_sample_2',
-          groupMemberCount: 2,
-          groupMemberNames: ['Anh Tuấn', 'Anh Tèo'],
-          groupTotalCuNet: 97.5,
-          groupTotalGiongNet: 16.5,
+          note: 'Đào chung 2 người (x2 tiền xăng)',
           createdAt: now - 4000
-        },
-        {
-          id: 'slip_2b',
-          date: today,
-          pondId: 'pond_2',
-          pondName: 'Hầm Kinh Xáng',
-          digMode: 'solo',
-          workerIds: ['wk_2'],
-          workerNames: ['Anh Tèo'],
-          fuelPerPerson: 30000,
-          fuelTotal: 30000,
-          cuSenGrossExpr: '51.5',
-          cuSenGross: 51.5,
-          cuSenTareExpr: '2.75',
-          cuSenTare: 2.75,
-          cuSenNet: 48.75,
-          cuSenPrice: 4000,
-          senGiongGrossExpr: '9',
-          senGiongGross: 9,
-          senGiongTareExpr: '0.75',
-          senGiongTare: 0.75,
-          senGiongNet: 8.25,
-          senGiongPrice: 5000,
-          senTotal: 236250,
-          totalPay: 266250,
-          status: 'cho_tra_tien',
-          deductions: [],
-          totalDeducted: 0,
-          finalCashPaid: 0,
-          paidDate: '',
-          note: 'Đào chung 2 người (đã chia đều)',
-          fromGroupSplit: true,
-          groupSplitId: 'grp_sample_2',
-          groupMemberCount: 2,
-          groupMemberNames: ['Anh Tuấn', 'Anh Tèo'],
-          groupTotalCuNet: 97.5,
-          groupTotalGiongNet: 16.5,
-          createdAt: now - 3999
         },
         {
           id: 'slip_3',
@@ -6407,7 +6132,6 @@
 
       container.innerHTML = visibleSlips.map(s => {
         const isGroup = s.digMode === 'group' || (s.workerIds && s.workerIds.length > 1);
-        const splitMeta = !isGroup ? getSlipGroupSplitMeta(s) : null;
         const isOldPending = s.status === 'cho_tra_tien' && s.date < today;
         const workerLabel = getSlipWorkerNames(s).join(' + ');
         const pondLabel = getPondDisplayName(s);
@@ -6448,7 +6172,6 @@
                 <div class="flex flex-wrap items-center gap-1.5">
                   <button onclick="openTareModal('${s.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Sửa bì</button>
                   <button onclick="revertSlipToTareWait('${s.id}')" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold" title="Đưa về bước 1 để sửa cân thô, giá hoặc người đào">Hoàn chờ bì</button>
-                  ${isGroup ? `<button onclick="splitGroupSlipNow('${s.id}')" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm" title="Chia đều ký và tách thành ${s.workerIds.length} phiếu riêng để tính tiền độc lập">Tách ${s.workerIds.length} phiếu riêng</button>` : ''}
                 </div>
                 <button onclick="deleteSlip('${s.id}')" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 shrink-0" title="Xóa phiếu"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
               </div>
@@ -6488,8 +6211,7 @@
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <h4 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${escapeHtml(workerLabel)}</h4>
-                    ${isGroup ? `<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">Đào chung ×${s.workerIds.length}${s.status === 'cho_can_bi' ? ' (chốt bì sẽ chia đều)' : ''}</span>` : ''}
-                    ${splitMeta ? `<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-extrabold" title="${escapeHtml(splitMeta.coWorkers.length ? 'Đào chung cùng ' + splitMeta.coWorkers.join(', ') : 'Chia đều từ phiếu đào chung')}">Chia nhóm ×${splitMeta.count}${splitMeta.coWorkers.length ? ` • cùng ${escapeHtml(splitMeta.coWorkers.join(', '))}` : ''}</span>` : ''}
+                    ${isGroup ? `<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">Đào chung ×${s.workerIds.length}</span>` : ''}
                     ${isOldPending ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold">Tồn từ ${fmtShortDate(s.date)}</span>` : ''}
                   </div>
                   <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-2">
@@ -6995,9 +6717,7 @@
         const totalFuel = fuelPer * grpCnt;
         document.getElementById('w-fuel-calc-text').textContent = grpCnt === 0
           ? 'Tổng xăng: 0đ (chưa chọn người đào chung)'
-          : (grpCnt < 2
-              ? `Tổng xăng: ${fmtMoney(totalFuel)} (cần chọn ít nhất 2 người)`
-              : `Tổng xăng: ${fmtMoney(totalFuel)} (${grpCnt} người • Chốt bì sẽ tự chia đều ký & tách ${grpCnt} phiếu riêng)`);
+          : `Tổng xăng: ${fmtMoney(totalFuel)} (${grpCnt} người${grpCnt < 2 ? ' — cần ít nhất 2 người' : ''})`;
       } else {
         document.getElementById('w-fuel-calc-text').textContent = `Tổng xăng: ${fmtMoney(fuelPer)} (1 người)`;
       }
@@ -7237,56 +6957,10 @@
 
       const senTotal = calcLineMoney(cuNet, s.cuSenPrice) + calcLineMoney(giongNet, s.senGiongPrice);
       const totalPay = senTotal + (s.fuelTotal || 0);
-      const isGroupSlip = (s.workerIds || []).length > 1;
-      const memberCnt = Math.max(1, (s.workerIds || []).length);
 
       document.getElementById('tare-preview-sen').textContent = fmtMoney(senTotal);
       document.getElementById('tare-preview-fuel').textContent = fmtMoney(s.fuelTotal || 0);
       document.getElementById('tare-preview-total').textContent = fmtMoney(totalPay);
-      const totLblEl = document.getElementById('tare-preview-total-label');
-      if (totLblEl) {
-        totLblEl.textContent = isGroupSlip ? `Tổng cả nhóm (${memberCnt} người):` : 'Tổng công dự kiến:';
-      }
-
-      const splitBox = document.getElementById('tare-group-split-box');
-      const splitCntEl = document.getElementById('tare-group-split-count');
-      const splitListEl = document.getElementById('tare-group-split-list');
-      const btnGrid = document.getElementById('tare-btn-grid');
-      const btnWait = document.getElementById('btn-tare-wait');
-      const btnPay = document.getElementById('btn-tare-pay');
-
-      if (splitBox && splitListEl) {
-        if (isGroupSlip) {
-          splitBox.classList.remove('hidden');
-          if (splitCntEl) splitCntEl.textContent = `Tách ${memberCnt} phiếu riêng`;
-          if (cuBad || giongBad || cuOver || giongOver) {
-            splitListEl.innerHTML = `<div class="text-rose-600 font-bold">Vui lòng kiểm tra lại số bì hợp lệ để xem bảng chia đều.</div>`;
-          } else {
-            const previewChildren = buildSplitSlipsFromGroup(s, cuTare, giongTare);
-            splitListEl.innerHTML = previewChildren.map(ch => {
-              const kgParts = [];
-              if (ch.cuSenGross > 0) kgParts.push(`Củ <b>${fmtKg(ch.cuSenNet)}kg</b>`);
-              if (ch.senGiongGross > 0) kgParts.push(`Giống <b>${fmtKg(ch.senGiongNet)}kg</b>`);
-              return `
-                <div class="bg-white rounded-xl border border-indigo-200 px-3 py-2 flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="font-extrabold text-slate-900 truncate">${escapeHtml(ch.workerNames[0])}</div>
-                    <div class="text-[11px] text-slate-600">${kgParts.join(' + ') || '0 kg'} • Xăng ${fmtMoney(ch.fuelTotal)}</div>
-                  </div>
-                  <div class="text-sm font-black text-indigo-800 shrink-0">${fmtMoney(ch.totalPay)}</div>
-                </div>`;
-            }).join('');
-          }
-          if (btnGrid) btnGrid.className = 'grid grid-cols-1 gap-2';
-          if (btnWait) btnWait.textContent = `Chốt Bì & Chia Thành ${memberCnt} Phiếu Riêng (Chờ Trả)`;
-          if (btnPay) btnPay.classList.add('hidden');
-        } else {
-          splitBox.classList.add('hidden');
-          if (btnGrid) btnGrid.className = 'grid grid-cols-2 gap-2';
-          if (btnWait) btnWait.textContent = 'Chốt Bì (Chờ Trả)';
-          if (btnPay) btnPay.classList.remove('hidden');
-        }
-      }
 
       const hasErr = cuBad || giongBad || cuOver || giongOver;
       ['btn-tare-wait', 'btn-tare-pay'].forEach(id => {
@@ -7297,7 +6971,6 @@
           b.classList.toggle('cursor-not-allowed', hasErr);
         }
       });
-      refreshIcons();
     };
 
     window.saveTare = async function(payImmediately) {
@@ -7329,46 +7002,6 @@
         }
         if (live.senGiongGross > 0 && giongTare > live.senGiongGross) {
           showToast('Trọng lượng bì Sen giống không được lớn hơn cân thô!', 'error');
-          return;
-        }
-
-        // Nếu là phiếu đào chung (từ 2 người trở lên): tự động chia đều số ký và tách thành N phiếu riêng cho từng người
-        if ((live.workerIds || []).length > 1) {
-          const childSlips = buildSplitSlipsFromGroup(live, cuTare, giongTare);
-          if (useLocalFallback) {
-            state.weighings = state.weighings.filter(x => x.id !== live.id);
-            childSlips.forEach((cs, idx) => {
-              const id = 'loc_' + Date.now().toString(36) + '_' + idx + '_' + Math.random().toString(36).slice(2, 6);
-              state.weighings.push({ id, ...cs });
-            });
-            markCollectionDirty('weighings');
-            saveLocalStore();
-            refreshAllUI();
-          } else {
-            if (!isCloudReady()) {
-              showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
-              return;
-            }
-            const ops = [{ type: 'delete', ref: docRef('weighings', live.id) }];
-            const createdList = [];
-            for (const cs of childSlips) {
-              const newRef = doc(colRef('weighings'));
-              ops.push({ type: 'set', ref: newRef, data: cs });
-              createdList.push({ id: newRef.id, ...cs });
-            }
-            await runChunkedBatch(ops);
-            state.weighings = state.weighings.filter(x => x.id !== live.id);
-            for (const cObj of createdList) {
-              if (!state.weighings.some(x => x.id === cObj.id)) state.weighings.push(cObj);
-            }
-            markCollectionDirty('weighings');
-            refreshAllUI();
-          }
-
-          closeModal('modal-tare');
-          const totalNet = roundKg(calcNetKg(live.cuSenGross, cuTare) + calcNetKg(live.senGiongGross, giongTare));
-          showToast(`Đã chốt bì (${fmtKg(totalNet)} kg) và chia thành ${childSlips.length} phiếu riêng!`);
-          setOpStage('cho_tra_tien', live.date);
           return;
         }
 
@@ -7429,57 +7062,6 @@
       });
     };
 
-    window.splitGroupSlipNow = async function(slipId) {
-      const s = state.weighings.find(x => x.id === slipId);
-      if (!s || s.status !== 'cho_tra_tien' || (s.workerIds || []).length < 2) return;
-      const n = s.workerIds.length;
-      const totalKg = roundKg((Number(s.cuSenNet) || 0) + (Number(s.senGiongNet) || 0));
-      const ok = await showConfirm(
-        `Tách thành ${n} phiếu riêng?`,
-        `Phiếu đào chung của ${getSlipWorkerNames(s).join(' + ')} (tổng ${fmtKg(totalKg)} kg / ${fmtMoney(s.totalPay)}) sẽ được chia đều thành ${n} phiếu riêng cho từng người để tính tiền và trừ nợ độc lập.`
-      );
-      if (!ok) return;
-
-      await withActionLock('split_group_' + slipId, null, async () => {
-        const live = state.weighings.find(x => x.id === slipId);
-        if (!live || live.status !== 'cho_tra_tien' || (live.workerIds || []).length < 2) {
-          showToast('Phiếu đã thay đổi trạng thái trên thiết bị khác!', 'error');
-          return;
-        }
-        const childSlips = buildSplitSlipsFromGroup(live, live.cuSenTare || 0, live.senGiongTare || 0);
-        if (useLocalFallback) {
-          state.weighings = state.weighings.filter(x => x.id !== live.id);
-          childSlips.forEach((cs, idx) => {
-            const id = 'loc_' + Date.now().toString(36) + '_' + idx + '_' + Math.random().toString(36).slice(2, 6);
-            state.weighings.push({ id, ...cs });
-          });
-          markCollectionDirty('weighings');
-          saveLocalStore();
-          refreshAllUI();
-        } else {
-          if (!isCloudReady()) {
-            showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
-            return;
-          }
-          const ops = [{ type: 'delete', ref: docRef('weighings', live.id) }];
-          const createdList = [];
-          for (const cs of childSlips) {
-            const newRef = doc(colRef('weighings'));
-            ops.push({ type: 'set', ref: newRef, data: cs });
-            createdList.push({ id: newRef.id, ...cs });
-          }
-          await runChunkedBatch(ops);
-          state.weighings = state.weighings.filter(x => x.id !== live.id);
-          for (const cObj of createdList) {
-            if (!state.weighings.some(x => x.id === cObj.id)) state.weighings.push(cObj);
-          }
-          markCollectionDirty('weighings');
-          refreshAllUI();
-        }
-        showToast(`Đã chia đều và tách thành ${childSlips.length} phiếu riêng!`);
-      });
-    };
-
     // ==================== BƯỚC 3: PAY & SMART DEBT DEDUCTION ====================
     window.openBatchPayModal = function(workerId) {
       const slips = state.weighings.filter(s => s.status === 'cho_tra_tien' && s.digMode === 'solo' && s.workerIds?.[0] === workerId);
@@ -7491,13 +7073,6 @@
       const slips = slipIds.map(id => state.weighings.find(s => s.id === id)).filter(Boolean);
       if (slips.length === 0) return;
       openPayModalDirect(slips);
-    };
-
-    window.splitGroupSlipFromPayModal = async function() {
-      if (state.paySlips.length !== 1) return;
-      const slipId = state.paySlips[0].id;
-      closeModal('modal-pay');
-      await splitGroupSlipNow(slipId);
     };
 
     function openPayModalDirect(slips) {
@@ -7534,19 +7109,13 @@
           </div>`;
       }).join('');
 
-      // Group share reference (legacy unsplit group slip)
+      // Group share reference
       const groupShareBox = document.getElementById('pay-group-share');
-      const groupSplitCta = document.getElementById('pay-group-split-cta');
-      const groupSplitBtn = document.getElementById('btn-pay-split-group');
       if (involvedIds.length > 1) {
         groupShareBox.classList.remove('hidden');
         document.getElementById('pay-group-share-val').textContent = `${fmtMoney(Math.round(totalGross / involvedIds.length))} / người`;
-        const canSplitNow = slips.length === 1 && (first.workerIds || []).length > 1;
-        if (groupSplitCta) groupSplitCta.classList.toggle('hidden', !canSplitNow);
-        if (groupSplitBtn && canSplitNow) groupSplitBtn.textContent = `Tách thành ${first.workerIds.length} phiếu riêng ngay`;
       } else {
         groupShareBox.classList.add('hidden');
-        if (groupSplitCta) groupSplitCta.classList.add('hidden');
       }
 
       // Render 2-way adjustment controls for each involved worker (Trừ nợ / Giữ tiền lẻ / Trả kèm tiền lẻ cũ)
@@ -8243,7 +7812,6 @@
         </div>
         <div class="space-y-1 text-xs">
           <div class="flex justify-between"><span>Người đào:</span><span class="font-bold">${escapeHtml(getSlipWorkerNames(s).join(' + '))}</span></div>
-          ${(() => { const sm = getSlipGroupSplitMeta(s); return sm ? `<div class="flex justify-between text-[11px]"><span>Hình thức:</span><span class="font-semibold">Chia đều 1/${sm.count}${sm.coWorkers.length ? ` (chung ${escapeHtml(sm.coWorkers.join(', '))})` : ''}</span></div>` : ''; })()}
           <div class="flex justify-between"><span>Hầm sen:</span><span class="font-bold">${escapeHtml(getPondDisplayName(s))}</span></div>
         </div>
         <div class="border-t border-b border-dashed border-slate-500 py-2.5 space-y-1.5 text-xs">
@@ -8303,7 +7871,7 @@
       const lines = [
         'PHIẾU THANH TOÁN CÔNG ĐÀO SEN',
         `Ngày đào: ${fmtDateVN(s.date)} | Ngày trả: ${fmtDateVN(s.paidDate || s.date)}`,
-        `Người đào: ${getSlipWorkerNames(s).join(' + ')}${(() => { const sm = getSlipGroupSplitMeta(s); return sm ? ` (Chia đều 1/${sm.count}${sm.coWorkers.length ? ` cùng ${sm.coWorkers.join(', ')}` : ''})` : ''; })()}`,
+        `Người đào: ${getSlipWorkerNames(s).join(' + ')}`,
         `Hầm sen: ${getPondDisplayName(s)}`,
         '------------------------'
       ];
@@ -9104,7 +8672,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v39_prod',
+        version: 'v40_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -9996,37 +9564,35 @@
       const repPondId = document.getElementById('rep-pond')?.value || 'all';
       const repWorkerId = document.getElementById('rep-worker')?.value || 'all';
 
-      let cuKg = 0, giongKg = 0, totalPay = 0, fuelPay = 0, pendingPay = 0, pendingCount = 0;
+      let cuKg = 0, giongKg = 0, totalPay = 0, fuelPay = 0, pendingPay = 0, pendingCount = 0, repGroupCount = 0;
       for (const s of slips) {
-        const sh = repWorkerId === 'all' ? null : getWorkerSlipShare(s, repWorkerId);
-        const sCu = sh ? sh.cuNet : (Number(s.cuSenNet) || 0);
-        const sGi = sh ? sh.giongNet : (Number(s.senGiongNet) || 0);
-        const sPay = sh ? sh.totalPay : (Number(s.totalPay) || 0);
-        const sFuel = sh ? sh.fuelTotal : (Number(s.fuelTotal) || 0);
-        cuKg = roundKg(cuKg + sCu);
-        giongKg = roundKg(giongKg + sGi);
-        totalPay += sPay;
-        fuelPay += sFuel;
+        if (s.digMode === 'group' || (s.workerIds || []).length > 1) repGroupCount++;
+        cuKg = roundKg(cuKg + (Number(s.cuSenNet) || 0));
+        giongKg = roundKg(giongKg + (Number(s.senGiongNet) || 0));
+        totalPay += Number(s.totalPay) || 0;
+        fuelPay += Number(s.fuelTotal) || 0;
         if (s.status === 'cho_tra_tien') {
           pendingCount++;
-          pendingPay += sPay;
+          pendingPay += Number(s.totalPay) || 0;
         }
       }
 
       let cashPaid = 0, debtCollected = 0, changeHeldInPeriod = 0, changePayoutInPeriod = 0, oldPaidCount = 0;
       for (const s of paidSlips) {
+        cashPaid += Number(s.finalCashPaid) || 0;
         if (repWorkerId === 'all') {
-          cashPaid += Number(s.finalCashPaid) || 0;
           const adj = getSlipAdjustmentSummary(s);
           debtCollected += adj.debt;
           changeHeldInPeriod += adj.hold;
           changePayoutInPeriod += adj.payout;
         } else {
-          const sh = getWorkerSlipShare(s, repWorkerId);
-          cashPaid += sh.cashPaid;
-          debtCollected += sh.debtDeduct;
-          changeHeldInPeriod += sh.changeHold;
-          changePayoutInPeriod += sh.changePayout;
+          for (const d of (s.deductions || [])) {
+            if (d.workerId !== repWorkerId) continue;
+            const k = d.kind || 'debt';
+            if (k === 'debt') debtCollected += Number(d.amount) || 0;
+            else if (k === 'hold') changeHeldInPeriod += Number(d.amount) || 0;
+            else if (k === 'payout') changePayoutInPeriod += Number(d.amount) || 0;
+          }
         }
         if ((from && s.date < from) || (to && s.date > to)) {
           oldPaidCount++;
@@ -10051,7 +9617,7 @@
       document.getElementById('kpi-total-kg').textContent = `${fmtKg(cuKg + giongKg)} kg`;
       document.getElementById('kpi-kg-split').textContent = `Củ: ${fmtKg(cuKg)} | Giống: ${fmtKg(giongKg)}`;
       document.getElementById('kpi-total-pay').textContent = fmtMoney(totalPay);
-      document.getElementById('kpi-fuel-pay').textContent = `Theo ngày đào • Xăng: ${fmtMoney(fuelPay)}`;
+      document.getElementById('kpi-fuel-pay').textContent = `Xăng: ${fmtMoney(fuelPay)}${repWorkerId !== 'all' && repGroupCount > 0 ? ` • gồm ${repGroupCount} phiếu chung` : ''}`;
       document.getElementById('kpi-cash-paid').textContent = fmtMoney(cashPaid);
       const paidParts = [oldPaidCount > 0 ? `${paidSlips.length} phiếu (${oldPaidCount} tồn cũ)` : `${paidSlips.length} phiếu trả`];
       if (directChangePaid > 0) paidParts.push(`chi lẻ ${fmtMoney(directChangePaid)}`);
@@ -10076,13 +9642,12 @@
       // Pond Summary Table
       const pondMap = {};
       for (const s of slips) {
-        const sh = repWorkerId === 'all' ? null : getWorkerSlipShare(s, repWorkerId);
         const key = getPondDisplayName(s) || 'Khác';
         if (!pondMap[key]) pondMap[key] = { count: 0, cu: 0, giong: 0, pay: 0 };
         pondMap[key].count++;
-        pondMap[key].cu = roundKg(pondMap[key].cu + (sh ? sh.cuNet : (Number(s.cuSenNet) || 0)));
-        pondMap[key].giong = roundKg(pondMap[key].giong + (sh ? sh.giongNet : (Number(s.senGiongNet) || 0)));
-        pondMap[key].pay += sh ? sh.totalPay : (Number(s.totalPay) || 0);
+        pondMap[key].cu = roundKg(pondMap[key].cu + (Number(s.cuSenNet) || 0));
+        pondMap[key].giong = roundKg(pondMap[key].giong + (Number(s.senGiongNet) || 0));
+        pondMap[key].pay += Number(s.totalPay) || 0;
       }
 
       const tbody = document.getElementById('rep-pond-table');
@@ -10115,18 +9680,17 @@
 
       // Render Charts only if tab is visible to prevent Chart.js sizing issues
       if (state.activeTab === 'reports') {
-        renderReportCharts(slips, pondMap, repWorkerId);
+        renderReportCharts(slips, pondMap);
       }
     }
 
-    function renderReportCharts(slips, pondMap, repWorkerId = 'all') {
+    function renderReportCharts(slips, pondMap) {
       if (typeof Chart === 'undefined') return;
       const dailyMap = {};
       for (const s of slips) {
-        const sh = repWorkerId === 'all' ? null : getWorkerSlipShare(s, repWorkerId);
         if (!dailyMap[s.date]) dailyMap[s.date] = { cu: 0, giong: 0 };
-        dailyMap[s.date].cu += sh ? sh.cuNet : (Number(s.cuSenNet) || 0);
-        dailyMap[s.date].giong += sh ? sh.giongNet : (Number(s.senGiongNet) || 0);
+        dailyMap[s.date].cu += Number(s.cuSenNet) || 0;
+        dailyMap[s.date].giong += Number(s.senGiongNet) || 0;
       }
       const dates = Object.keys(dailyMap).sort();
       const dailyCu = dates.map(d => roundKg(dailyMap[d].cu));
@@ -10206,42 +9770,32 @@
         'Tiền sen', 'Tiền xăng', 'Tổng tiền công', 'Trừ nợ cũ', 'Giữ tiền lẻ (Kho nợ)', 'Trả kèm tiền lẻ cũ', 'Thực trả', 'Trạng thái', 'Ngày trả', 'Ghi chú'
       ];
 
-      const repWorkerId = document.getElementById('rep-worker')?.value || 'all';
       const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const rows = allSlips.map(s => {
-        const sh = repWorkerId === 'all' ? null : getWorkerSlipShare(s, repWorkerId);
-        const adj = sh
-          ? { debt: sh.debtDeduct, hold: sh.changeHold, payout: sh.changePayout }
-          : (s.status === 'da_tra' ? getSlipAdjustmentSummary(s) : { debt: 0, hold: 0, payout: 0 });
-        const sm = getSlipGroupSplitMeta(s);
-        const modeText = sh?.isLegacyGroup
-          ? `Chia đều 1/${sh.memberCount} (từ phiếu chung)`
-          : (sm ? `Chia nhóm ×${sm.count}` : ((s.workerIds || []).length > 1 ? 'Đào chung' : '1 người'));
-        const workerColText = sh
-          ? (state.workers.find(w => w.id === repWorkerId)?.name || getSlipWorkerNames(s).join(' + '))
-          : getSlipWorkerNames(s).join(' + ');
+        const adj = s.status === 'da_tra' ? getSlipAdjustmentSummary(s) : { debt: 0, hold: 0, payout: 0 };
+        const isGrp = s.digMode === 'group' || (s.workerIds || []).length > 1;
         return [
           digIdSet.has(s.id) ? 'Đào trong kỳ' : 'Tồn cũ - trả trong kỳ',
           fmtDateVN(s.date),
           getPondDisplayName(s),
-          modeText,
-          sh ? 1 : (s.workerIds || []).length,
-          workerColText,
-          sh ? sh.cuGross : roundKg(s.cuSenGross || 0),
-          sh ? sh.cuTare : roundKg(s.cuSenTare || 0),
-          sh ? sh.cuNet : roundKg(s.cuSenNet || 0),
+          isGrp ? 'Đào chung' : '1 người',
+          (s.workerIds || []).length,
+          getSlipWorkerNames(s).join(' + '),
+          roundKg(s.cuSenGross || 0),
+          roundKg(s.cuSenTare || 0),
+          roundKg(s.cuSenNet || 0),
           Math.round(Number(s.cuSenPrice) || 0),
-          sh ? sh.giongGross : roundKg(s.senGiongGross || 0),
-          sh ? sh.giongTare : roundKg(s.senGiongTare || 0),
-          sh ? sh.giongNet : roundKg(s.senGiongNet || 0),
+          roundKg(s.senGiongGross || 0),
+          roundKg(s.senGiongTare || 0),
+          roundKg(s.senGiongNet || 0),
           Math.round(Number(s.senGiongPrice) || 0),
-          sh ? sh.senTotal : (s.senTotal || 0),
-          sh ? sh.fuelTotal : (s.fuelTotal || 0),
-          sh ? sh.totalPay : (s.totalPay || 0),
+          s.senTotal || 0,
+          s.fuelTotal || 0,
+          s.totalPay || 0,
           adj.debt,
           adj.hold,
           adj.payout,
-          sh ? sh.cashPaid : (s.finalCashPaid || 0),
+          s.finalCashPaid || 0,
           s.status === 'da_tra' ? 'Đã trả tiền' : 'Chờ trả tiền',
           s.paidDate ? fmtDateVN(s.paidDate) : '',
           s.note || ''
@@ -17040,6 +16594,7 @@
       let totalSenMoney = 0, totalFuel = 0, totalUnsettledFuel = 0, totalPay = 0;
       let totalPendingPay = 0, totalSlipCashPaid = 0;
       let totalDebtDeducted = 0, totalChangeHeld = 0, totalChangePayout = 0;
+      let soloSlipCount = 0, groupSlipCount = 0, soloTotalKg = 0, soloTotalPay = 0, groupTotalKg = 0, groupTotalPay = 0;
 
       const pondAgg = {};
       const workerAgg = {};
@@ -17095,21 +16650,31 @@
         pondAgg[pKey].fuel += sFuel;
         pondAgg[pKey].totalPay += sPay;
 
-        // Tổng hợp theo từng người đào (tự chia đều 1/N đối với phiếu đào chung cũ, đảm bảo tổng các người = 100% tổng kho)
+        // Tổng hợp theo từng người đào (tách riêng phiếu 1 mình và lượt đào chung để không bao giờ cộng trùng sản lượng/tiền công)
         const wIds = Array.isArray(s.workerIds) ? s.workerIds : [];
         const wNames = getSlipWorkerNames(s);
-        const isLegacyGrp = wIds.length > 1;
-        const isFromSplit = Boolean(s.fromGroupSplit);
+        const isGroup = s.digMode === 'group' || wIds.length > 1;
+        if (isGroup) {
+          groupSlipCount++;
+          groupTotalKg = roundKg(groupTotalKg + sCuN + sGiN);
+          groupTotalPay += sPay;
+        } else {
+          soloSlipCount++;
+          soloTotalKg = roundKg(soloTotalKg + sCuN + sGiN);
+          soloTotalPay += sPay;
+        }
         wIds.forEach((wid, wIdx) => {
           const nm = wNames[wIdx] || 'Nhân công';
           if (!workerAgg[wid]) {
-            workerAgg[wid] = { id: wid, name: nm, count: 0, splitOrGroupCount: 0, totalKg: 0, totalPay: 0, debtDeduct: 0, changeHold: 0, changePayout: 0 };
+            workerAgg[wid] = { id: wid, name: nm, soloCount: 0, groupCount: 0, soloKg: 0, soloPay: 0, debtDeduct: 0, changeHold: 0, changePayout: 0 };
           }
-          const sh = getWorkerSlipShare(s, wid);
-          workerAgg[wid].count++;
-          if (isLegacyGrp || isFromSplit) workerAgg[wid].splitOrGroupCount++;
-          workerAgg[wid].totalKg = roundKg(workerAgg[wid].totalKg + sh.totalNetKg);
-          workerAgg[wid].totalPay += sh.totalPay;
+          if (isGroup) {
+            workerAgg[wid].groupCount++;
+          } else {
+            workerAgg[wid].soloCount++;
+            workerAgg[wid].soloKg = roundKg(workerAgg[wid].soloKg + sCuN + sGiN);
+            workerAgg[wid].soloPay += sPay;
+          }
         });
         if (s.status === 'da_tra') {
           for (const d of (s.deductions || [])) {
@@ -17118,7 +16683,7 @@
             if (!wid || amt <= 0) continue;
             if (!workerAgg[wid]) {
               const nm = state.workers.find(w => w.id === wid)?.name || d.workerName || 'Nhân công';
-              workerAgg[wid] = { id: wid, name: nm, count: 0, splitOrGroupCount: 0, totalKg: 0, totalPay: 0, debtDeduct: 0, changeHold: 0, changePayout: 0 };
+              workerAgg[wid] = { id: wid, name: nm, soloCount: 0, groupCount: 0, soloKg: 0, soloPay: 0, debtDeduct: 0, changeHold: 0, changePayout: 0 };
             }
             const k = d.kind || 'debt';
             if (k === 'hold') workerAgg[wid].changeHold += amt;
@@ -17130,8 +16695,6 @@
 
       const pondList = Object.values(pondAgg).sort((a, b) => (b.cuNet + b.giongNet) - (a.cuNet + a.giongNet));
       const workerList = Object.values(workerAgg).sort(cmpNameVi);
-      const workerTotalEntries = workerList.reduce((sum, wk) => sum + (wk.count || 0), 0);
-      const hasLegacyGroupInSelected = selected.some(s => (s.workerIds || []).length > 1);
 
       // Phát sinh độc lập ngoài phiếu cân (chỉ tính khi xem "Tất cả hầm sen", khớp 100% logic Tab Thống Kê)
       const pondFilterScope = document.getElementById('hsum-pond')?.value || 'all';
@@ -17184,7 +16747,7 @@
         totalSenMoney, totalFuel, totalUnsettledFuel, totalPay,
         totalPendingPay, totalSlipCashPaid,
         totalDebtDeducted, totalChangeHeld, totalChangePayout,
-        pondList, workerList, workerTotalEntries, hasLegacyGroupInSelected,
+        pondList, workerList, soloSlipCount, groupSlipCount, soloTotalKg, soloTotalPay, groupTotalKg, groupTotalPay,
         independentLogs, directAdvanceOut, directRepayIn, directChangeOut,
         totalCashOutNet
       };
@@ -17267,7 +16830,7 @@
             <tr>
               <td class="text-center font-bold whitespace-nowrap">${idx + 1}${!d.isSingleDay ? `<div style="font-size:10px;font-weight:600;">${fmtShortDate(s.date)}</div>` : ''}</td>
               <td>
-                <div class="font-extrabold">${escapeHtml(wLabel)}${isGroup ? ` <span style="font-size:10px;font-weight:700;">(Chung ×${s.workerIds.length})</span>` : (s.fromGroupSplit ? ` <span style="font-size:10px;font-weight:700;">(Chia nhóm ×${s.groupMemberCount || 2})</span>` : '')}</div>
+                <div class="font-extrabold">${escapeHtml(wLabel)}${isGroup ? ` <span style="font-size:10px;font-weight:700;">(Chung ×${s.workerIds.length})</span>` : ''}</div>
                 <div style="font-size:10.5px;font-weight:600;">${escapeHtml(pLabel)}</div>
                 ${(showSlipNote && s.note) ? `<div style="font-size:10px;font-style:italic;">GC: ${escapeHtml(s.note)}</div>` : ''}
               </td>
@@ -17368,9 +16931,9 @@
                 <thead>
                   <tr>
                     <th>Người đào</th>
-                    <th class="text-right">Số phiếu</th>
-                    <th class="text-right">Tổng ký (đã chia)</th>
-                    <th class="text-right">Tổng tiền công</th>
+                    <th class="text-right">Phiếu (1 mình / Chung)</th>
+                    <th class="text-right">Ký đào 1 mình</th>
+                    <th class="text-right">Công 1 mình</th>
                     <th class="text-right">Điều chỉnh qua phiếu</th>
                     <th class="text-right">Sổ nợ / lẻ hiện tại</th>
                   </tr>
@@ -17386,16 +16949,25 @@
                     return `
                       <tr>
                         <td class="font-bold">${escapeHtml(wk.name)}</td>
-                        <td class="text-right whitespace-nowrap">${wk.count} phiếu${wk.splitOrGroupCount > 0 ? ` <span style="font-size:10px;">(${wk.splitOrGroupCount} chung)</span>` : ''}</td>
-                        <td class="text-right font-bold whitespace-nowrap">${wk.totalKg > 0 ? `${fmtKg(wk.totalKg)} kg` : '-'}</td>
-                        <td class="text-right font-bold whitespace-nowrap">${wk.totalPay > 0 ? fmtMoney(wk.totalPay) : '-'}</td>
+                        <td class="text-right whitespace-nowrap">${wk.soloCount} đơn${wk.groupCount > 0 ? ` + <b>${wk.groupCount} chung</b>` : ''}</td>
+                        <td class="text-right font-bold whitespace-nowrap">${wk.soloKg > 0 ? `${fmtKg(wk.soloKg)} kg` : '-'}</td>
+                        <td class="text-right font-bold whitespace-nowrap">${wk.soloPay > 0 ? fmtMoney(wk.soloPay) : '-'}</td>
                         <td class="text-right" style="font-size:10.5px;">${adjArr.join(', ') || '-'}</td>
                         <td class="text-right font-bold whitespace-nowrap">${formatWorkerBalanceShort(curBal)}</td>
                       </tr>`;
                   }).join('')}
+                  ${d.groupSlipCount > 0 ? `
+                    <tr class="bw-trip-sub">
+                      <td class="font-bold">Các phiếu đào chung (tính chung nhóm)</td>
+                      <td class="text-right whitespace-nowrap">${d.groupSlipCount} phiếu chung</td>
+                      <td class="text-right whitespace-nowrap">${fmtKg(d.groupTotalKg)} kg</td>
+                      <td class="text-right whitespace-nowrap">${fmtMoney(d.groupTotalPay)}</td>
+                      <td class="text-right" style="font-size:10px;">(đã cộng theo từng người)</td>
+                      <td class="text-right">-</td>
+                    </tr>` : ''}
                   <tr class="bw-total-row">
-                    <td class="uppercase">Tổng cộng (${d.workerList.length} người)</td>
-                    <td class="text-right whitespace-nowrap">${d.hasLegacyGroupInSelected ? `${d.workerTotalEntries} lượt (${selected.length} phiếu)` : `${selected.length} phiếu`}</td>
+                    <td class="uppercase">Tổng cộng toàn kho (${d.workerList.length} người)</td>
+                    <td class="text-right whitespace-nowrap">${selected.length} phiếu</td>
                     <td class="text-right whitespace-nowrap">${fmtKg(d.totalNetKg)} kg</td>
                     <td class="text-right whitespace-nowrap">${fmtMoney(d.totalPay)}</td>
                     <td class="text-right" style="font-size:10px;">${(() => {
@@ -17410,7 +16982,7 @@
                 </tbody>
               </table>
             </div>
-            <p style="font-size:10px;font-style:italic;margin-top:3px;">* Ghi chú: Các chuyến đào chung được chia đều theo số người tham gia, đảm bảo tổng sản lượng &amp; tiền công khớp chính xác 100%.</p>
+            <p style="font-size:10px;font-style:italic;margin-top:3px;">* Ghi chú: Phiếu đào chung được ghi số lượt tham gia ở từng người và cộng riêng ở dòng "Các phiếu đào chung" để không bị cộng trùng sản lượng hay tiền công.</p>
           </div>`;
       })() : '';
 
@@ -17609,7 +17181,7 @@
         for (const wk of d.workerList) {
           const liveW = state.workers.find(x => x.id === wk.id);
           const curBal = Math.round(Number(liveW?.debt) || 0);
-          lines.push(`  • ${wk.name}: ${wk.count} phiếu | ${fmtKg(wk.totalKg)}kg (${fmtMoney(wk.totalPay)}) | Sổ: ${formatWorkerBalanceShort(curBal)}`);
+          lines.push(`  • ${wk.name}: ${wk.soloCount} đơn${wk.groupCount > 0 ? `+${wk.groupCount} chung` : ''} | ${wk.soloKg > 0 ? `${fmtKg(wk.soloKg)}kg (${fmtMoney(wk.soloPay)})` : 'đào chung'} | Sổ: ${formatWorkerBalanceShort(curBal)}`);
         }
       }
 
@@ -17824,53 +17396,69 @@
         return { ...l, signedDelta: delta, balanceAfter: runBal };
       });
 
-      let soloCount = 0, sharedCount = 0, cntBi = 0, cntWait = 0, cntDone = 0;
-      let totalCuNet = 0, totalGiongNet = 0, totalSenMoney = 0, totalFuel = 0, totalPay = 0;
-      let totalPendingPay = 0, totalSlipCashPaid = 0;
+      let soloCount = 0, groupCount = 0, cntBi = 0, cntWait = 0, cntDone = 0;
+      let soloCuNet = 0, soloGiongNet = 0, soloSenMoney = 0, soloFuel = 0, soloTotalPay = 0;
+      let soloPendingPay = 0, soloSlipCashPaid = 0;
+      let groupTotalNetKg = 0, groupTotalPay = 0, groupEstSharePay = 0;
       let workerDebtDeduct = 0, workerChangeHold = 0, workerChangePayout = 0;
       const pondAgg = {};
 
-      const slipEntries = slips.map(s => {
+      for (const s of slips) {
         if (s.status === 'cho_can_bi') cntBi++;
         else if (s.status === 'cho_tra_tien') cntWait++;
         else cntDone++;
 
-        const sh = getWorkerSlipShare(s, wid);
-        const splitMeta = !sh.isLegacyGroup ? getSlipGroupSplitMeta(s) : null;
-        const isShared = sh.isLegacyGroup || Boolean(splitMeta);
-        if (isShared) sharedCount++;
-        else soloCount++;
+        const isUnsettled = s.status === 'cho_can_bi';
+        const isGroup = s.digMode === 'group' || (s.workerIds || []).length > 1;
+        const memberCnt = Math.max(1, (s.workerIds || []).length);
+        const sCuN = isUnsettled ? 0 : roundKg(s.cuSenNet || 0);
+        const sGiN = isUnsettled ? 0 : roundKg(s.senGiongNet || 0);
+        const sSen = isUnsettled ? 0 : Math.round(Number(s.senTotal) || 0);
+        const sFuel = isUnsettled ? 0 : Math.round(Number(s.fuelTotal) || 0);
+        const sPay = isUnsettled ? 0 : Math.round(Number(s.totalPay) || 0);
 
-        totalCuNet = roundKg(totalCuNet + sh.cuNet);
-        totalGiongNet = roundKg(totalGiongNet + sh.giongNet);
-        totalSenMoney += sh.senTotal;
-        totalFuel += sh.fuelTotal;
-        totalPay += sh.totalPay;
-        if (s.status === 'cho_tra_tien') totalPendingPay += sh.totalPay;
-        else if (s.status === 'da_tra') totalSlipCashPaid += sh.cashPaid;
+        if (isGroup) {
+          groupCount++;
+          groupTotalNetKg = roundKg(groupTotalNetKg + sCuN + sGiN);
+          groupTotalPay += sPay;
+          groupEstSharePay += Math.round(sPay / memberCnt);
+        } else {
+          soloCount++;
+          soloCuNet = roundKg(soloCuNet + sCuN);
+          soloGiongNet = roundKg(soloGiongNet + sGiN);
+          soloSenMoney += sSen;
+          soloFuel += sFuel;
+          soloTotalPay += sPay;
+          if (s.status === 'cho_tra_tien') soloPendingPay += sPay;
+          else if (s.status === 'da_tra') soloSlipCashPaid += Math.round(Number(s.finalCashPaid) || 0);
+        }
 
-        workerDebtDeduct += sh.debtDeduct;
-        workerChangeHold += sh.changeHold;
-        workerChangePayout += sh.changePayout;
+        if (s.status === 'da_tra') {
+          for (const d of (s.deductions || [])) {
+            if (d.workerId !== wid) continue;
+            const amt = Math.round(Number(d.amount) || 0);
+            if (amt <= 0) continue;
+            const k = d.kind || 'debt';
+            if (k === 'hold') workerChangeHold += amt;
+            else if (k === 'payout') workerChangePayout += amt;
+            else workerDebtDeduct += amt;
+          }
+        }
 
         const pName = getPondDisplayName(s);
         const pKey = s.pondId || pName;
         if (!pondAgg[pKey]) {
-          pondAgg[pKey] = { name: pName, count: 0, sharedCount: 0, cuNet: 0, giongNet: 0, totalPay: 0 };
+          pondAgg[pKey] = { name: pName, soloCount: 0, groupCount: 0, soloCuNet: 0, soloGiongNet: 0, soloPay: 0 };
         }
-        pondAgg[pKey].count++;
-        if (isShared) pondAgg[pKey].sharedCount++;
-        pondAgg[pKey].cuNet = roundKg(pondAgg[pKey].cuNet + sh.cuNet);
-        pondAgg[pKey].giongNet = roundKg(pondAgg[pKey].giongNet + sh.giongNet);
-        pondAgg[pKey].totalPay += sh.totalPay;
-
-        const coWorkers = sh.isLegacyGroup
-          ? getSlipWorkerNames(s).filter((_, i) => (s.workerIds || [])[i] !== wid)
-          : (splitMeta ? splitMeta.coWorkers : []);
-        const shareGroupCount = sh.isLegacyGroup ? sh.memberCount : (splitMeta ? splitMeta.count : 1);
-
-        return { slip: s, share: sh, isShared, shareGroupCount, coWorkers };
-      });
+        if (isGroup) {
+          pondAgg[pKey].groupCount++;
+        } else {
+          pondAgg[pKey].soloCount++;
+          pondAgg[pKey].soloCuNet = roundKg(pondAgg[pKey].soloCuNet + sCuN);
+          pondAgg[pKey].soloGiongNet = roundKg(pondAgg[pKey].soloGiongNet + sGiN);
+          pondAgg[pKey].soloPay += sPay;
+        }
+      }
 
       let logMuon = 0, logTraRieng = 0, logTruPhieu = 0, logGiuLe = 0, logTraLe = 0;
       for (const l of periodLogs) {
@@ -17891,15 +17479,16 @@
             ? `Ngày ${fmtDateVN(from)}`
             : `Từ ${fmtDateVN(from || minDate)} đến ${fmtDateVN(to || maxDate)}`);
 
-      const pondList = Object.values(pondAgg).sort((a, b) => (b.cuNet + b.giongNet) - (a.cuNet + a.giongNet));
+      const pondList = Object.values(pondAgg).sort((a, b) => (b.soloCuNet + b.soloGiongNet) - (a.soloCuNet + a.soloGiongNet));
 
       return {
         worker, from, to, stFilter, periodText,
-        slips, slipEntries, periodLogs: periodLogsWithBal, afterLogs,
+        slips, periodLogs: periodLogsWithBal, afterLogs,
         currentDebt, openingBalance, balanceAtPeriodEnd, periodDelta,
-        soloCount, sharedCount, cntBi, cntWait, cntDone,
-        totalCuNet, totalGiongNet, totalNetKg: roundKg(totalCuNet + totalGiongNet),
-        totalSenMoney, totalFuel, totalPay, totalPendingPay, totalSlipCashPaid,
+        soloCount, groupCount, cntBi, cntWait, cntDone,
+        soloCuNet, soloGiongNet, soloTotalNetKg: roundKg(soloCuNet + soloGiongNet),
+        soloSenMoney, soloFuel, soloTotalPay, soloPendingPay, soloSlipCashPaid,
+        groupTotalNetKg, groupTotalPay, groupEstSharePay,
         workerDebtDeduct, workerChangeHold, workerChangePayout,
         logMuon, logTraRieng, logTruPhieu, logGiuLe, logTraLe,
         pondList
@@ -17951,59 +17540,69 @@
         }
         return `
           <div class="bw-section">
-            <div class="bw-sec-title">${curSec}. Chi tiết các phiếu cân thu hoạch (${d.slips.length} phiếu${d.sharedCount > 0 ? ` — gồm ${d.soloCount} riêng, ${d.sharedCount} chia nhóm` : ''})</div>
+            <div class="bw-sec-title">${curSec}. Chi tiết các phiếu cân thu hoạch (${d.slips.length} phiếu${d.groupCount > 0 ? ` — gồm ${d.soloCount} đào riêng, ${d.groupCount} đào chung` : ''})</div>
             <div class="overflow-x-auto">
               <table class="bw-table">
                 <thead>
                   <tr>
                     <th style="width:26px;" class="text-center">#</th>
                     <th style="width:76px;">Ngày đào</th>
-                    <th style="width:125px;">Hầm sen / Nhóm</th>
-                    <th>Chi tiết phần Củ sen &amp; Sen giống</th>
+                    <th style="width:120px;">Hầm sen / Nhóm</th>
+                    <th>Chi tiết Củ sen &amp; Sen giống</th>
                     <th class="text-right" style="width:66px;">Xăng</th>
-                    <th class="text-right" style="width:86px;">Tiền công</th>
-                    <th class="text-right" style="width:118px;">Trạng thái / Thực nhận</th>
+                    <th class="text-right" style="width:86px;">Tổng công</th>
+                    <th class="text-right" style="width:118px;">Trạng thái / Thực chi</th>
                   </tr>
                 </thead>
                 <tbody>
-                  ${d.slipEntries.map((ent, idx) => {
-                    const s = ent.slip;
-                    const sh = ent.share;
+                  ${d.slips.map((s, idx) => {
                     const isUnsettled = s.status === 'cho_can_bi';
+                    const isGroup = s.digMode === 'group' || (s.workerIds || []).length > 1;
+                    const memberCnt = Math.max(1, (s.workerIds || []).length);
                     const pName = getPondDisplayName(s);
+                    const coWorkers = isGroup ? getSlipWorkerNames(s).filter((_, i) => (s.workerIds || [])[i] !== wid) : [];
 
                     const itemLines = [];
-                    if (sh.cuGross > 0) {
+                    if (s.cuSenGross > 0) {
                       itemLines.push(isUnsettled
-                        ? `• Củ sen: Thô <b>${fmtKg(sh.cuGross)}kg</b> (chờ bì)`
+                        ? `• Củ sen: Thô <b>${fmtKg(s.cuSenGross)}kg</b> (chờ bì)`
                         : (showTare
-                            ? `• Củ: ${fmtKg(sh.cuGross)}−${fmtKg(sh.cuTare)}=<b>${fmtKg(sh.cuNet)}kg</b> × ${fmtMoney(s.cuSenPrice)} = <b>${fmtMoney(calcLineMoney(sh.cuNet, s.cuSenPrice))}</b>`
-                            : `• Củ: <b>${fmtKg(sh.cuNet)}kg</b> = <b>${fmtMoney(calcLineMoney(sh.cuNet, s.cuSenPrice))}</b>`));
+                            ? `• Củ: ${fmtKg(s.cuSenGross)}−${fmtKg(s.cuSenTare)}=<b>${fmtKg(s.cuSenNet)}kg</b> × ${fmtMoney(s.cuSenPrice)} = <b>${fmtMoney(calcLineMoney(s.cuSenNet, s.cuSenPrice))}</b>`
+                            : `• Củ: <b>${fmtKg(s.cuSenNet)}kg</b> = <b>${fmtMoney(calcLineMoney(s.cuSenNet, s.cuSenPrice))}</b>`));
                     }
-                    if (sh.giongGross > 0) {
+                    if (s.senGiongGross > 0) {
                       itemLines.push(isUnsettled
-                        ? `• Giống: Thô <b>${fmtKg(sh.giongGross)}kg</b> (chờ bì)`
+                        ? `• Giống: Thô <b>${fmtKg(s.senGiongGross)}kg</b> (chờ bì)`
                         : (showTare
-                            ? `• Giống: ${fmtKg(sh.giongGross)}−${fmtKg(sh.giongTare)}=<b>${fmtKg(sh.giongNet)}kg</b> × ${fmtMoney(s.senGiongPrice)} = <b>${fmtMoney(calcLineMoney(sh.giongNet, s.senGiongPrice))}</b>`
-                            : `• Giống: <b>${fmtKg(sh.giongNet)}kg</b> = <b>${fmtMoney(calcLineMoney(sh.giongNet, s.senGiongPrice))}</b>`));
+                            ? `• Giống: ${fmtKg(s.senGiongGross)}−${fmtKg(s.senGiongTare)}=<b>${fmtKg(s.senGiongNet)}kg</b> × ${fmtMoney(s.senGiongPrice)} = <b>${fmtMoney(calcLineMoney(s.senGiongNet, s.senGiongPrice))}</b>`
+                            : `• Giống: <b>${fmtKg(s.senGiongNet)}kg</b> = <b>${fmtMoney(calcLineMoney(s.senGiongNet, s.senGiongPrice))}</b>`));
                     }
                     if (showSlipNote && s.note) {
                       itemLines.push(`<span style="font-size:10px;font-style:italic;">Ghi chú: ${escapeHtml(s.note)}</span>`);
                     }
 
+                    // Điều chỉnh của riêng người đào này trên phiếu
                     const myAdjs = [];
-                    if (sh.debtDeduct > 0) myAdjs.push(`Trừ nợ -${fmtMoney(sh.debtDeduct)}`);
-                    if (sh.changeHold > 0) myAdjs.push(`Giữ lẻ -${fmtMoney(sh.changeHold)}`);
-                    if (sh.changePayout > 0) myAdjs.push(`Trả lẻ +${fmtMoney(sh.changePayout)}`);
+                    if (s.status === 'da_tra') {
+                      for (const dd of (s.deductions || [])) {
+                        if (dd.workerId !== wid) continue;
+                        const a = Math.round(Number(dd.amount) || 0);
+                        if (a <= 0) continue;
+                        const k = dd.kind || 'debt';
+                        if (k === 'hold') myAdjs.push(`Giữ lẻ -${fmtMoney(a)}`);
+                        else if (k === 'payout') myAdjs.push(`Trả lẻ +${fmtMoney(a)}`);
+                        else myAdjs.push(`Trừ nợ -${fmtMoney(a)}`);
+                      }
+                    }
 
                     let stHtml = '';
                     if (isUnsettled) {
                       stHtml = `<div class="font-bold">Chờ cân bì</div>`;
                     } else if (s.status === 'cho_tra_tien') {
-                      stHtml = `<div class="font-extrabold">Chờ trả tiền</div>`;
+                      stHtml = `<div class="font-extrabold">Chờ trả tiền</div>${isGroup ? `<div style="font-size:10px;">(TB ~${fmtMoney(Math.round((s.totalPay || 0) / memberCnt))}/ng)</div>` : ''}`;
                     } else {
                       stHtml = `
-                        <div class="font-extrabold">${fmtMoney(sh.cashPaid)}</div>
+                        <div class="font-extrabold">${isGroup ? `Phiếu chung: ${fmtMoney(s.finalCashPaid)}` : fmtMoney(s.finalCashPaid)}</div>
                         ${myAdjs.length > 0 ? `<div style="font-size:10px;">${myAdjs.join(', ')}</div>` : ''}
                         <div style="font-size:9.5px;">Trả: ${fmtShortDate(s.paidDate || s.date)}</div>`;
                     }
@@ -18014,25 +17613,29 @@
                         <td class="font-bold whitespace-nowrap">${fmtDateVN(s.date)}</td>
                         <td>
                           <div class="font-bold">${escapeHtml(pName)}</div>
-                          ${ent.isShared ? `<div style="font-size:10px;font-weight:700;">[Chia 1/${ent.shareGroupCount}${ent.coWorkers.length > 0 ? `: cùng ${escapeHtml(ent.coWorkers.join(', '))}` : ''}]</div>` : ''}
+                          ${isGroup ? `<div style="font-size:10px;font-weight:700;">[Đào chung ×${memberCnt}${coWorkers.length > 0 ? `: cùng ${escapeHtml(coWorkers.join(', '))}` : ''}]</div>` : ''}
                         </td>
                         <td style="font-size:10.5px;">${itemLines.join('<br/>')}</td>
-                        <td class="text-right whitespace-nowrap">${isUnsettled ? '-' : fmtMoney(sh.fuelTotal)}</td>
-                        <td class="text-right font-extrabold whitespace-nowrap">${isUnsettled ? '-' : fmtMoney(sh.totalPay)}</td>
+                        <td class="text-right whitespace-nowrap">${isUnsettled ? '-' : fmtMoney(s.fuelTotal)}</td>
+                        <td class="text-right font-extrabold whitespace-nowrap">
+                          ${isUnsettled ? '-' : fmtMoney(s.totalPay)}
+                          ${!isUnsettled && isGroup ? `<div style="font-size:9.5px;font-weight:600;">(chung ${memberCnt} ng)</div>` : ''}
+                        </td>
                         <td class="text-right" style="font-size:10.5px;">${stHtml}</td>
                       </tr>`;
                   }).join('')}
-                  <tr class="bw-total-row">
-                    <td colspan="3" class="uppercase">Tổng cộng (${d.slips.length} phiếu)</td>
-                    <td>Củ: ${fmtKg(d.totalCuNet)} kg • Giống: ${fmtKg(d.totalGiongNet)} kg • Tổng: <b>${fmtKg(d.totalNetKg)} kg</b></td>
-                    <td class="text-right whitespace-nowrap">${fmtMoney(d.totalFuel)}</td>
-                    <td class="text-right whitespace-nowrap">${fmtMoney(d.totalPay)}</td>
-                    <td class="text-right whitespace-nowrap">Đã nhận: ${fmtMoney(d.totalSlipCashPaid)}</td>
-                  </tr>
+                  ${d.soloCount > 0 ? `
+                    <tr class="bw-total-row">
+                      <td colspan="3" class="uppercase">Tổng phiếu đào riêng (${d.soloCount} phiếu)</td>
+                      <td>Củ: ${fmtKg(d.soloCuNet)} kg • Giống: ${fmtKg(d.soloGiongNet)} kg • Tổng: <b>${fmtKg(d.soloTotalNetKg)} kg</b></td>
+                      <td class="text-right whitespace-nowrap">${fmtMoney(d.soloFuel)}</td>
+                      <td class="text-right whitespace-nowrap">${fmtMoney(d.soloTotalPay)}</td>
+                      <td class="text-right whitespace-nowrap">Đã chi: ${fmtMoney(d.soloSlipCashPaid)}</td>
+                    </tr>` : ''}
                 </tbody>
               </table>
             </div>
-            ${d.sharedCount > 0 ? `<p style="font-size:10px;font-style:italic;margin-top:3px;">* Ghi chú: Các chuyến đào chung đã được chia đều theo số người tham gia (ký, tiền sen và tiền xăng riêng của từng người).</p>` : ''}
+            ${d.groupCount > 0 ? `<p style="font-size:10px;font-style:italic;margin-top:3px;">* Ghi chú đào chung: Người đào tham gia <b>${d.groupCount} phiếu đào chung</b> (tổng phiếu chung: ${fmtKg(d.groupTotalNetKg)} kg / ${fmtMoney(d.groupTotalPay)} — chia bình quân tham khảo ~<b>${fmtMoney(d.groupEstSharePay)}</b>). Dòng tổng trên tách riêng phần đào 1 mình để tránh cộng nhầm.</p>` : ''}
           </div>`;
       })() : '';
 
@@ -18047,30 +17650,31 @@
                   <tr>
                     <th>Hầm sen</th>
                     <th class="text-right">Số phiếu</th>
-                    <th class="text-right">Củ sen (kg)</th>
-                    <th class="text-right">Sen giống (kg)</th>
-                    <th class="text-right">Tổng ký (kg)</th>
-                    <th class="text-right">Tổng tiền công</th>
+                    <th class="text-right">Củ sen (1 mình)</th>
+                    <th class="text-right">Sen giống (1 mình)</th>
+                    <th class="text-right">Tổng ký (1 mình)</th>
+                    <th class="text-right">Tiền công (1 mình)</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${d.pondList.map(p => `
                     <tr>
                       <td class="font-bold">${escapeHtml(p.name)}</td>
-                      <td class="text-right whitespace-nowrap">${p.count} phiếu${p.sharedCount > 0 ? ` <span style="font-size:10px;">(${p.sharedCount} chung)</span>` : ''}</td>
-                      <td class="text-right whitespace-nowrap">${p.cuNet > 0 ? `${fmtKg(p.cuNet)} kg` : '-'}</td>
-                      <td class="text-right whitespace-nowrap">${p.giongNet > 0 ? `${fmtKg(p.giongNet)} kg` : '-'}</td>
-                      <td class="text-right font-bold whitespace-nowrap">${(p.cuNet + p.giongNet) > 0 ? `${fmtKg(roundKg(p.cuNet + p.giongNet))} kg` : '-'}</td>
-                      <td class="text-right font-extrabold whitespace-nowrap">${p.totalPay > 0 ? fmtMoney(p.totalPay) : '-'}</td>
+                      <td class="text-right whitespace-nowrap">${p.soloCount} riêng${p.groupCount > 0 ? ` + <b>${p.groupCount} chung</b>` : ''}</td>
+                      <td class="text-right whitespace-nowrap">${p.soloCuNet > 0 ? `${fmtKg(p.soloCuNet)} kg` : '-'}</td>
+                      <td class="text-right whitespace-nowrap">${p.soloGiongNet > 0 ? `${fmtKg(p.soloGiongNet)} kg` : '-'}</td>
+                      <td class="text-right font-bold whitespace-nowrap">${(p.soloCuNet + p.soloGiongNet) > 0 ? `${fmtKg(roundKg(p.soloCuNet + p.soloGiongNet))} kg` : '-'}</td>
+                      <td class="text-right font-extrabold whitespace-nowrap">${p.soloPay > 0 ? fmtMoney(p.soloPay) : '-'}</td>
                     </tr>`).join('')}
-                  <tr class="bw-total-row">
-                    <td class="uppercase">Tổng cộng (${d.pondList.length} hầm)</td>
-                    <td class="text-right whitespace-nowrap">${d.slips.length} phiếu</td>
-                    <td class="text-right whitespace-nowrap">${fmtKg(d.totalCuNet)} kg</td>
-                    <td class="text-right whitespace-nowrap">${fmtKg(d.totalGiongNet)} kg</td>
-                    <td class="text-right whitespace-nowrap">${fmtKg(d.totalNetKg)} kg</td>
-                    <td class="text-right whitespace-nowrap">${fmtMoney(d.totalPay)}</td>
-                  </tr>
+                  ${d.soloCount > 0 ? `
+                    <tr class="bw-total-row">
+                      <td class="uppercase">Tổng đào 1 mình (${d.pondList.length} hầm)</td>
+                      <td class="text-right whitespace-nowrap">${d.soloCount} riêng${d.groupCount > 0 ? ` + ${d.groupCount} chung` : ''}</td>
+                      <td class="text-right whitespace-nowrap">${fmtKg(d.soloCuNet)} kg</td>
+                      <td class="text-right whitespace-nowrap">${fmtKg(d.soloGiongNet)} kg</td>
+                      <td class="text-right whitespace-nowrap">${fmtKg(d.soloTotalNetKg)} kg</td>
+                      <td class="text-right whitespace-nowrap">${fmtMoney(d.soloTotalPay)}</td>
+                    </tr>` : ''}
                 </tbody>
               </table>
             </div>
@@ -18161,17 +17765,17 @@
               <div class="bw-kpi-card">
                 <div style="font-size:10px;font-weight:800;text-transform:uppercase;">Số phiếu trong kỳ</div>
                 <div class="text-sm font-black mt-0.5">${d.slips.length} phiếu</div>
-                <div style="font-size:10.5px;">Riêng: ${d.soloCount}${d.sharedCount > 0 ? ` • Chia nhóm: ${d.sharedCount}` : ''}</div>
+                <div style="font-size:10.5px;">Riêng: ${d.soloCount}${d.groupCount > 0 ? ` • Chung: ${d.groupCount}` : ''}</div>
               </div>
               <div class="bw-kpi-card">
-                <div style="font-size:10px;font-weight:800;text-transform:uppercase;">Tổng ký thực tế</div>
-                <div class="text-sm font-black mt-0.5">${fmtKg(d.totalNetKg)} kg</div>
-                <div style="font-size:10.5px;">Củ: ${fmtKg(d.totalCuNet)} • Giống: ${fmtKg(d.totalGiongNet)}</div>
+                <div style="font-size:10px;font-weight:800;text-transform:uppercase;">Ký đào riêng</div>
+                <div class="text-sm font-black mt-0.5">${fmtKg(d.soloTotalNetKg)} kg</div>
+                <div style="font-size:10.5px;">Củ: ${fmtKg(d.soloCuNet)} • Giống: ${fmtKg(d.soloGiongNet)}</div>
               </div>
               <div class="bw-kpi-card">
-                <div style="font-size:10px;font-weight:800;text-transform:uppercase;">Tổng tiền công</div>
-                <div class="text-sm font-black mt-0.5">${fmtMoney(d.totalPay)}</div>
-                <div style="font-size:10.5px;">Đã nhận: ${fmtMoney(d.totalSlipCashPaid)}${d.totalPendingPay > 0 ? ` • Chờ: ${fmtMoney(d.totalPendingPay)}` : ''}</div>
+                <div style="font-size:10px;font-weight:800;text-transform:uppercase;">Tiền công (riêng)</div>
+                <div class="text-sm font-black mt-0.5">${fmtMoney(d.soloTotalPay)}</div>
+                <div style="font-size:10.5px;">Đã chi: ${fmtMoney(d.soloSlipCashPaid)}${d.soloPendingPay > 0 ? ` • Chờ: ${fmtMoney(d.soloPendingPay)}` : ''}</div>
               </div>
               <div class="bw-kpi-card">
                 <div style="font-size:10px;font-weight:800;text-transform:uppercase;">Số dư sổ hiện tại</div>
@@ -18186,11 +17790,12 @@
 
           ${showSummary ? `
             <div class="bw-summary-box print-avoid-break space-y-1 text-xs">
-              ${d.slips.length > 0 ? `
-                <div class="flex justify-between"><span>Tổng tiền công trong kỳ (${d.slips.length} phiếu • ${fmtKg(d.totalNetKg)} kg • gồm xăng ${fmtMoney(d.totalFuel)}):</span><span class="font-bold">${fmtMoney(d.totalPay)}</span></div>
-                <div class="flex justify-between"><span>Tiền mặt đã thực nhận qua phiếu công:</span><span class="font-bold">${fmtMoney(d.totalSlipCashPaid)}</span></div>
-                ${d.totalPendingPay > 0 ? `<div class="flex justify-between"><span>Tiền công còn đang chờ trả:</span><span class="font-bold">${fmtMoney(d.totalPendingPay)}</span></div>` : ''}
+              ${d.soloCount > 0 ? `
+                <div class="flex justify-between"><span>Tổng tiền công phiếu đào riêng (${d.soloCount} phiếu • ${fmtKg(d.soloTotalNetKg)} kg):</span><span class="font-bold">${fmtMoney(d.soloTotalPay)}</span></div>
+                <div class="flex justify-between"><span>Tiền mặt đã nhận qua phiếu đào riêng:</span><span class="font-bold">${fmtMoney(d.soloSlipCashPaid)}</span></div>
+                ${d.soloPendingPay > 0 ? `<div class="flex justify-between"><span>Tiền công đào riêng còn chờ trả:</span><span class="font-bold">${fmtMoney(d.soloPendingPay)}</span></div>` : ''}
               ` : ''}
+              ${d.groupCount > 0 ? `<div class="flex justify-between"><span>Số phiếu đào chung tham gia trong kỳ (${d.groupCount} phiếu — TB tham khảo ~${fmtMoney(d.groupEstSharePay)}):</span><span class="font-bold">${fmtKg(d.groupTotalNetKg)} kg chung</span></div>` : ''}
               <div class="pt-1.5 mt-1.5 border-t border-dashed border-slate-500 space-y-1">
                 ${(from || to) ? `<div class="flex justify-between"><span>Số dư sổ đầu kỳ:</span><span class="font-bold">${formatWorkerBalanceShort(d.openingBalance)}</span></div>` : ''}
                 ${d.logMuon > 0 ? `<div class="flex justify-between"><span>(+) Mượn / Ứng thêm trong kỳ:</span><span class="font-bold">+ ${fmtMoney(d.logMuon)}</span></div>` : ''}
@@ -18242,16 +17847,15 @@
         '========================'
       ];
 
-      if (showSlips && d.slipEntries.length > 0) {
-        lines.push(`1. PHIẾU CÂN THU HOẠCH (${d.slipEntries.length} phiếu):`);
-        for (const ent of d.slipEntries) {
-          const s = ent.slip;
-          const sh = ent.share;
+      if (showSlips && d.slips.length > 0) {
+        lines.push(`1. PHIẾU CÂN THU HOẠCH (${d.slips.length} phiếu):`);
+        for (const s of d.slips) {
+          const isGroup = s.digMode === 'group' || (s.workerIds || []).length > 1;
           const parts = [];
-          if (sh.cuGross > 0) parts.push(s.status === 'cho_can_bi' ? `Củ thô ${fmtKg(sh.cuGross)}kg` : (showTare ? `Củ ${fmtKg(sh.cuGross)}-${fmtKg(sh.cuTare)}=${fmtKg(sh.cuNet)}kg` : `Củ ${fmtKg(sh.cuNet)}kg`));
-          if (sh.giongGross > 0) parts.push(s.status === 'cho_can_bi' ? `Giống thô ${fmtKg(sh.giongGross)}kg` : (showTare ? `Giống ${fmtKg(sh.giongGross)}-${fmtKg(sh.giongTare)}=${fmtKg(sh.giongNet)}kg` : `Giống ${fmtKg(sh.giongNet)}kg`));
-          const stTxt = s.status === 'cho_can_bi' ? 'Chờ bì' : (s.status === 'cho_tra_tien' ? `Công ${fmtMoney(sh.totalPay)} (Chờ trả)` : `Công ${fmtMoney(sh.totalPay)} | Thực nhận ${fmtMoney(sh.cashPaid)}`);
-          lines.push(`• ${fmtShortDate(s.date)} | ${getPondDisplayName(s)}${ent.isShared ? ` [Chia 1/${ent.shareGroupCount}]` : ''}: ${parts.join(', ')} => ${stTxt}`);
+          if (s.cuSenGross > 0) parts.push(s.status === 'cho_can_bi' ? `Củ thô ${fmtKg(s.cuSenGross)}kg` : (showTare ? `Củ ${fmtKg(s.cuSenGross)}-${fmtKg(s.cuSenTare)}=${fmtKg(s.cuSenNet)}kg` : `Củ ${fmtKg(s.cuSenNet)}kg`));
+          if (s.senGiongGross > 0) parts.push(s.status === 'cho_can_bi' ? `Giống thô ${fmtKg(s.senGiongGross)}kg` : (showTare ? `Giống ${fmtKg(s.senGiongGross)}-${fmtKg(s.senGiongTare)}=${fmtKg(s.senGiongNet)}kg` : `Giống ${fmtKg(s.senGiongNet)}kg`));
+          const stTxt = s.status === 'cho_can_bi' ? 'Chờ bì' : (s.status === 'cho_tra_tien' ? `Công ${fmtMoney(s.totalPay)} (Chờ trả)` : `Công ${fmtMoney(s.totalPay)} | Thực chi ${fmtMoney(s.finalCashPaid)}`);
+          lines.push(`• ${fmtShortDate(s.date)} | ${getPondDisplayName(s)}${isGroup ? ` [Chung ×${s.workerIds.length}]` : ''}: ${parts.join(', ')} => ${stTxt}`);
         }
       }
 
@@ -18267,9 +17871,12 @@
 
       if (showSummary) {
         lines.push('========================');
-        if (d.slips.length > 0) {
-          lines.push(`Tổng cộng (${d.slips.length} phiếu): ${fmtKg(d.totalNetKg)} kg • Tổng công ${fmtMoney(d.totalPay)} • Đã nhận ${fmtMoney(d.totalSlipCashPaid)}`);
-          if (d.totalPendingPay > 0) lines.push(`Còn chờ trả: ${fmtMoney(d.totalPendingPay)}`);
+        if (d.soloCount > 0) {
+          lines.push(`Đào riêng (${d.soloCount} phiếu): ${fmtKg(d.soloTotalNetKg)} kg • Tổng công ${fmtMoney(d.soloTotalPay)} • Đã chi ${fmtMoney(d.soloSlipCashPaid)}`);
+          if (d.soloPendingPay > 0) lines.push(`Còn chờ trả (đào riêng): ${fmtMoney(d.soloPendingPay)}`);
+        }
+        if (d.groupCount > 0) {
+          lines.push(`Đào chung: ${d.groupCount} phiếu (TB tham khảo ~${fmtMoney(d.groupEstSharePay)})`);
         }
         lines.push(`=> SỐ DƯ HIỆN TẠI: ${formatWorkerBalanceShort(d.currentDebt)}`);
       }
