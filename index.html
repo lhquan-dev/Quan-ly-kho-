@@ -192,6 +192,9 @@
       width: calc(50% - 8px) !important;
       box-sizing: border-box !important;
     }
+    .pdf-export-host.pdf-wide .bw-doc .bw-meta-box.grid > div.bw-meta-full {
+      width: 100% !important;
+    }
     .pdf-export-host.pdf-wide .bw-doc .grid.grid-cols-1:not(.bw-meta-box) {
       display: flex !important;
       flex-direction: row !important;
@@ -861,6 +864,10 @@
             <i data-lucide="file-text" class="w-4 h-4"></i>
             <span>HĐ Từng Khách</span>
           </button>
+          <button onclick="openVehStatementModal()" class="flex-1 sm:flex-none px-3.5 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5" title="Xuất hóa đơn / bảng kê cước cho 1 hoặc gộp nhiều tuyến / nhà xe trên cùng 1 hóa đơn">
+            <i data-lucide="truck" class="w-4 h-4"></i>
+            <span>HĐ Nhà Xe</span>
+          </button>
           <button onclick="openSalesOrderModal()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-lotus-600 hover:bg-lotus-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-md shadow-lotus-600/20 transition flex items-center justify-center gap-1.5">
             <i data-lucide="plus-circle" class="w-4 h-4"></i>
             <span>Tạo Đơn Mới</span>
@@ -1041,9 +1048,14 @@
                 </h2>
                 <p class="text-xs text-slate-500 mt-0.5">Gom tổng cước nhiều khách theo từng nhà xe • Trả tiền &amp; xuất bảng kê</p>
               </div>
-              <button onclick="openVehicleModal()" class="px-3.5 py-2 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-bold text-xs flex items-center gap-1.5 shrink-0">
-                <i data-lucide="plus" class="w-4 h-4"></i> Thêm xe
-              </button>
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button onclick="openVehStatementModal()" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm" title="Tích chọn 1 hoặc gộp nhiều tuyến / nhà xe trên cùng 1 hóa đơn">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i> Xuất HĐ Nhà Xe
+                </button>
+                <button onclick="openVehicleModal()" class="px-3.5 py-2 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-bold text-xs flex items-center gap-1.5">
+                  <i data-lucide="plus" class="w-4 h-4"></i> Thêm xe
+                </button>
+              </div>
             </div>
             <div id="vehicles-debt-summary" class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between text-xs">
               <span class="font-bold text-amber-900">Tổng cước kho đang nợ tất cả nhà xe:</span>
@@ -1285,10 +1297,15 @@
       <!-- Vehicle Shipping Reconciliation Table -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
-            <i data-lucide="truck" class="w-4 h-4 text-amber-600"></i> Đối Chiếu Cước Vận Chuyển Theo Nhà Xe (Trong Kỳ)
-          </h3>
-          <span class="text-[11px] text-slate-500">Tính theo tổng toàn chuyến (không tách lẻ theo 1 loại sen)</span>
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+              <i data-lucide="truck" class="w-4 h-4 text-amber-600"></i> Đối Chiếu Cước Vận Chuyển Theo Nhà Xe (Trong Kỳ)
+            </h3>
+            <span class="text-[11px] text-slate-500">Tính theo tổng toàn chuyến (không tách lẻ theo 1 loại sen)</span>
+          </div>
+          <button type="button" onclick="openVehStatementModal('__from_report__')" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5 shrink-0">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Xuất HĐ Nhà Xe (Gộp)
+          </button>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs sm:text-sm">
@@ -2433,8 +2450,8 @@
     </div>
   </div>
 
-  <!-- MODAL TRẢ TIỀN NHÀ XE (CHỐT NHÓM ĐƠN HOẶC TRẢ GỐI ĐẦU) -->
-  <div id="modal-veh-pay" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <!-- MODAL TRẢ TIỀN NHÀ XE (1 TUYẾN HOẶC GỘP NHIỀU TUYẾN CÙNG NHÀ XE) -->
+  <div id="modal-veh-pay" class="fixed inset-0 z-[56] hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-2xl max-h-[94dvh] sm:max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-amber-700 text-white flex items-center justify-between shrink-0">
         <div>
@@ -2532,13 +2549,13 @@
     </div>
   </div>
 
-  <!-- MODAL BẢNG KÊ ĐỐI CHIẾU CƯỚC GỬI NHÀ XE (KHÔNG HIỆN GIÁ BÁN SEN) -->
+  <!-- MODAL XUẤT HÓA ĐƠN / BẢNG KÊ CƯỚC NHÀ XE (TÍCH CHỌN 1 HOẶC GỘP NHIỀU TUYẾN / NHÀ XE — KHÔNG LỘ GIÁ BÁN SEN) -->
   <div id="modal-veh-statement" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-4xl max-h-[95dvh] sm:max-h-[94dvh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 bg-amber-800 text-white flex items-center justify-between shrink-0 no-print">
         <div>
-          <h3 class="text-base sm:text-lg font-extrabold">Bảng Kê Đối Chiếu Cước Gửi Nhà Xe (Không Lộ Giá Bán Sen)</h3>
-          <p class="text-xs text-amber-100">Gom toàn bộ các đơn của nhiều khách theo nhà xe để chốt tiền cước nhanh gọn</p>
+          <h3 class="text-base sm:text-lg font-extrabold">Xuất Hóa Đơn / Bảng Kê Cước Nhà Xe (Không Lộ Giá Bán Sen)</h3>
+          <p class="text-xs text-amber-100">Tích chọn 1 hoặc gộp nhiều tuyến cùng 1 nhà xe (VD: Xe Hiếu Cần Thơ + Chợ + Cty) trên cùng 1 hóa đơn</p>
         </div>
         <button onclick="closeModal('modal-veh-statement')" class="p-1.5 rounded-xl hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
@@ -2547,7 +2564,7 @@
         <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-3 no-print">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-amber-900 uppercase flex items-center gap-1.5">
-              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-amber-600"></i> Bộ lọc &amp; Tùy chọn mục in bảng kê nhà xe
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-amber-600"></i> Chọn nhà xe / tuyến xe, khoảng ngày &amp; tùy chọn in
             </span>
             <button type="button" id="btn-toggle-vst-controls" onclick="togglePrintControlsCollapse('vst')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-amber-50 text-amber-800 text-[11px] font-extrabold flex items-center gap-1">
               <span>Thu gọn bộ lọc để soi bản in</span>
@@ -2555,11 +2572,38 @@
           </div>
 
           <div id="vst-controls-body" class="space-y-3">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">Nhà xe / Chành xe</label>
-                <select id="vst-vehicle" onchange="onVehStatementFilterChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold bg-white"></select>
+            <!-- Multi-Carrier / Route Checkbox Selector -->
+            <div class="bg-white rounded-xl border border-amber-200 p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
+                  <i data-lucide="truck" class="w-3.5 h-3.5 text-amber-600"></i>
+                  <span>Tích chọn nhà xe / tuyến xe xuất trên cùng 1 hóa đơn:</span>
+                  <span id="vst-veh-selected-badge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10.5px] font-black">0 xe</span>
+                </span>
+                <div class="flex flex-wrap items-center gap-1">
+                  <button type="button" onclick="toggleAllVehStatementCarriers('all')" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold">Chọn hết</button>
+                  <button type="button" onclick="toggleAllVehStatementCarriers('debt')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold">Chỉ xe đang nợ</button>
+                  <button type="button" onclick="toggleAllVehStatementCarriers('none')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">Bỏ chọn</button>
+                </div>
               </div>
+
+              <!-- Auto-detected same-carrier route group quick buttons (e.g. Xe Hiếu: Cần Thơ + Chợ + Cty) -->
+              <div id="vst-carrier-groups" class="hidden flex flex-wrap items-center gap-1.5 pt-1 border-t border-amber-100"></div>
+
+              <div id="vst-vehicle-checks" class="max-h-36 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5"></div>
+
+              <!-- Optional Shared Carrier Display Name when combining multiple routes of 1 carrier -->
+              <div id="vst-group-name-wrap" class="hidden pt-2 border-t border-amber-100 flex flex-col sm:flex-row sm:items-center gap-2">
+                <label for="vst-group-name" class="text-[11px] font-extrabold text-amber-900 shrink-0">Tên nhà xe chung trên hóa đơn (tùy chọn):</label>
+                <div class="flex items-center gap-1.5 flex-1">
+                  <input type="text" id="vst-group-name" oninput="onVehGroupNameInput()" placeholder="VD: Nhà xe Hiếu (để trống = hiện đủ tên các tuyến đã chọn)" class="flex-1 px-3 py-1.5 rounded-lg border border-amber-200 bg-amber-50/40 focus:bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                  <button type="button" onclick="clearVehGroupName()" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 text-[11px] font-bold shrink-0">Xóa</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Date Range & Quick Ranges -->
+            <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-[11px] font-bold text-slate-500 mb-1">Từ ngày</label>
                 <input type="date" id="vst-from" onchange="onDateRangeChange('vst', 'from')" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white" />
@@ -2577,8 +2621,8 @@
               <button type="button" data-vstr="last_month" onclick="setVehStatementQuickRange('last_month')" class="vst-qr-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700">Tháng trước</button>
               <button type="button" data-vstr="unpaid" onclick="setVehStatementQuickRange('unpaid')" class="vst-qr-btn px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700">Tất cả đơn chưa trả xe</button>
               <span class="mx-1 text-slate-300">|</span>
-              <button type="button" onclick="toggleAllVehStatementOrders(true)" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold">Chọn hết</button>
-              <button type="button" onclick="toggleAllVehStatementOrders(false)" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold">Bỏ chọn</button>
+              <button type="button" onclick="toggleAllVehStatementOrders(true)" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold">Chọn hết đơn</button>
+              <button type="button" onclick="toggleAllVehStatementOrders(false)" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold">Bỏ chọn đơn</button>
             </div>
 
             <div id="vst-order-checks" class="max-h-36 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
@@ -2586,14 +2630,23 @@
             <div class="bg-white rounded-xl border border-amber-200/80 p-3 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-[11px] font-extrabold text-amber-900 uppercase">Chọn chi tiết các mục in / xuất kèm theo:</span>
-                <div class="flex items-center gap-1">
+                <div class="flex flex-wrap items-center gap-1">
                   <button type="button" onclick="applyPrintPreset('vst', 'full')" class="px-2 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold">Đầy đủ</button>
                   <button type="button" onclick="applyPrintPreset('vst', 'compact')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">Gửi nhanh</button>
+                  <button type="button" onclick="applyPrintPreset('vst', 'summary_only')" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-bold">Chỉ gộp theo tuyến</button>
                 </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-xs font-bold text-slate-700">
                 <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:border-amber-300">
                   <span class="flex items-center gap-1.5"><input type="checkbox" id="vst-opt-include-self" onchange="onVehStatementFilterChange()" class="rounded text-amber-600" /><span>Đơn xe nhà / tự trả / 0đ</span></span>
+                </label>
+                <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:border-amber-300">
+                  <span class="flex items-center gap-1.5"><input type="checkbox" id="vst-opt-veh-summary" checked onchange="onPrintOptionChange('vst')" class="rounded text-amber-600" /><span>Bảng tổng hợp từng tuyến/xe</span></span>
+                  <span id="vst-badge-veh-summary" class="text-[10px] font-extrabold text-slate-500"></span>
+                </label>
+                <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:border-amber-300">
+                  <span class="flex items-center gap-1.5"><input type="checkbox" id="vst-opt-detail" checked onchange="onPrintOptionChange('vst')" class="rounded text-amber-600" /><span>Chi tiết từng chuyến xe</span></span>
+                  <span id="vst-badge-detail" class="text-[10px] font-extrabold text-slate-500"></span>
                 </label>
                 <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:border-amber-300">
                   <span class="flex items-center gap-1.5"><input type="checkbox" id="vst-opt-status" checked onchange="onPrintOptionChange('vst')" class="rounded text-amber-600" /><span>Cột trạng thái trả cước</span></span>
@@ -2612,16 +2665,21 @@
                   <span class="flex items-center gap-1.5"><input type="checkbox" id="vst-opt-sig" checked onchange="onPrintOptionChange('vst')" class="rounded text-amber-600" /><span>Khung ký xác nhận</span></span>
                 </label>
               </div>
+              <div class="flex flex-wrap items-center justify-end gap-1.5 pt-1 border-t border-slate-100">
+                <button type="button" id="btn-vst-pay-selected" onclick="openVehPayFromStatement()" class="hidden px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-sm flex items-center gap-1">
+                  <i data-lucide="banknote" class="w-3.5 h-3.5"></i> <span id="vst-pay-selected-label">Trả tiền cước các tuyến đang chọn</span>
+                </button>
+              </div>
             </div>
 
             <div class="pt-1 space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <label for="vst-custom-note" class="text-[11px] font-extrabold text-slate-600 uppercase flex items-center gap-1">
-                  <i data-lucide="sticky-note" class="w-3.5 h-3.5 text-amber-600"></i> Ghi chú cuối bảng kê (tùy chọn — hiện ở dưới cùng khi in / tải PDF / Zalo)
+                  <i data-lucide="sticky-note" class="w-3.5 h-3.5 text-amber-600"></i> Ghi chú cuối hóa đơn (tùy chọn — hiện ở dưới cùng khi in / tải PDF / Zalo)
                 </label>
                 <button type="button" onclick="clearDocNote('vst-custom-note', 'renderVehStatementPreview')" class="text-[11px] font-bold text-slate-400 hover:text-rose-600 shrink-0">Xóa</button>
               </div>
-              <textarea id="vst-custom-note" rows="2" oninput="renderVehStatementPreview()" placeholder="VD: Đã đối chiếu đủ chuyến, kho chuyển khoản cước xe vào Chủ nhật..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 resize-y"></textarea>
+              <textarea id="vst-custom-note" rows="2" oninput="renderVehStatementPreview()" placeholder="VD: Đã đối chiếu đủ chuyến các tuyến, kho chuyển khoản cước xe vào Chủ nhật..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 resize-y"></textarea>
             </div>
           </div>
         </div>
@@ -2632,7 +2690,7 @@
       <div class="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-end gap-2 shrink-0 no-print safe-pb">
         <button onclick="closeModal('modal-veh-statement')" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">Đóng</button>
         <button onclick="copyVehStatementZalo()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center gap-1.5">
-          <i data-lucide="copy" class="w-4 h-4"></i> Chép gửi Zalo Nhà Xe
+          <i data-lucide="copy" class="w-4 h-4"></i> Chép gửi Zalo
         </button>
         <button id="btn-img-veh" onclick="exportCleanImage('veh-statement-print', 'btn-img-veh')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center gap-1.5">
           <i data-lucide="image" class="w-4 h-4"></i> Xuất Ảnh
@@ -3518,12 +3576,15 @@
       clearModule: 'harvest',
       clearMode: 'range',
       vehPayKey: '',
+      vehPayKeys: [],
       vehPayName: '',
       vehPayMode: 'thu_gop',
       vehPaySelectedOrderIds: [],
       vehHistoryKey: '',
       vehHistoryName: '',
       vstVehicleKey: '',
+      vstSelectedVehKeys: [],
+      vstGroupNameManual: false,
       vstSelectedOrderIds: [],
       vstOnlyUnpaid: false,
       ssumSelectedOrderIds: [],
@@ -3929,9 +3990,17 @@
         return `HoaDon_${sanitizeFilenamePart(cName)}_${today}`;
       }
       if (elId === 'veh-statement-print') {
-        const vKey = document.getElementById('vst-vehicle')?.value || '';
-        const vName = getCanonicalVehicleName(vKey === '__none__' ? '' : vKey);
-        return `BangKeXe_${sanitizeFilenamePart(vName)}_${today}`;
+        const keys = Array.isArray(state.vstSelectedVehKeys) ? state.vstSelectedVehKeys : [];
+        const customGroup = (document.getElementById('vst-group-name')?.value || '').trim();
+        if (customGroup && keys.length > 1) {
+          return `HoaDonXe_${sanitizeFilenamePart(customGroup)}_${today}`;
+        }
+        if (keys.length === 1) {
+          const vKey = keys[0];
+          const vName = getCanonicalVehicleName(vKey === '__none__' ? '' : vKey);
+          return `HoaDonXe_${sanitizeFilenamePart(vName)}_${today}`;
+        }
+        return `HoaDonXe_${keys.length || 0}Tuyen_${today}`;
       }
       if (elId === 'sales-summary-print') {
         const f = document.getElementById('ssum-from')?.value || '';
@@ -4102,7 +4171,7 @@
       inv: ['inv-opt-detail', 'inv-opt-pack-veh', 'inv-opt-order-note', 'inv-opt-group-prod', 'inv-opt-payments', 'inv-opt-debt', 'inv-opt-words', 'inv-opt-bank', 'inv-opt-sig'],
       ssum: ['ssum-opt-kpi', 'ssum-opt-detail', 'ssum-opt-order-meta', 'ssum-opt-referrers', 'ssum-opt-prods', 'ssum-opt-vehicles', 'ssum-opt-cashflow', 'ssum-opt-summary', 'ssum-opt-sig'],
       hsum: ['hsum-opt-kpi', 'hsum-opt-detail', 'hsum-opt-tare-detail', 'hsum-opt-slip-note', 'hsum-opt-ponds', 'hsum-opt-workers', 'hsum-opt-debtlogs', 'hsum-opt-summary', 'hsum-opt-sig'],
-      vst: ['vst-opt-status', 'vst-opt-order-note', 'vst-opt-payments', 'vst-opt-debt', 'vst-opt-sig'],
+      vst: ['vst-opt-veh-summary', 'vst-opt-detail', 'vst-opt-status', 'vst-opt-order-note', 'vst-opt-payments', 'vst-opt-debt', 'vst-opt-sig'],
       rec: ['rec-opt-tare', 'rec-opt-balance', 'rec-opt-words', 'rec-opt-sig'],
       wst: ['wst-opt-kpi', 'wst-opt-slips', 'wst-opt-tare', 'wst-opt-slip-note', 'wst-opt-ponds', 'wst-opt-debtlogs', 'wst-opt-summary', 'wst-opt-sig']
     };
@@ -4124,8 +4193,9 @@
         summary_only: { 'hsum-opt-kpi': true, 'hsum-opt-detail': false, 'hsum-opt-tare-detail': false, 'hsum-opt-slip-note': false, 'hsum-opt-ponds': true, 'hsum-opt-workers': true, 'hsum-opt-debtlogs': true, 'hsum-opt-summary': true, 'hsum-opt-sig': true }
       },
       vst: {
-        full: { 'vst-opt-status': true, 'vst-opt-order-note': true, 'vst-opt-payments': true, 'vst-opt-debt': true, 'vst-opt-sig': true },
-        compact: { 'vst-opt-status': false, 'vst-opt-order-note': false, 'vst-opt-payments': false, 'vst-opt-debt': true, 'vst-opt-sig': false }
+        full: { 'vst-opt-veh-summary': true, 'vst-opt-detail': true, 'vst-opt-status': true, 'vst-opt-order-note': true, 'vst-opt-payments': true, 'vst-opt-debt': true, 'vst-opt-sig': true },
+        compact: { 'vst-opt-veh-summary': true, 'vst-opt-detail': true, 'vst-opt-status': false, 'vst-opt-order-note': false, 'vst-opt-payments': false, 'vst-opt-debt': true, 'vst-opt-sig': false },
+        summary_only: { 'vst-opt-veh-summary': true, 'vst-opt-detail': false, 'vst-opt-status': false, 'vst-opt-order-note': false, 'vst-opt-payments': true, 'vst-opt-debt': true, 'vst-opt-sig': true }
       },
       rec: {
         full: { 'rec-opt-tare': true, 'rec-opt-balance': true, 'rec-opt-words': true, 'rec-opt-sig': true },
@@ -5677,10 +5747,12 @@
         }
       }
       const vehPayModal = document.getElementById('modal-veh-pay');
-      if (vehPayModal && !vehPayModal.classList.contains('hidden') && state.vehPayKey) {
+      if (vehPayModal && !vehPayModal.classList.contains('hidden') && (state.vehPayKeys?.length > 0 || state.vehPayKey)) {
         if (!actionLocks.has('confirm_veh_pay')) {
-          if (getVehicleDebtStats(state.vehPayKey).totalDebt <= 0) {
+          const vpKeys = state.vehPayKeys?.length > 0 ? state.vehPayKeys : [state.vehPayKey];
+          if (getMultiVehicleDebtStats(vpKeys).totalDebt <= 0) {
             state.vehPayKey = '';
+            state.vehPayKeys = [];
             closeModal('modal-veh-pay');
             showToast('Nhà xe này đã được trả đủ cước trên thiết bị khác!', 'info');
           } else {
@@ -5717,15 +5789,11 @@
       }
       const vstModal = document.getElementById('modal-veh-statement');
       if (vstModal && !vstModal.classList.contains('hidden') && !isTypingIn(vstModal)) {
-        const vstSel = document.getElementById('vst-vehicle');
-        if (vstSel) {
-          const carriers = getAllCarrierKeysAndNames();
-          const prevKey = state.vstVehicleKey || vstSel.value;
-          vstSel.innerHTML = carriers.map(c => `<option value="${escapeHtml(c.key)}">${escapeHtml(c.name)}</option>`).join('');
-          if (carriers.some(c => c.key === prevKey)) vstSel.value = prevKey;
-          else if (carriers.length > 0) vstSel.value = carriers[0].key;
-          state.vstVehicleKey = vstSel.value;
-        }
+        const carriers = getAllCarrierKeysAndNames();
+        const validSet = new Set(carriers.map(c => c.key));
+        state.vstSelectedVehKeys = (state.vstSelectedVehKeys || []).filter(k => validSet.has(k));
+        state.vstVehicleKey = state.vstSelectedVehKeys[0] || '';
+        renderVehStatementCarrierChecks();
         renderVehStatementChecks();
         renderVehStatementPreview();
       }
@@ -8674,7 +8742,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v42_prod',
+        version: 'v43_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -13777,8 +13845,14 @@
             if (vpNow) vpNow.vehicleName = name;
           }
           if (state.vehPayKey === oldKey) { state.vehPayKey = newKey; state.vehPayName = name; }
+          if (Array.isArray(state.vehPayKeys) && state.vehPayKeys.includes(oldKey)) {
+            state.vehPayKeys = Array.from(new Set(state.vehPayKeys.map(k => (k === oldKey ? newKey : k))));
+          }
           if (state.vehHistoryKey === oldKey) { state.vehHistoryKey = newKey; state.vehHistoryName = name; }
           if (state.vstVehicleKey === oldKey) { state.vstVehicleKey = newKey; }
+          if (Array.isArray(state.vstSelectedVehKeys) && state.vstSelectedVehKeys.includes(oldKey)) {
+            state.vstSelectedVehKeys = Array.from(new Set(state.vstSelectedVehKeys.map(k => (k === oldKey ? newKey : k))));
+          }
           markCollectionDirty('vehicles');
           if (useLocalFallback) saveLocalStore();
           refreshAllUI();
@@ -13830,32 +13904,131 @@
       });
     };
 
-    // ==================== SỔ CÔNG NỢ, TRẢ TIỀN & BẢNG KÊ NHÀ XE ====================
-    window.openVehPayModal = function(vehKey) {
-      const key = vehKey === '__none__' ? '__none__' : normalizeVehicleKey(vehKey);
-      const vName = getCanonicalVehicleName(key === '__none__' ? '' : key);
-      const st = getVehicleDebtStats(key);
+    // ==================== SỔ CÔNG NỢ, TRẢ TIỀN & HÓA ĐƠN NHÀ XE (HỖ TRỢ GỘP NHIỀU TUYẾN CÙNG 1 NHÀ XE) ====================
+    function getMultiVehicleDebtStats(vehKeys) {
+      const keys = Array.from(new Set((Array.isArray(vehKeys) ? vehKeys : [vehKeys]).filter(Boolean)));
+      const keySet = new Set(keys);
+      const unpaidOrders = state.salesOrders
+        .filter(o => keySet.has(normalizeVehicleKey(o.vehicleName)) && getOrderCarrierRemain(o) > 0)
+        .sort(cmpDateAsc);
+      const totalDebt = unpaidOrders.reduce((s, o) => s + getOrderCarrierRemain(o), 0);
+      const totalKgUnpaid = roundKg(unpaidOrders.reduce((s, o) => s + (Number(o.totalKg) || 0), 0));
+      const totalBagsUnpaid = unpaidOrders.reduce((s, o) => s + getOrderTotalBags(o), 0);
+      return { keys, unpaidOrders, totalDebt, totalKgUnpaid, totalBagsUnpaid };
+    }
+
+    // Tự động nhận diện nhóm các tuyến cùng 1 nhà xe (VD: "Xe Hiếu Cần Thơ", "Xe Hiếu Chợ", "Xe Hiếu Cty" -> nhóm "Xe Hiếu")
+    function detectCarrierGroups(carriers) {
+      const genericPrefixes = new Set(['xe nha', 'xe tai', 'xe cho', 'xe khach', 'xe giao', 'tu giao', 'chanh xe']);
+      const prefixMap = new Map();
+
+      for (const c of carriers) {
+        if (c.key === '__none__') continue;
+        const cleanName = String(c.name || '').trim().replace(/\s+/g, ' ');
+        const words = cleanName.split(' ').filter(Boolean);
+        if (words.length >= 2) {
+          const rawPrefix = words.slice(0, 2).join(' ');
+          const normPrefix = normalizeVN(rawPrefix);
+          if (normPrefix && !genericPrefixes.has(normPrefix)) {
+            if (!prefixMap.has(normPrefix)) {
+              prefixMap.set(normPrefix, { id: 'pfx_' + normPrefix, label: rawPrefix, keys: [], reason: 'prefix' });
+            }
+            const g = prefixMap.get(normPrefix);
+            if (!g.keys.includes(c.key)) g.keys.push(c.key);
+          }
+        }
+      }
+
+      const groups = [];
+      const seenSets = new Set();
+      for (const g of prefixMap.values()) {
+        if (g.keys.length >= 2) {
+          const sig = [...g.keys].sort().join('|');
+          seenSets.add(sig);
+          groups.push(g);
+        }
+      }
+
+      const phoneMap = new Map();
+      for (const c of carriers) {
+        if (c.key === '__none__') continue;
+        const vehObj = state.vehicles.find(v => normalizeVehicleKey(v.name) === c.key);
+        const digits = String(vehObj?.driverPhone || '').replace(/\D+/g, '');
+        if (digits.length >= 8) {
+          if (!phoneMap.has(digits)) {
+            phoneMap.set(digits, { id: 'tel_' + digits, label: `SĐT ${vehObj.driverPhone.trim()}`, keys: [], reason: 'phone' });
+          }
+          const g = phoneMap.get(digits);
+          if (!g.keys.includes(c.key)) g.keys.push(c.key);
+        }
+      }
+      for (const g of phoneMap.values()) {
+        if (g.keys.length >= 2) {
+          const sig = [...g.keys].sort().join('|');
+          if (!seenSets.has(sig)) {
+            seenSets.add(sig);
+            groups.push(g);
+          }
+        }
+      }
+      return groups;
+    }
+
+    // Tự suy tên nhà xe chung ngắn gọn nếu tất cả tuyến đang chọn cùng tiền tố tên (VD: Xe Hiếu Cần Thơ + Xe Hiếu Chợ -> "Xe Hiếu")
+    function inferCommonCarrierName(vehKeys) {
+      if (!Array.isArray(vehKeys) || vehKeys.length < 2) return '';
+      const names = vehKeys
+        .filter(k => k !== '__none__')
+        .map(k => getCanonicalVehicleName(k).trim().replace(/\s+/g, ' '))
+        .filter(Boolean);
+      if (names.length < 2 || names.length !== vehKeys.length) return '';
+
+      const wordLists = names.map(n => n.split(' '));
+      const minLen = Math.min(...wordLists.map(w => w.length));
+      const common = [];
+      for (let i = 0; i < minLen; i++) {
+        const refNorm = normalizeVN(wordLists[0][i]);
+        if (wordLists.every(w => normalizeVN(w[i]) === refNorm)) {
+          common.push(wordLists[0][i]);
+        } else {
+          break;
+        }
+      }
+      const genericOnly = new Set(['xe', 'nha xe', 'chanh', 'chanh xe', 'xe tai', 'xe khach', 'xe cho', 'xe nha']);
+      const candidate = common.join(' ').trim();
+      if (candidate && common.length >= 2 && !genericOnly.has(normalizeVN(candidate))) {
+        return candidate;
+      }
+      return '';
+    }
+
+    window.openVehPayModal = function(vehKeyOrKeys, customTitle = '') {
+      const rawKeys = Array.isArray(vehKeyOrKeys) ? vehKeyOrKeys : [vehKeyOrKeys];
+      const keys = Array.from(new Set(rawKeys.filter(Boolean).map(k => (k === '__none__' ? '__none__' : normalizeVehicleKey(k)))));
+      if (keys.length === 0) return;
+
+      const st = getMultiVehicleDebtStats(keys);
+      const isMulti = keys.length > 1;
+      const autoLabel = isMulti
+        ? (customTitle || inferCommonCarrierName(keys) || `${keys.length} tuyến xe`)
+        : getCanonicalVehicleName(keys[0] === '__none__' ? '' : keys[0]);
+
       if (st.totalDebt <= 0) {
-        showToast(`Nhà xe "${vName}" hiện không còn nợ cước vận chuyển!`, 'info');
+        showToast(`${isMulti ? `Các tuyến "${autoLabel}"` : `Nhà xe "${autoLabel}"`} hiện không còn nợ cước vận chuyển!`, 'info');
         return;
       }
 
-      state.vehPayKey = key;
-      state.vehPayName = vName;
+      state.vehPayKeys = keys;
+      state.vehPayKey = keys[0];
+      state.vehPayName = autoLabel;
       state.vehPaySelectedOrderIds = st.unpaidOrders.map(o => o.id);
 
-      document.getElementById('vp-title').textContent = `Trả Tiền Xe • ${vName}`;
+      document.getElementById('vp-title').textContent = isMulti ? `Trả Tiền Gộp • ${autoLabel} (${keys.length} tuyến)` : `Trả Tiền Xe • ${autoLabel}`;
       document.getElementById('vp-sub').textContent = `Tổng nợ cước: ${fmtMoney(st.totalDebt)} (${st.unpaidOrders.length} đơn • ${st.totalBagsUnpaid} bọc / ${fmtKg(st.totalKgUnpaid)} kg)`;
       document.getElementById('vp-date').value = getDateStr(0);
       document.getElementById('vp-method').value = 'chuyen_khoan';
       document.getElementById('vp-note').value = '';
       document.getElementById('vp-lump-amount').value = '';
-
-      const allQuick = [200000, 500000, 1000000, 2000000, 3000000, 5000000, 10000000, 20000000];
-      const quickVals = allQuick.filter(v => v < st.totalDebt).slice(-4);
-      document.getElementById('vp-lump-quick-btns').innerHTML =
-        quickVals.map(v => `<button type="button" onclick="setVehPayLump(${v})" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-xs font-bold text-amber-900">${v >= 1000000 ? `${v / 1000000} triệu` : `${v / 1000}k`}</button>`).join('') +
-        `<button type="button" onclick="setVehPayLump(${st.totalDebt})" class="px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 hover:bg-emerald-200 text-xs font-extrabold text-emerald-900">Hết nợ (${fmtMoney(st.totalDebt)})</button>`;
 
       renderVehPayOrdersChecklist();
       setVehPayMode('thu_gop');
@@ -13874,14 +14047,23 @@
       updateVehPayPreview();
     };
 
+    function getActiveVehPayKeys() {
+      if (Array.isArray(state.vehPayKeys) && state.vehPayKeys.length > 0) return state.vehPayKeys;
+      return state.vehPayKey ? [state.vehPayKey] : [];
+    }
+
     function renderVehPayOrdersChecklist() {
-      const st = getVehicleDebtStats(state.vehPayKey);
+      const keys = getActiveVehPayKeys();
+      const isMulti = keys.length > 1;
+      const st = getMultiVehicleDebtStats(keys);
       const box = document.getElementById('vp-orders-list');
       if (!box) return;
-      const liveVName = getCanonicalVehicleName(state.vehPayKey === '__none__' ? '' : state.vehPayKey);
+      const liveVName = isMulti
+        ? (state.vehPayName || inferCommonCarrierName(keys) || `${keys.length} tuyến xe`)
+        : getCanonicalVehicleName(keys[0] === '__none__' ? '' : keys[0]);
       state.vehPayName = liveVName;
       const tEl = document.getElementById('vp-title');
-      if (tEl) tEl.textContent = `Trả Tiền Xe • ${liveVName}`;
+      if (tEl) tEl.textContent = isMulti ? `Trả Tiền Gộp • ${liveVName} (${keys.length} tuyến)` : `Trả Tiền Xe • ${liveVName}`;
       const subEl = document.getElementById('vp-sub');
       if (subEl) {
         subEl.textContent = `Tổng nợ cước: ${fmtMoney(st.totalDebt)} (${st.unpaidOrders.length} đơn • ${st.totalBagsUnpaid} bọc / ${fmtKg(st.totalKgUnpaid)} kg)`;
@@ -13901,6 +14083,9 @@
         const payerTag = o.shippingPayer === 'nha'
           ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">Nhà chịu</span>'
           : '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Kho trả hộ</span>';
+        const routeTag = isMulti
+          ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">${escapeHtml(getCanonicalVehicleName(o.vehicleName))}</span>`
+          : '';
         return `
           <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${checked ? 'border-amber-400 bg-amber-50/70' : 'border-slate-200 bg-white'} cursor-pointer text-xs">
             <div class="flex items-center gap-2 min-w-0">
@@ -13908,6 +14093,7 @@
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-1">
                   <span class="font-extrabold text-slate-800">${fmtDateVN(o.date)}</span>
+                  ${routeTag}
                   <span class="font-bold text-lotus-800 truncate">• ${escapeHtml(getCustomerDisplayName(o))}</span>
                   ${payerTag}
                 </div>
@@ -13932,7 +14118,7 @@
     };
 
     window.selectVehPayOrdersByRange = function(range) {
-      const st = getVehicleDebtStats(state.vehPayKey);
+      const st = getMultiVehicleDebtStats(getActiveVehPayKeys());
       if (range === 'none') {
         state.vehPaySelectedOrderIds = [];
       } else if (range === 'all') {
@@ -13968,7 +14154,8 @@
     };
 
     function computeVehPayPlan() {
-      const st = getVehicleDebtStats(state.vehPayKey);
+      const keys = getActiveVehPayKeys();
+      const st = getMultiVehicleDebtStats(keys);
       let payAmount = 0;
       const allocations = [];
 
@@ -13997,11 +14184,12 @@
         }
       }
 
-      return { st, payAmount, allocations };
+      return { st, keys, payAmount, allocations };
     }
 
     window.updateVehPayPreview = function() {
       const plan = computeVehPayPlan();
+      const isMulti = plan.keys.length > 1;
       const isOver = plan.payAmount > plan.st.totalDebt;
       const remainAfter = Math.max(0, plan.st.totalDebt - plan.payAmount);
 
@@ -14017,9 +14205,10 @@
           prevBox.innerHTML = `<span class="text-rose-600 font-extrabold">Số tiền nhập đang vượt quá tổng nợ cước ${fmtMoney(plan.st.totalDebt)}!</span>`;
         } else {
           prevBox.innerHTML = `<div class="font-extrabold text-slate-800 mb-1">Phân bổ tự động vào các đơn cũ nhất trước:</div>` +
-            plan.allocations.map(a =>
-              `• ${fmtDateVN(a.order.date)} (${escapeHtml(getCustomerDisplayName(a.order))}): trả <b>${fmtMoney(a.amount)}</b> (${a.full ? '<span class="text-emerald-700 font-bold">Xong đơn</span>' : '<span class="text-amber-700 font-bold">Trả 1 phần</span>'})`
-            ).join('<br/>');
+            plan.allocations.map(a => {
+              const rTag = isMulti ? `[<b>${escapeHtml(getCanonicalVehicleName(a.order.vehicleName))}</b>] ` : '';
+              return `• ${fmtDateVN(a.order.date)} ${rTag}(${escapeHtml(getCustomerDisplayName(a.order))}): trả <b>${fmtMoney(a.amount)}</b> (${a.full ? '<span class="text-emerald-700 font-bold">Xong đơn</span>' : '<span class="text-amber-700 font-bold">Trả 1 phần</span>'})`;
+            }).join('<br/>');
         }
       }
 
@@ -14033,13 +14222,11 @@
     };
 
     window.confirmVehiclePayment = async function() {
-      const vKey = state.vehPayKey;
-      const vName = state.vehPayName || getCanonicalVehicleName(vKey === '__none__' ? '' : vKey);
       const shownPayText = document.getElementById('vp-sum-pay')?.textContent || '';
 
       await withActionLock('confirm_veh_pay', 'btn-confirm-veh-pay', async () => {
         const plan = computeVehPayPlan();
-        if (plan.payAmount <= 0) {
+        if (plan.payAmount <= 0 || plan.allocations.length === 0) {
           showToast('Vui lòng chọn ít nhất 1 đơn hoặc nhập số tiền trả nhà xe!', 'error');
           return;
         }
@@ -14060,22 +14247,49 @@
         const method = document.getElementById('vp-method').value;
         const note = document.getElementById('vp-note').value.trim();
         const payMode = state.vehPayMode === 'goi_dau' ? 'goi_dau' : 'thu_gop';
+        const nowTs = Date.now();
 
-        const paymentRecord = {
-          vehicleName: vKey === '__none__' ? '' : vName,
-          date,
-          amount: plan.payAmount,
-          method,
-          payMode,
-          allocations: plan.allocations.map(a => ({
-            orderId: a.orderId,
-            amount: a.amount,
-            customerName: getCustomerDisplayName(a.order),
-            orderDate: a.order.date
-          })),
-          note: note || (payMode === 'goi_dau' ? 'Trả gối đầu tiền cước xe' : `Trả cước ${plan.allocations.length} đơn`),
-          createdAt: Date.now()
-        };
+        // Tách phiếu chi chuẩn theo đúng từng tuyến/vehicleName trong cùng 1 giao dịch nguyên tử -> đồng bộ 100% sổ từng tuyến, đối chiếu & hoàn tác
+        const byRoute = new Map();
+        for (const a of plan.allocations) {
+          const rk = normalizeVehicleKey(a.order.vehicleName);
+          if (!byRoute.has(rk)) {
+            byRoute.set(rk, {
+              key: rk,
+              name: rk === '__none__' ? '' : getCanonicalVehicleName(a.order.vehicleName),
+              amount: 0,
+              allocations: []
+            });
+          }
+          const grp = byRoute.get(rk);
+          grp.amount += a.amount;
+          grp.allocations.push(a);
+        }
+
+        const isMultiRoutePaid = byRoute.size > 1;
+        const groupTag = isMultiRoutePaid ? `Trả gộp ${state.vehPayName || `${byRoute.size} tuyến`} (${fmtMoney(plan.payAmount)})` : '';
+        const paymentRecords = [];
+        let seqOffset = 0;
+        for (const grp of byRoute.values()) {
+          const defaultNote = isMultiRoutePaid
+            ? `${groupTag} — ${grp.allocations.length} đơn`
+            : (payMode === 'goi_dau' ? 'Trả gối đầu tiền cước xe' : `Trả cước ${grp.allocations.length} đơn`);
+          paymentRecords.push({
+            vehicleName: grp.name,
+            date,
+            amount: grp.amount,
+            method,
+            payMode,
+            allocations: grp.allocations.map(a => ({
+              orderId: a.orderId,
+              amount: a.amount,
+              customerName: getCustomerDisplayName(a.order),
+              orderDate: a.order.date
+            })),
+            note: note ? (isMultiRoutePaid ? `${note} (${groupTag})` : note) : defaultNote,
+            createdAt: nowTs + (seqOffset++)
+          });
+        }
 
         if (useLocalFallback) {
           for (const a of plan.allocations) {
@@ -14086,8 +14300,10 @@
               if (nextPaid >= (Number(ord.shippingFee) || 0)) ord.shippingPaidDate = date;
             }
           }
-          const pid = 'loc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
-          state.vehiclePayments.push({ id: pid, ...paymentRecord });
+          for (const rec of paymentRecords) {
+            const pid = 'loc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+            state.vehiclePayments.push({ id: pid, ...rec });
+          }
           markCollectionDirty('vehiclePayments');
           markCollectionDirty('salesOrders');
           saveLocalStore();
@@ -14109,24 +14325,33 @@
             targetOrdPatches[a.orderId] = patch;
             ops.push({ type: 'update', ref: docRef('salesOrders', a.orderId), data: patch });
           }
-          const newPayRef = doc(colRef('vehiclePayments'));
-          ops.push({ type: 'set', ref: newPayRef, data: paymentRecord });
+          const newPayEntries = [];
+          for (const rec of paymentRecords) {
+            const newPayRef = doc(colRef('vehiclePayments'));
+            ops.push({ type: 'set', ref: newPayRef, data: rec });
+            newPayEntries.push({ id: newPayRef.id, ...rec });
+          }
           await runChunkedBatch(ops);
 
           for (const [oid, patch] of Object.entries(targetOrdPatches)) {
             const ordNow = state.salesOrders.find(x => x.id === oid);
             if (ordNow) Object.assign(ordNow, patch);
           }
-          if (!state.vehiclePayments.some(x => x.id === newPayRef.id)) {
-            state.vehiclePayments.push({ id: newPayRef.id, ...paymentRecord });
+          for (const entry of newPayEntries) {
+            if (!state.vehiclePayments.some(x => x.id === entry.id)) {
+              state.vehiclePayments.push(entry);
+            }
           }
           markCollectionDirty('vehiclePayments');
           markCollectionDirty('salesOrders');
           refreshAllUI();
         }
 
+        const displayName = state.vehPayName || getCanonicalVehicleName(plan.keys[0] === '__none__' ? '' : plan.keys[0]);
         closeModal('modal-veh-pay');
-        showToast(`Đã ghi nhận trả ${fmtMoney(plan.payAmount)} cho ${vName}!`);
+        showToast(isMultiRoutePaid
+          ? `Đã trả gộp ${fmtMoney(plan.payAmount)} cho ${displayName} (${byRoute.size} tuyến — đã đồng bộ sổ từng tuyến)!`
+          : `Đã trả ${fmtMoney(plan.payAmount)} cho ${displayName}!`);
       });
     };
 
@@ -14226,28 +14451,78 @@
       });
     };
 
-    // ==================== BẢNG KÊ ĐỐI CHIẾU GỬI NHÀ XE ====================
+    // ==================== HÓA ĐƠN / BẢNG KÊ CƯỚC NHÀ XE (1 HOẶC GỘP NHIỀU TUYẾN / NHÀ XE) ====================
     window.openVehStatementModal = function(vehKey = null) {
       const carriers = getAllCarrierKeysAndNames();
-      const sel = document.getElementById('vst-vehicle');
-      if (!sel) return;
       if (carriers.length === 0) {
-        showToast('Chưa có nhà xe hoặc chuyến hàng nào để xuất bảng kê!', 'error');
+        showToast('Chưa có nhà xe hoặc chuyến hàng nào để xuất hóa đơn nhà xe!', 'error');
         return;
       }
-      sel.innerHTML = carriers.map(c => `<option value="${escapeHtml(c.key)}">${escapeHtml(c.name)}</option>`).join('');
-      const targetKey = vehKey ? (vehKey === '__none__' ? '__none__' : normalizeVehicleKey(vehKey)) : carriers[0].key;
-      if (carriers.some(c => c.key === targetKey)) sel.value = targetKey;
-      state.vstVehicleKey = sel.value;
-      const hasUnpaidForVeh = getVehicleDebtStats(state.vstVehicleKey).unpaidOrders.length > 0;
-      const autoIncludeFree = !hasUnpaidForVeh && (isOwnVehicleKey(state.vstVehicleKey) || state.salesOrders.some(o => o.status !== 'dat_hang' && normalizeVehicleKey(o.vehicleName) === state.vstVehicleKey && !isWarehouseOwesCarrier(o)));
-      document.getElementById('vst-opt-include-self').checked = autoIncludeFree;
+
+      const vehDebtMap = buildVehicleDebtMap();
+      const isFromReport = vehKey === '__from_report__';
+      state.vstGroupNameManual = false;
+
+      if (isFromReport) {
+        const repFrom = document.getElementById('srep-from')?.value || '';
+        const repTo = document.getElementById('srep-to')?.value || '';
+        document.getElementById('vst-from').value = repFrom;
+        document.getElementById('vst-to').value = repTo;
+        state.vstOnlyUnpaid = false;
+
+        const activeInRep = new Set();
+        for (const o of state.salesOrders) {
+          if (o.status === 'dat_hang') continue;
+          if (repFrom && o.date < repFrom) continue;
+          if (repTo && o.date > repTo) continue;
+          if (isWarehouseOwesCarrier(o)) activeInRep.add(normalizeVehicleKey(o.vehicleName));
+        }
+        let initKeys = carriers.map(c => c.key).filter(k => activeInRep.has(k));
+        if (initKeys.length === 0) {
+          initKeys = carriers.map(c => c.key).filter(k => (vehDebtMap.get(k)?.totalDebt || 0) > 0);
+        }
+        if (initKeys.length === 0) {
+          initKeys = carriers.map(c => c.key).filter(k => !isOwnVehicleKey(k));
+        }
+        if (initKeys.length === 0) initKeys = carriers.map(c => c.key);
+        state.vstSelectedVehKeys = initKeys;
+      } else if (vehKey) {
+        const targetKey = vehKey === '__none__' ? '__none__' : normalizeVehicleKey(vehKey);
+        state.vstSelectedVehKeys = carriers.some(c => c.key === targetKey) ? [targetKey] : [carriers[0].key];
+      } else {
+        let initKeys = carriers.map(c => c.key).filter(k => (vehDebtMap.get(k)?.totalDebt || 0) > 0);
+        if (initKeys.length === 0) {
+          initKeys = carriers.map(c => c.key).filter(k => !isOwnVehicleKey(k));
+        }
+        if (initKeys.length === 0) initKeys = carriers.map(c => c.key);
+        state.vstSelectedVehKeys = initKeys;
+      }
+      state.vstVehicleKey = state.vstSelectedVehKeys[0] || '';
+
+      const groupNameEl = document.getElementById('vst-group-name');
+      if (groupNameEl) {
+        groupNameEl.value = inferCommonCarrierName(state.vstSelectedVehKeys);
+      }
+
+      const selSet = new Set(state.vstSelectedVehKeys);
+      const hasUnpaidForSelected = state.vstSelectedVehKeys.some(k => (vehDebtMap.get(k)?.totalDebt || 0) > 0);
+      const autoIncludeFree = !hasUnpaidForSelected && (
+        state.vstSelectedVehKeys.every(k => isOwnVehicleKey(k)) ||
+        state.salesOrders.some(o => o.status !== 'dat_hang' && selSet.has(normalizeVehicleKey(o.vehicleName)) && !isWarehouseOwesCarrier(o))
+      );
+      const incSelfEl = document.getElementById('vst-opt-include-self');
+      if (incSelfEl) incSelfEl.checked = autoIncludeFree;
+
       restorePrintPrefs('vst');
       togglePrintControlsCollapse('vst', false);
       const vstNoteEl = document.getElementById('vst-custom-note');
       if (vstNoteEl) vstNoteEl.value = '';
 
-      if (hasUnpaidForVeh) {
+      if (isFromReport) {
+        updateVehStatementQuickRangeUI('custom');
+        renderVehStatementCarrierChecks();
+        onVehStatementFilterChange();
+      } else if (hasUnpaidForSelected) {
         setVehStatementQuickRange('unpaid');
       } else {
         setVehStatementQuickRange('month');
@@ -14256,8 +14531,171 @@
       refreshIcons();
     };
 
+    function getSelectedVehStatementKeys() {
+      const carriers = getAllCarrierKeysAndNames();
+      const validSet = new Set(carriers.map(c => c.key));
+      const clean = (state.vstSelectedVehKeys || []).filter(k => validSet.has(k));
+      state.vstSelectedVehKeys = clean;
+      state.vstVehicleKey = clean[0] || '';
+      return clean;
+    }
+
+    function syncVehGroupNameField(selectedKeys) {
+      const wrap = document.getElementById('vst-group-name-wrap');
+      const input = document.getElementById('vst-group-name');
+      if (wrap) wrap.classList.toggle('hidden', selectedKeys.length < 2);
+      if (input && !state.vstGroupNameManual) {
+        input.value = inferCommonCarrierName(selectedKeys);
+      }
+    }
+
+    window.onVehGroupNameInput = function() {
+      const val = (document.getElementById('vst-group-name')?.value || '').trim();
+      state.vstGroupNameManual = val.length > 0;
+      renderVehStatementPreview();
+    };
+
+    window.clearVehGroupName = function() {
+      state.vstGroupNameManual = true;
+      const el = document.getElementById('vst-group-name');
+      if (el) el.value = '';
+      renderVehStatementPreview();
+    };
+
+    function renderVehStatementCarrierChecks() {
+      const box = document.getElementById('vst-vehicle-checks');
+      const badge = document.getElementById('vst-veh-selected-badge');
+      const grpBox = document.getElementById('vst-carrier-groups');
+      if (!box) return;
+
+      const carriers = getAllCarrierKeysAndNames();
+      const selectedKeys = getSelectedVehStatementKeys();
+      const selSet = new Set(selectedKeys);
+      const vehDebtMap = buildVehicleDebtMap();
+
+      if (badge) {
+        badge.textContent = `${selectedKeys.length} / ${carriers.length} tuyến`;
+      }
+      syncVehGroupNameField(selectedKeys);
+
+      // Hiện các nút chọn nhanh Nhóm tuyến cùng 1 nhà xe (VD: Xe Hiếu gồm Cần Thơ + Chợ + Cty)
+      if (grpBox) {
+        const groups = detectCarrierGroups(carriers);
+        if (groups.length > 0) {
+          grpBox.classList.remove('hidden');
+          grpBox.innerHTML = `<span class="text-[10.5px] font-extrabold text-amber-800 uppercase">Chọn nhanh cùng nhà xe:</span>` + groups.map(g => {
+            const isExact = g.keys.length === selectedKeys.length && g.keys.every(k => selSet.has(k));
+            const grpDebt = g.keys.reduce((s, k) => s + (vehDebtMap.get(k)?.totalDebt || 0), 0);
+            const encKeys = escapeJsUri(JSON.stringify(g.keys));
+            const encLbl = escapeJsUri(g.reason === 'prefix' ? g.label : '');
+            return `
+              <button type="button" onclick="selectVehStatementGroup(decodeURIComponent('${encKeys}'), decodeURIComponent('${encLbl}'))"
+                class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold transition flex items-center gap-1 ${
+                  isExact
+                    ? 'bg-amber-600 border-amber-600 text-white shadow-sm'
+                    : 'bg-amber-50 border-amber-300 hover:bg-amber-100 text-amber-900'
+                }">
+                <span>${escapeHtml(g.label)} (${g.keys.length} tuyến)${grpDebt > 0 ? ` • ${fmtMoney(grpDebt)}` : ''}</span>
+              </button>`;
+          }).join('');
+        } else {
+          grpBox.classList.add('hidden');
+        }
+      }
+
+      if (carriers.length === 0) {
+        box.innerHTML = `<p class="col-span-full text-xs text-slate-400 py-1.5">Chưa có nhà xe nào.</p>`;
+        return;
+      }
+
+      box.innerHTML = carriers.map(c => {
+        const checked = selSet.has(c.key);
+        const debt = vehDebtMap.get(c.key)?.totalDebt || 0;
+        const isOwn = isOwnVehicleKey(c.key);
+        const encKey = escapeJsUri(c.key);
+        const rightTag = debt > 0
+          ? `<span class="text-[11px] font-black text-rose-600 shrink-0">${fmtMoney(debt)}</span>`
+          : (isOwn
+              ? `<span class="text-[10.5px] font-extrabold text-emerald-700 shrink-0">Xe nhà</span>`
+              : `<span class="text-[11px] font-bold text-slate-400 shrink-0">0đ</span>`);
+        return `
+          <label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border ${checked ? 'border-amber-500 bg-amber-50/80 shadow-xs' : 'border-slate-200 bg-slate-50/50 hover:bg-slate-50'} cursor-pointer text-xs transition">
+            <span class="flex items-center gap-2 min-w-0">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleVehStatementCarrier(decodeURIComponent('${encKey}'))" class="rounded text-amber-600 shrink-0" />
+              <span class="font-extrabold text-slate-800 truncate">${escapeHtml(c.name)}</span>
+            </span>
+            ${rightTag}
+          </label>`;
+      }).join('');
+    }
+
+    window.selectVehStatementGroup = function(keysJson, groupLabel = '') {
+      try {
+        const keys = JSON.parse(keysJson);
+        if (!Array.isArray(keys) || keys.length === 0) return;
+        state.vstSelectedVehKeys = keys;
+        state.vstVehicleKey = keys[0] || '';
+        state.vstGroupNameManual = false;
+        const el = document.getElementById('vst-group-name');
+        if (el) el.value = groupLabel || inferCommonCarrierName(keys);
+        renderVehStatementCarrierChecks();
+        onVehStatementFilterChange();
+      } catch (e) {
+        console.error('selectVehStatementGroup error:', e);
+      }
+    };
+
+    window.toggleVehStatementCarrier = function(vehKey) {
+      const curKeys = getSelectedVehStatementKeys();
+      const exists = curKeys.includes(vehKey);
+      if (exists) {
+        state.vstSelectedVehKeys = curKeys.filter(k => k !== vehKey);
+        const candIdsAfter = new Set(getVehStatementCandidates().map(o => o.id));
+        state.vstSelectedOrderIds = state.vstSelectedOrderIds.filter(id => candIdsAfter.has(id));
+      } else {
+        state.vstSelectedVehKeys = [...curKeys, vehKey];
+        const allCands = getVehStatementCandidates();
+        const addIds = allCands
+          .filter(o => normalizeVehicleKey(o.vehicleName) === vehKey)
+          .map(o => o.id);
+        state.vstSelectedOrderIds = Array.from(new Set([...state.vstSelectedOrderIds, ...addIds]));
+      }
+      state.vstVehicleKey = state.vstSelectedVehKeys[0] || '';
+      renderVehStatementCarrierChecks();
+      renderVehStatementChecks();
+      renderVehStatementPreview();
+    };
+
+    window.toggleAllVehStatementCarriers = function(mode) {
+      const carriers = getAllCarrierKeysAndNames();
+      const vehDebtMap = buildVehicleDebtMap();
+      state.vstGroupNameManual = false;
+      if (mode === 'all') {
+        state.vstSelectedVehKeys = carriers.map(c => c.key);
+      } else if (mode === 'debt') {
+        state.vstSelectedVehKeys = carriers.map(c => c.key).filter(k => (vehDebtMap.get(k)?.totalDebt || 0) > 0);
+        if (state.vstSelectedVehKeys.length === 0) {
+          showToast('Hiện không có nhà xe nào đang còn nợ cước!', 'info');
+        }
+      } else {
+        state.vstSelectedVehKeys = [];
+      }
+      state.vstVehicleKey = state.vstSelectedVehKeys[0] || '';
+      renderVehStatementCarrierChecks();
+      onVehStatementFilterChange();
+    };
+
+    window.openVehPayFromStatement = function() {
+      const keys = getSelectedVehStatementKeys();
+      if (keys.length === 0) return;
+      const customGroup = (document.getElementById('vst-group-name')?.value || '').trim();
+      openVehPayModal(keys, customGroup);
+    };
+
     function getVehStatementCandidates() {
-      const vKey = document.getElementById('vst-vehicle')?.value || '';
+      const selectedVehKeys = getSelectedVehStatementKeys();
+      if (selectedVehKeys.length === 0) return [];
+      const selVehSet = new Set(selectedVehKeys);
       const from = document.getElementById('vst-from')?.value || '';
       const to = document.getElementById('vst-to')?.value || '';
       const includeSelf = document.getElementById('vst-opt-include-self')?.checked;
@@ -14265,7 +14703,7 @@
       return state.salesOrders
         .filter(o => {
           if (o.status === 'dat_hang') return false;
-          if (normalizeVehicleKey(o.vehicleName) !== vKey) return false;
+          if (!selVehSet.has(normalizeVehicleKey(o.vehicleName))) return false;
           if (!includeSelf && !isWarehouseOwesCarrier(o)) return false;
           if (state.vstOnlyUnpaid && getOrderCarrierRemain(o) <= 0) return false;
           if (from && o.date < from) return false;
@@ -14313,6 +14751,7 @@
         document.getElementById('vst-to').value = '';
       }
       updateVehStatementQuickRangeUI(range);
+      renderVehStatementCarrierChecks();
       onVehStatementFilterChange();
     };
 
@@ -14323,9 +14762,9 @@
     };
 
     window.onVehStatementFilterChange = function() {
-      state.vstVehicleKey = document.getElementById('vst-vehicle')?.value || '';
       const candidates = getVehStatementCandidates();
       state.vstSelectedOrderIds = candidates.map(o => o.id);
+      renderVehStatementCarrierChecks();
       renderVehStatementChecks();
       renderVehStatementPreview();
     };
@@ -14348,11 +14787,17 @@
     };
 
     function renderVehStatementChecks() {
+      const selectedVehKeys = getSelectedVehStatementKeys();
+      const isMulti = selectedVehKeys.length > 1;
       const candidates = getVehStatementCandidates();
       const box = document.getElementById('vst-order-checks');
       if (!box) return;
+      if (selectedVehKeys.length === 0) {
+        box.innerHTML = `<p class="col-span-full text-xs text-amber-700 font-semibold py-2">Hãy tích chọn ít nhất 1 nhà xe / tuyến xe ở khung phía trên để hiện danh sách đơn.</p>`;
+        return;
+      }
       if (candidates.length === 0) {
-        box.innerHTML = `<p class="col-span-full text-xs text-slate-400 py-2">Không có đơn giao nào của nhà xe này trong khoảng ngày đang lọc.</p>`;
+        box.innerHTML = `<p class="col-span-full text-xs text-slate-400 py-2">Không có đơn giao nào của ${isMulti ? `${selectedVehKeys.length} tuyến đã chọn` : 'nhà xe này'} trong khoảng ngày đang lọc.</p>`;
         return;
       }
       box.innerHTML = candidates.map(o => {
@@ -14362,10 +14807,12 @@
         const isOwnShip = o.shippingPayer === 'xe_nha' || ((Number(o.shippingFee) || 0) <= 0 && isOwnVehicleKey(o.vehicleName));
         const rem = getOrderCarrierRemain(o);
         const badgeTxt = owes ? fmtMoney(o.shippingFee) : (isOwnShip ? 'Xe nhà (0đ)' : (isSelfPaid ? 'Tự trả' : '0đ (Miễn)'));
+        const vTag = isMulti ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold shrink-0">${escapeHtml(getCanonicalVehicleName(o.vehicleName))}</span>` : '';
         return `
           <label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border ${checked ? 'border-amber-400 bg-amber-50/70' : 'border-slate-200 bg-white'} cursor-pointer text-xs">
-            <div class="flex items-center gap-2 min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0">
               <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleVehStatementOrder('${o.id}')" class="rounded text-amber-600 shrink-0" />
+              ${vTag}
               <span class="font-bold text-slate-800 truncate">${fmtDateVN(o.date)} • ${escapeHtml(getCustomerDisplayName(o))} (${fmtKg(o.totalKg)}kg)</span>
             </div>
             <span class="font-extrabold ${!owes ? 'text-slate-400' : (rem <= 0 ? 'text-emerald-700' : 'text-rose-600')} shrink-0">${badgeTxt}</span>
@@ -14373,10 +14820,162 @@
       }).join('');
     }
 
+    // Bộ tính toán kế toán dùng chung cho Bản In / PDF / Ảnh và Sao chép Zalo (đảm bảo khớp từng đồng 100%)
+    function computeVehStatementData(selected, selectedVehKeys, fromDate, toDate, showDebt) {
+      const selVehSet = new Set(selectedVehKeys);
+      const isMulti = selectedVehKeys.length > 1;
+      const vehDebtMap = buildVehicleDebtMap();
+
+      const dates = selected.map(o => o.date).filter(Boolean).sort();
+      const minDate = dates[0] || fromDate || getDateStr(0);
+      const maxDate = dates[dates.length - 1] || toDate || minDate;
+      const periodText = dates.length > 0
+        ? (minDate === maxDate
+            ? `Ngày ${fmtDateVN(minDate)}`
+            : `Từ ${fmtDateVN(minDate)} đến ${fmtDateVN(maxDate)} (${selected.length} đơn)`)
+        : (fromDate && toDate
+            ? (fromDate === toDate ? `Ngày ${fmtDateVN(fromDate)}` : `Từ ${fmtDateVN(fromDate)} đến ${fmtDateVN(toDate)}`)
+            : 'Tất cả thời gian');
+
+      const vpFrom = fromDate || (dates[0] || '');
+      const vpTo = toDate || '';
+      const vehPaysInPeriod = state.vehiclePayments
+        .filter(vp => {
+          if (!selVehSet.has(normalizeVehicleKey(vp.vehicleName))) return false;
+          if (vpFrom && (vp.date || '') < vpFrom) return false;
+          if (vpTo && (vp.date || '') > vpTo) return false;
+          return true;
+        })
+        .slice()
+        .sort(cmpDateAsc);
+      const vehPaysSum = vehPaysInPeriod.reduce((s, vp) => s + Math.round(Number(vp.amount) || 0), 0);
+
+      const carrierMap = new Map();
+      for (const k of selectedVehKeys) {
+        const name = getCanonicalVehicleName(k === '__none__' ? '' : k);
+        const vehObj = state.vehicles.find(v => normalizeVehicleKey(v.name) === k) || null;
+        const allDebt = vehDebtMap.get(k)?.totalDebt || 0;
+        const rateSummary = vehObj?.isOwnVehicle
+          ? 'Xe nhà (0đ)'
+          : ((Number(vehObj?.defaultRatePerKg) || 0) > 0
+              ? `${fmtMoney(vehObj.defaultRatePerKg)}/kg`
+              : ((Number(vehObj?.defaultFlatFee) || 0) > 0 ? `Trọn gói ${fmtMoney(vehObj.defaultFlatFee)}` : ''));
+        carrierMap.set(k, {
+          key: k,
+          name,
+          phone: (vehObj?.driverPhone || '').trim(),
+          rateSummary,
+          isOwn: isOwnVehicleKey(k),
+          orders: [],
+          bags: 0,
+          kg: 0,
+          payable: 0,
+          paidSel: 0,
+          selUnpaid: 0,
+          selfPaid: 0,
+          allDebt,
+          otherDebt: allDebt,
+          paysInPeriodCount: 0,
+          paysInPeriodSum: 0
+        });
+      }
+
+      let totalBags = 0, totalKg = 0, totalPayable = 0, totalPaidSel = 0, totalSelfPaid = 0;
+      for (const o of selected) {
+        const k = normalizeVehicleKey(o.vehicleName);
+        if (!carrierMap.has(k)) continue;
+        const c = carrierMap.get(k);
+        const oBags = getOrderTotalBags(o);
+        const oKg = roundKg(o.totalKg || 0);
+        const owes = isWarehouseOwesCarrier(o);
+        const isSelfPaid = o.shippingPayer === 'khach_tu_tra';
+        const fee = Math.round(Number(o.shippingFee) || 0);
+        const paid = owes ? Math.min(fee, Math.max(0, Math.round(Number(o.shippingPaidAmount) || 0))) : 0;
+
+        c.orders.push(o);
+        c.bags += oBags;
+        c.kg = roundKg(c.kg + oKg);
+        totalBags += oBags;
+        totalKg = roundKg(totalKg + oKg);
+
+        if (owes) {
+          c.payable += fee;
+          c.paidSel += paid;
+          totalPayable += fee;
+          totalPaidSel += paid;
+        } else if (isSelfPaid) {
+          c.selfPaid += fee;
+          totalSelfPaid += fee;
+        }
+      }
+
+      for (const vp of vehPaysInPeriod) {
+        const k = normalizeVehicleKey(vp.vehicleName);
+        const c = carrierMap.get(k);
+        if (c) {
+          c.paysInPeriodCount++;
+          c.paysInPeriodSum += Math.round(Number(vp.amount) || 0);
+        }
+      }
+
+      let totalDebtSelectedVehs = 0;
+      let otherVehDebt = 0;
+      const carrierListAll = [];
+      for (const c of carrierMap.values()) {
+        c.selUnpaid = Math.max(0, c.payable - c.paidSel);
+        // Bất biến kế toán: c.selUnpaid + c.otherDebt === c.allDebt (luôn >= 0, khớp 100%)
+        c.otherDebt = Math.max(0, c.allDebt - c.selUnpaid);
+        const hasActivity = c.orders.length > 0 || (showDebt && c.allDebt > 0) || !isMulti;
+        if (hasActivity) {
+          carrierListAll.push(c);
+          totalDebtSelectedVehs += c.allDebt;
+          otherVehDebt += c.otherDebt;
+        }
+      }
+
+      const selUnpaid = Math.max(0, totalPayable - totalPaidSel);
+      const grandAmt = showDebt ? totalDebtSelectedVehs : selUnpaid;
+
+      const uniquePhones = [];
+      const seenPhoneDigits = new Set();
+      for (const c of carrierListAll) {
+        if (!c.phone) continue;
+        const dg = c.phone.replace(/\D+/g, '') || c.phone;
+        if (!seenPhoneDigits.has(dg)) {
+          seenPhoneDigits.add(dg);
+          uniquePhones.push(c.phone);
+        }
+      }
+
+      const customGroupName = (document.getElementById('vst-group-name')?.value || '').trim();
+      const groupedOrders = carrierListAll
+        .filter(c => c.orders.length > 0)
+        .map(c => ({ carrier: c, orders: c.orders }));
+
+      return {
+        isMulti,
+        selectedVehKeys,
+        customGroupName,
+        uniquePhones,
+        periodText,
+        carrierList: carrierListAll,
+        groupedOrders,
+        vehPaysInPeriod,
+        vehPaysSum,
+        totalBags,
+        totalKg,
+        totalPayable,
+        totalPaidSel,
+        selUnpaid,
+        totalSelfPaid,
+        otherVehDebt,
+        totalDebtSelectedVehs,
+        grandAmt
+      };
+    }
+
     function renderVehStatementPreview() {
-      const vKey = document.getElementById('vst-vehicle')?.value || '';
-      const vName = getCanonicalVehicleName(vKey === '__none__' ? '' : vKey);
-      const vehObj = state.vehicles.find(v => normalizeVehicleKey(v.name) === vKey);
+      const selectedVehKeys = getSelectedVehStatementKeys();
       const candidates = getVehStatementCandidates();
       const selected = candidates.filter(o => state.vstSelectedOrderIds.includes(o.id));
       const area = document.getElementById('veh-statement-print');
@@ -14384,119 +14983,112 @@
 
       const fromDate = document.getElementById('vst-from')?.value || '';
       const toDate = document.getElementById('vst-to')?.value || '';
-
-      if (selected.length === 0) {
-        setOptBadge('vst-badge-payments', '(0)', false);
-        area.innerHTML = `<p class="text-center text-sm text-slate-400 py-8 font-semibold">Hãy tích chọn ít nhất 1 đơn hàng ở phía trên để tạo bảng kê đối chiếu cước xe.</p>`;
-        return;
-      }
-
+      const showVehSummary = getOptChecked('vst-opt-veh-summary', true);
+      const showDetail = getOptChecked('vst-opt-detail', true);
       const showStatus = getOptChecked('vst-opt-status', true);
       const showOrderNote = getOptChecked('vst-opt-order-note', true);
       const showPayments = getOptChecked('vst-opt-payments', true);
       const showDebt = getOptChecked('vst-opt-debt', true);
       const showSig = getOptChecked('vst-opt-sig', true);
 
+      // Cập nhật nút nhanh "Trả tiền cước các tuyến đang chọn"
+      const payBtn = document.getElementById('btn-vst-pay-selected');
+      const payLbl = document.getElementById('vst-pay-selected-label');
+      const totalSelectedDebtAll = getMultiVehicleDebtStats(selectedVehKeys).totalDebt;
+      if (payBtn) {
+        if (selectedVehKeys.length > 0 && totalSelectedDebtAll > 0) {
+          payBtn.classList.remove('hidden');
+          if (payLbl) {
+            payLbl.textContent = selectedVehKeys.length > 1
+              ? `Trả tiền gộp ${selectedVehKeys.length} tuyến (${fmtMoney(totalSelectedDebtAll)})`
+              : `Trả tiền xe (${fmtMoney(totalSelectedDebtAll)})`;
+          }
+        } else {
+          payBtn.classList.add('hidden');
+        }
+      }
+
+      if (selectedVehKeys.length === 0) {
+        setOptBadge('vst-badge-veh-summary', '(0 tuyến)', false);
+        setOptBadge('vst-badge-detail', '(0 đơn)', false);
+        setOptBadge('vst-badge-payments', '(0)', false);
+        area.innerHTML = `<p class="text-center text-sm text-slate-400 py-8 font-semibold">Hãy tích chọn ít nhất 1 nhà xe / tuyến xe ở khung phía trên để xuất hóa đơn cước vận chuyển.</p>`;
+        return;
+      }
+
+      if (selected.length === 0) {
+        setOptBadge('vst-badge-veh-summary', `(${selectedVehKeys.length} tuyến)`, false);
+        setOptBadge('vst-badge-detail', '(0 đơn)', false);
+        setOptBadge('vst-badge-payments', '(0)', false);
+        area.innerHTML = `
+          <div class="text-center py-8 space-y-2.5">
+            <p class="text-sm text-slate-400 font-semibold">Chưa có đơn vận chuyển nào được chọn trong khoảng ngày này.</p>
+            ${totalSelectedDebtAll > 0 ? `<button type="button" onclick="setVehStatementQuickRange('unpaid')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm">Hiện tất cả đơn chưa trả xe (${fmtMoney(totalSelectedDebtAll)})</button>` : ''}
+          </div>`;
+        return;
+      }
+
       const cfg = state.salesConfig;
-      const dates = selected.map(o => o.date).sort();
-      const minDate = dates[0];
-      const maxDate = dates[dates.length - 1];
-      const periodText = minDate === maxDate
-        ? `Ngày ${fmtDateVN(minDate)}`
-        : `Từ ${fmtDateVN(minDate)} đến ${fmtDateVN(maxDate)} (${selected.length} đơn)`;
+      const d = computeVehStatementData(selected, selectedVehKeys, fromDate, toDate, showDebt);
 
-      const vpFrom = fromDate || minDate;
-      // Khi người dùng không khóa "Đến ngày" (VD: chế độ "Tất cả đơn chưa trả xe"), không chặn cận trên để hiện đủ các lượt đã trả xe phát sinh sau ngày giao cuối
-      const vpTo = toDate || '';
-      const vehPaysInPeriod = state.vehiclePayments
-        .filter(vp => {
-          if (normalizeVehicleKey(vp.vehicleName) !== vKey) return false;
-          if (vpFrom && (vp.date || '') < vpFrom) return false;
-          if (vpTo && (vp.date || '') > vpTo) return false;
-          return true;
-        })
-        .slice()
-        .sort(cmpDateAsc);
-      const vehPaysSum = vehPaysInPeriod.reduce((s, vp) => s + (Math.round(Number(vp.amount) || 0)), 0);
-      setOptBadge('vst-badge-payments', `(${vehPaysInPeriod.length} đợt)`, vehPaysInPeriod.length > 0);
+      setOptBadge('vst-badge-veh-summary', `(${d.carrierList.length} tuyến)`, d.carrierList.length > 0);
+      setOptBadge('vst-badge-detail', `(${selected.length} đơn)`, selected.length > 0);
+      setOptBadge('vst-badge-payments', `(${d.vehPaysInPeriod.length} đợt)`, d.vehPaysInPeriod.length > 0);
 
-      let totalBags = 0, totalKg = 0, totalPayable = 0, totalPaidSel = 0, totalSelfPaid = 0;
-      const rowsHtml = selected.map((o, idx) => {
-        totalBags += getOrderTotalBags(o);
-        totalKg = roundKg(totalKg + (Number(o.totalKg) || 0));
-        const owes = isWarehouseOwesCarrier(o);
-        const isSelfPaid = o.shippingPayer === 'khach_tu_tra';
-        const fee = Number(o.shippingFee) || 0;
-        const paid = owes ? Math.min(fee, Math.max(0, Number(o.shippingPaidAmount) || 0)) : 0;
-        if (owes) {
-          totalPayable += fee;
-          totalPaidSel += paid;
-        } else if (isSelfPaid) {
-          totalSelfPaid += fee;
-        }
-        const isOwnShip = o.shippingPayer === 'xe_nha' || (fee <= 0 && isOwnVehicleKey(o.vehicleName));
-        const rateTxt = isOwnShip
-          ? 'Xe nhà (0đ)'
-          : (fee <= 0 ? '0đ (Miễn)' : (o.shippingCalcMode === 'per_kg' ? `${fmtMoney(o.shippingRatePerKg)}/kg` : 'Trọn gói'));
-        const statusTxt = isOwnShip
-          ? 'Xe nhà tự giao (0đ)'
-          : (isSelfPaid
-              ? 'Khách tự trả'
-              : (!owes
-                  ? 'Miễn cước (0đ)'
-                  : (paid >= fee ? '<b>[Đã trả]</b>' : (paid > 0 ? `<b>Đã trả ${fmtMoney(paid)}</b>` : '<b>[Chưa trả]</b>'))));
-        return `
-          <tr>
-            <td class="font-bold whitespace-nowrap">${idx + 1}. ${fmtDateVN(o.date)}</td>
-            <td>
-              <div class="font-semibold">${escapeHtml(getCustomerDisplayName(o))}</div>
-              ${showOrderNote && String(o.note || '').trim() ? `<div style="font-size:10px;font-style:italic;">GC: ${escapeHtml(o.note)}</div>` : ''}
-            </td>
-            <td class="text-right whitespace-nowrap">${getOrderTotalBags(o)} bọc / <b>${fmtKg(o.totalKg)} kg</b></td>
-            <td class="text-right whitespace-nowrap">${rateTxt}</td>
-            <td class="text-right font-extrabold whitespace-nowrap">${owes ? fmtMoney(fee) : '0đ'}</td>
-            ${showStatus ? `<td class="text-right whitespace-nowrap" style="font-size:10.5px;">${statusTxt}</td>` : ''}
-          </tr>`;
-      }).join('');
+      const isMultiDoc = d.carrierList.length > 1;
+      const singleCarrier = !isMultiDoc ? d.carrierList[0] : null;
+      const docTitle = isMultiDoc
+        ? (d.customGroupName
+            ? 'HÓA ĐƠN / BẢNG KÊ CƯỚC VẬN CHUYỂN'
+            : `HÓA ĐƠN TỔNG HỢP CƯỚC XE (${d.carrierList.length} TUYẾN)`)
+        : 'HÓA ĐƠN / BẢNG KÊ CƯỚC VẬN CHUYỂN';
 
-      const debtStats = getVehicleDebtStats(vKey);
-      const selUnpaid = Math.max(0, totalPayable - totalPaidSel);
-      const otherVehDebt = Math.max(0, debtStats.totalDebt - selUnpaid);
+      let vSec = 0;
 
-      let vSec = 1;
-      const vehPaysSectionHtml = showPayments ? (() => {
+      // Mục 1 (khi xuất gộp >= 2 tuyến/xe): Bảng tổng hợp theo từng tuyến / mức cước
+      const vehSummarySectionHtml = (showVehSummary && isMultiDoc) ? (() => {
         const curSec = ++vSec;
-        if (vehPaysInPeriod.length === 0) {
-          return `
-            <div class="bw-section print-avoid-break">
-              <div class="bw-sec-title">${curSec}. Lịch sử kho đã chi trả cước cho nhà xe trong kỳ (0 đợt)</div>
-              <div class="bw-empty-note">Không có lượt chi trả cước nhà xe nào phát sinh trong khoảng ngày này.</div>
-            </div>`;
-        }
         return `
           <div class="bw-section">
-            <div class="bw-sec-title">${curSec}. Lịch sử kho đã chi trả cước cho nhà xe trong kỳ (${vehPaysInPeriod.length} đợt)</div>
+            <div class="bw-sec-title">${curSec}. Tổng hợp cước theo từng tuyến / nhà xe (${d.carrierList.length} tuyến)</div>
             <div class="overflow-x-auto">
               <table class="bw-table">
                 <thead>
                   <tr>
-                    <th style="width:105px;">Ngày trả</th>
-                    <th style="width:95px;">Hình thức</th>
-                    <th>Ghi chú phiếu chi</th>
-                    <th class="text-right" style="width:120px;">Số tiền đã trả</th>
+                    <th class="text-center" style="width:32px;">STT</th>
+                    <th>Tuyến đi / Tên xe</th>
+                    <th class="text-right">Đơn / Bọc / Ký</th>
+                    <th class="text-right">Cước bảng kê</th>
+                    <th class="text-right">Đã trả (BK)</th>
+                    ${showDebt ? '<th class="text-right">Nợ kỳ khác</th>' : ''}
+                    <th class="text-right">${showDebt ? 'Tổng còn trả' : 'Còn trả (BK)'}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  ${vehPaysInPeriod.map(vp => `
-                    <tr>
-                      <td class="font-bold whitespace-nowrap">${fmtDateVN(vp.date)}</td>
-                      <td class="whitespace-nowrap">${vp.method === 'chuyen_khoan' ? 'Chuyển khoản' : 'Tiền mặt'}</td>
-                      <td>${escapeHtml(vp.note || 'Trả cước vận chuyển')}</td>
-                      <td class="text-right font-extrabold whitespace-nowrap">- ${fmtMoney(vp.amount)}</td>
-                    </tr>`).join('')}
+                  ${d.carrierList.map((c, idx) => {
+                    const colRemain = showDebt ? c.allDebt : c.selUnpaid;
+                    const metaSub = [c.rateSummary ? `Đơn giá: ${c.rateSummary}` : '', (!d.customGroupName && c.phone) ? `SĐT: ${c.phone}` : ''].filter(Boolean).join(' • ');
+                    return `
+                      <tr>
+                        <td class="text-center font-bold">${idx + 1}</td>
+                        <td>
+                          <div class="font-extrabold">${escapeHtml(c.name)}${c.isOwn ? ' <span style="font-size:10px;font-weight:700;">(Xe nhà)</span>' : ''}</div>
+                          ${metaSub ? `<div style="font-size:10px;">${escapeHtml(metaSub)}</div>` : ''}
+                        </td>
+                        <td class="text-right whitespace-nowrap">${c.orders.length} đơn • ${c.bags}b / <b>${fmtKg(c.kg)} kg</b></td>
+                        <td class="text-right font-bold whitespace-nowrap">${fmtMoney(c.payable)}</td>
+                        <td class="text-right whitespace-nowrap">${c.paidSel > 0 ? `- ${fmtMoney(c.paidSel)}` : '0đ'}</td>
+                        ${showDebt ? `<td class="text-right whitespace-nowrap">${c.otherDebt > 0 ? `+ ${fmtMoney(c.otherDebt)}` : '0đ'}</td>` : ''}
+                        <td class="text-right font-black whitespace-nowrap">${fmtMoney(colRemain)}</td>
+                      </tr>`;
+                  }).join('')}
                   <tr class="bw-total-row">
-                    <td colspan="3" class="text-right uppercase">Tổng kho đã chi trả (${vehPaysInPeriod.length} đợt):</td>
-                    <td class="text-right whitespace-nowrap">- ${fmtMoney(vehPaysSum)}</td>
+                    <td colspan="2" class="uppercase">Tổng cộng (${d.carrierList.length} tuyến):</td>
+                    <td class="text-right whitespace-nowrap">${selected.length} đơn • ${d.totalBags}b / ${fmtKg(d.totalKg)} kg</td>
+                    <td class="text-right whitespace-nowrap">${fmtMoney(d.totalPayable)}</td>
+                    <td class="text-right whitespace-nowrap">${d.totalPaidSel > 0 ? `- ${fmtMoney(d.totalPaidSel)}` : '0đ'}</td>
+                    ${showDebt ? `<td class="text-right whitespace-nowrap">${d.otherVehDebt > 0 ? `+ ${fmtMoney(d.otherVehDebt)}` : '0đ'}</td>` : ''}
+                    <td class="text-right whitespace-nowrap">${fmtMoney(d.grandAmt)}</td>
                   </tr>
                 </tbody>
               </table>
@@ -14504,8 +15096,161 @@
           </div>`;
       })() : '';
 
-      const grandAmt = showDebt ? debtStats.totalDebt : selUnpaid;
-      const grandLbl = showDebt ? 'TỔNG CƯỚC KHO CÒN PHẢI TRẢ NHÀ XE:' : 'CƯỚC CÒN PHẢI TRẢ (RIÊNG BẢNG KÊ NÀY):';
+      // Mục 2: Chi tiết các chuyến vận chuyển (nhóm gọn từng tuyến, có dòng cộng riêng từng tuyến khi chọn >= 2 tuyến)
+      const detailSectionHtml = showDetail ? (() => {
+        const curSec = ++vSec;
+        const colSpanBeforeQty = isMultiDoc ? 3 : 2;
+        let rowIdx = 0;
+        const bodyParts = [];
+
+        for (const grp of d.groupedOrders) {
+          const c = grp.carrier;
+          for (const o of grp.orders) {
+            rowIdx++;
+            const owes = isWarehouseOwesCarrier(o);
+            const isSelfPaid = o.shippingPayer === 'khach_tu_tra';
+            const fee = Math.round(Number(o.shippingFee) || 0);
+            const paid = owes ? Math.min(fee, Math.max(0, Math.round(Number(o.shippingPaidAmount) || 0))) : 0;
+            const isOwnShip = o.shippingPayer === 'xe_nha' || (fee <= 0 && isOwnVehicleKey(o.vehicleName));
+            const rateTxt = isOwnShip
+              ? 'Xe nhà (0đ)'
+              : (fee <= 0 ? '0đ (Miễn)' : (o.shippingCalcMode === 'per_kg' ? `${fmtMoney(o.shippingRatePerKg)}/kg` : 'Trọn gói'));
+            const statusTxt = isOwnShip
+              ? 'Xe nhà tự giao (0đ)'
+              : (isSelfPaid
+                  ? 'Khách tự trả'
+                  : (!owes
+                      ? 'Miễn cước (0đ)'
+                      : (paid >= fee ? '<b>[Đã trả]</b>' : (paid > 0 ? `<b>Đã trả ${fmtMoney(paid)}</b>` : '<b>[Chưa trả]</b>'))));
+            bodyParts.push(`
+              <tr>
+                <td class="font-bold whitespace-nowrap">${rowIdx}. ${fmtDateVN(o.date)}</td>
+                ${isMultiDoc ? `<td class="font-extrabold whitespace-nowrap">${escapeHtml(c.name)}</td>` : ''}
+                <td>
+                  <div class="font-semibold">${escapeHtml(getCustomerDisplayName(o))}</div>
+                  ${showOrderNote && String(o.note || '').trim() ? `<div style="font-size:10px;font-style:italic;">GC: ${escapeHtml(o.note)}</div>` : ''}
+                </td>
+                <td class="text-right whitespace-nowrap">${getOrderTotalBags(o)} bọc / <b>${fmtKg(o.totalKg)} kg</b></td>
+                <td class="text-right whitespace-nowrap">${rateTxt}</td>
+                <td class="text-right font-extrabold whitespace-nowrap">${owes ? fmtMoney(fee) : '0đ'}</td>
+                ${showStatus ? `<td class="text-right whitespace-nowrap" style="font-size:10.5px;">${statusTxt}</td>` : ''}
+              </tr>`);
+          }
+          if (isMultiDoc && d.groupedOrders.length > 1) {
+            bodyParts.push(`
+              <tr class="bw-trip-sub">
+                <td colspan="${colSpanBeforeQty}">Cộng riêng ${escapeHtml(c.name)} (${c.orders.length} đơn):</td>
+                <td class="text-right whitespace-nowrap">${c.bags} bọc / ${fmtKg(c.kg)} kg</td>
+                <td class="text-right">—</td>
+                <td class="text-right whitespace-nowrap">${fmtMoney(c.payable)}</td>
+                ${showStatus ? `<td class="text-right whitespace-nowrap" style="font-size:10px;">Còn: <b>${fmtMoney(c.selUnpaid)}</b></td>` : ''}
+              </tr>`);
+          }
+        }
+
+        return `
+          <div class="bw-section">
+            <div class="bw-sec-title">${curSec}. Chi tiết các chuyến vận chuyển (${selected.length} đơn)</div>
+            <div class="overflow-x-auto">
+              <table class="bw-table">
+                <thead>
+                  <tr>
+                    <th>Ngày</th>
+                    ${isMultiDoc ? '<th>Tuyến / Xe</th>' : ''}
+                    <th>Khách nhận hàng</th>
+                    <th class="text-right">Bọc / Ký</th>
+                    <th class="text-right">Mức cước</th>
+                    <th class="text-right">Kho trả xe</th>
+                    ${showStatus ? '<th class="text-right">Trạng thái</th>' : ''}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${bodyParts.join('')}
+                  <tr class="bw-total-row">
+                    <td colspan="${colSpanBeforeQty}" class="uppercase">Tổng cộng (${selected.length} đơn):</td>
+                    <td class="text-right whitespace-nowrap">${d.totalBags} bọc / ${fmtKg(d.totalKg)} kg</td>
+                    <td class="text-right">—</td>
+                    <td class="text-right whitespace-nowrap">${fmtMoney(d.totalPayable)}</td>
+                    ${showStatus ? `<td class="text-right whitespace-nowrap" style="font-size:10px;">Còn: ${fmtMoney(d.selUnpaid)}</td>` : ''}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      })() : '';
+
+      const vehPaysSectionHtml = showPayments ? (() => {
+        const curSec = ++vSec;
+        if (d.vehPaysInPeriod.length === 0) {
+          return `
+            <div class="bw-section print-avoid-break">
+              <div class="bw-sec-title">${curSec}. Lịch sử kho đã chi trả cước nhà xe trong kỳ (0 đợt)</div>
+              <div class="bw-empty-note">Không có lượt chi trả cước nhà xe nào phát sinh trong khoảng ngày này.</div>
+            </div>`;
+        }
+        return `
+          <div class="bw-section">
+            <div class="bw-sec-title">${curSec}. Lịch sử kho đã chi trả cước nhà xe trong kỳ (${d.vehPaysInPeriod.length} đợt)</div>
+            <div class="overflow-x-auto">
+              <table class="bw-table">
+                <thead>
+                  <tr>
+                    <th style="width:95px;">Ngày trả</th>
+                    ${isMultiDoc ? '<th style="width:130px;">Tuyến / Xe</th>' : ''}
+                    <th style="width:92px;">Hình thức</th>
+                    <th>Ghi chú phiếu chi</th>
+                    <th class="text-right" style="width:115px;">Số tiền đã trả</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${d.vehPaysInPeriod.map(vp => `
+                    <tr>
+                      <td class="font-bold whitespace-nowrap">${fmtDateVN(vp.date)}</td>
+                      ${isMultiDoc ? `<td class="font-extrabold whitespace-nowrap">${escapeHtml(getCanonicalVehicleName(vp.vehicleName))}</td>` : ''}
+                      <td class="whitespace-nowrap">${vp.method === 'chuyen_khoan' ? 'Chuyển khoản' : 'Tiền mặt'}</td>
+                      <td>${escapeHtml(vp.note || 'Trả cước vận chuyển')}</td>
+                      <td class="text-right font-extrabold whitespace-nowrap">- ${fmtMoney(vp.amount)}</td>
+                    </tr>`).join('')}
+                  <tr class="bw-total-row">
+                    <td colspan="${isMultiDoc ? 4 : 3}" class="text-right uppercase">Tổng kho đã chi trả (${d.vehPaysInPeriod.length} đợt):</td>
+                    <td class="text-right whitespace-nowrap">- ${fmtMoney(d.vehPaysSum)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      })() : '';
+
+      const grandLbl = showDebt
+        ? (isMultiDoc
+            ? (d.customGroupName ? `TỔNG CƯỚC KHO CÒN PHẢI TRẢ (${d.customGroupName.toUpperCase()}):` : `TỔNG CƯỚC KHO CÒN PHẢI TRẢ (${d.carrierList.length} TUYẾN):`)
+            : 'TỔNG CƯỚC KHO CÒN PHẢI TRẢ NHÀ XE:')
+        : 'CƯỚC CÒN PHẢI TRẢ (RIÊNG HÓA ĐƠN NÀY):';
+
+      const metaBoxHtml = isMultiDoc
+        ? (d.customGroupName
+            ? `
+              <div class="bw-meta-box print-avoid-break grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs">
+                <div>Nhà xe / Chành xe: <b class="text-sm uppercase">${escapeHtml(d.customGroupName)}</b></div>
+                <div>SĐT nhà xe: <b>${escapeHtml(d.uniquePhones.join(' / ') || '---')}</b></div>
+                <div class="sm:col-span-2 bw-meta-full">Gồm <b>${d.carrierList.length} tuyến</b>: <b>${escapeHtml(d.carrierList.map(c => c.name).join(', '))}</b></div>
+                <div>Tổng số đơn ghép: <b>${selected.length} đơn</b></div>
+                <div>Tổng khối lượng chở: <b>${d.totalBags} bọc • ${fmtKg(d.totalKg)} kg</b></div>
+              </div>`
+            : `
+              <div class="bw-meta-box print-avoid-break grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs">
+                <div class="sm:col-span-2 bw-meta-full">Các tuyến / nhà xe gộp (<b>${d.carrierList.length} tuyến</b>): <b class="uppercase">${escapeHtml(d.carrierList.map(c => c.name).join(', '))}</b></div>
+                ${d.uniquePhones.length > 0 ? `<div class="sm:col-span-2 bw-meta-full">SĐT liên hệ: <b>${escapeHtml(d.uniquePhones.join(' / '))}</b></div>` : ''}
+                <div>Tổng số đơn ghép: <b>${selected.length} đơn</b></div>
+                <div>Tổng khối lượng chở: <b>${d.totalBags} bọc • ${fmtKg(d.totalKg)} kg</b></div>
+              </div>`)
+        : `
+          <div class="bw-meta-box print-avoid-break grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs">
+            <div>Nhà xe / Chành xe: <b class="text-sm uppercase">${escapeHtml(singleCarrier?.name || '')}</b></div>
+            <div>SĐT nhà xe: <b>${escapeHtml(singleCarrier?.phone || '---')}</b></div>
+            <div>Tổng số đơn ghép: <b>${selected.length} đơn</b></div>
+            <div>Tổng khối lượng chở: <b>${d.totalBags} bọc • ${fmtKg(d.totalKg)} kg</b></div>
+          </div>`;
 
       area.innerHTML = `
         <div class="bw-doc space-y-3.5">
@@ -14515,80 +15260,50 @@
               ${cfg.shopPhone ? `<div class="text-xs font-bold">SĐT Kho: ${escapeHtml(cfg.shopPhone)}</div>` : ''}
             </div>
             <div class="sm:text-right space-y-0.5">
-              <h3 class="text-sm sm:text-base font-black uppercase">BẢNG KÊ ĐỐI CHIẾU CƯỚC XE</h3>
-              <div class="text-xs font-bold">${periodText}</div>
+              <h3 class="text-sm sm:text-base font-black uppercase">${escapeHtml(docTitle)}</h3>
+              <div class="text-xs font-bold">${d.periodText}</div>
               <div style="font-size:11px;">Ngày in: ${fmtDateVN(getDateStr(0))}</div>
             </div>
           </div>
 
-          <div class="bw-meta-box print-avoid-break grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs">
-            <div>Nhà xe / Chành xe: <b class="text-sm uppercase">${escapeHtml(vName)}</b></div>
-            <div>SĐT nhà xe: <b>${escapeHtml(vehObj?.driverPhone || '---')}</b></div>
-            <div>Tổng số đơn ghép: <b>${selected.length} đơn</b></div>
-            <div>Tổng khối lượng chở: <b>${totalBags} bọc • ${fmtKg(totalKg)} kg</b></div>
-          </div>
+          ${metaBoxHtml}
 
-          <div class="bw-section">
-            <div class="bw-sec-title">1. Chi tiết các chuyến vận chuyển (${selected.length} đơn)</div>
-            <div class="overflow-x-auto">
-              <table class="bw-table">
-                <thead>
-                  <tr>
-                    <th>Ngày</th>
-                    <th>Khách nhận hàng</th>
-                    <th class="text-right">Bọc / Ký</th>
-                    <th class="text-right">Mức cước</th>
-                    <th class="text-right">Kho trả xe</th>
-                    ${showStatus ? '<th class="text-right">Trạng thái</th>' : ''}
-                  </tr>
-                </thead>
-                <tbody>
-                  ${rowsHtml}
-                  <tr class="bw-total-row">
-                    <td colspan="2" class="uppercase">Tổng cộng (${selected.length} đơn):</td>
-                    <td class="text-right whitespace-nowrap">${totalBags} bọc / ${fmtKg(totalKg)} kg</td>
-                    <td class="text-right">—</td>
-                    <td class="text-right whitespace-nowrap">${fmtMoney(totalPayable)}</td>
-                    ${showStatus ? '<td></td>' : ''}
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
+          ${vehSummarySectionHtml}
+          ${detailSectionHtml}
           ${vehPaysSectionHtml}
 
           <div class="bw-summary-box print-avoid-break space-y-1 text-xs">
-            ${totalSelfPaid > 0 ? `<div class="flex justify-between"><span>Cước khách tự trả đầu nhận (tham khảo, không cộng kho):</span><span>${fmtMoney(totalSelfPaid)}</span></div>` : ''}
-            <div class="flex justify-between font-bold"><span>Tổng tiền cước bảng kê này:</span><span>${fmtMoney(totalPayable)}</span></div>
-            ${totalPaidSel > 0 ? `<div class="flex justify-between font-bold"><span>(-) Đã trả trong bảng kê này:</span><span>- ${fmtMoney(totalPaidSel)}</span></div>` : ''}
-            ${(showDebt && otherVehDebt > 0) ? `<div class="flex justify-between font-bold"><span>(+) Nợ cước các đơn kỳ khác còn gối:</span><span>+ ${fmtMoney(otherVehDebt)}</span></div>` : ''}
+            ${d.totalSelfPaid > 0 ? `<div class="flex justify-between"><span>Cước khách tự trả đầu nhận (tham khảo, không cộng kho):</span><span>${fmtMoney(d.totalSelfPaid)}</span></div>` : ''}
+            <div class="flex justify-between font-bold"><span>Tổng tiền cước hóa đơn này:</span><span>${fmtMoney(d.totalPayable)}</span></div>
+            ${d.totalPaidSel > 0 ? `<div class="flex justify-between font-bold"><span>(-) Đã trả trong hóa đơn này:</span><span>- ${fmtMoney(d.totalPaidSel)}</span></div>` : ''}
+            ${(showDebt && d.otherVehDebt > 0) ? `<div class="flex justify-between font-bold"><span>(+) Nợ cước các đơn kỳ khác còn gối:</span><span>+ ${fmtMoney(d.otherVehDebt)}</span></div>` : ''}
             <div class="bw-grand-total flex justify-between items-center">
               <span>${grandLbl}</span>
-              <span>${fmtMoney(grandAmt)}</span>
+              <span>${fmtMoney(d.grandAmt)}</span>
             </div>
-            ${showDebt ? `<div class="bw-words">Bằng chữ: ${escapeHtml(moneyToVietnameseWords(grandAmt))}.</div>` : ''}
+            ${showDebt ? `<div class="bw-words">Bằng chữ: ${escapeHtml(moneyToVietnameseWords(d.grandAmt))}.</div>` : ''}
           </div>
 
           ${renderDocFooterNoteHtml(document.getElementById('vst-custom-note')?.value || '')}
 
           ${showSig ? `
             <div class="bw-sig-grid print-avoid-break">
-              <div><div class="font-extrabold uppercase">Chủ kho lập bảng</div><div style="font-size:10px;margin-top:34px;">(Ký, ghi rõ họ tên)</div></div>
-              <div><div class="font-extrabold uppercase">Đại diện nhà xe</div><div style="font-size:10px;margin-top:34px;">(Ký, ghi rõ họ tên)</div></div>
+              <div><div class="font-extrabold uppercase">Chủ kho lập hóa đơn</div><div style="font-size:10px;margin-top:34px;">(Ký, ghi rõ họ tên)</div></div>
+              <div><div class="font-extrabold uppercase">${(isMultiDoc && !d.customGroupName) ? 'Đại diện nhà xe / Đối chiếu' : 'Đại diện nhà xe'}</div><div style="font-size:10px;margin-top:34px;">(Ký, ghi rõ họ tên)</div></div>
             </div>` : ''}
         </div>`;
     }
 
     window.copyVehStatementZalo = async function() {
-      const vKey = document.getElementById('vst-vehicle')?.value || '';
-      const vName = getCanonicalVehicleName(vKey === '__none__' ? '' : vKey);
+      const selectedVehKeys = getSelectedVehStatementKeys();
       const selected = getVehStatementCandidates().filter(o => state.vstSelectedOrderIds.includes(o.id));
-      if (selected.length === 0) {
-        showToast('Chưa chọn đơn nào để sao chép gửi nhà xe!', 'error');
+      if (selectedVehKeys.length === 0 || selected.length === 0) {
+        showToast('Chưa chọn nhà xe và đơn nào để sao chép!', 'error');
         return;
       }
 
+      const showVehSummary = getOptChecked('vst-opt-veh-summary', true);
+      const showDetail = getOptChecked('vst-opt-detail', true);
       const showStatus = getOptChecked('vst-opt-status', true);
       const showOrderNote = getOptChecked('vst-opt-order-note', true);
       const showPayments = getOptChecked('vst-opt-payments', true);
@@ -14597,71 +15312,79 @@
       const cfg = state.salesConfig;
       const fromDate = document.getElementById('vst-from')?.value || '';
       const toDate = document.getElementById('vst-to')?.value || '';
-      const dates = selected.map(o => o.date).sort();
-      const periodText = dates[0] === dates[dates.length - 1]
-        ? `Ngày ${fmtDateVN(dates[0])}`
-        : `${fmtDateVN(dates[0])} - ${fmtDateVN(dates[dates.length - 1])} (${selected.length} đơn)`;
+      const d = computeVehStatementData(selected, selectedVehKeys, fromDate, toDate, showDebt);
+      const isMultiDoc = d.carrierList.length > 1;
 
-      const lines = [
-        `BẢNG KÊ CƯỚC VẬN CHUYỂN - ${cfg.shopName || 'KHO CỦ SEN TƯƠI'}`,
-        `Nhà xe: ${vName}`,
-        `Kỳ: ${periodText}`,
-        '========================'
-      ];
+      const headerLine = isMultiDoc
+        ? (d.customGroupName
+            ? `HÓA ĐƠN CƯỚC VẬN CHUYỂN - ${cfg.shopName || 'KHO CỦ SEN TƯƠI'}`
+            : `HÓA ĐƠN TỔNG HỢP CƯỚC XE (${d.carrierList.length} TUYẾN) - ${cfg.shopName || 'KHO CỦ SEN TƯƠI'}`)
+        : `HÓA ĐƠN CƯỚC VẬN CHUYỂN - ${cfg.shopName || 'KHO CỦ SEN TƯƠI'}`;
 
-      let totalBags = 0, totalKg = 0, totalPayable = 0, totalPaidSel = 0;
-      for (const o of selected) {
-        const oBags = getOrderTotalBags(o);
-        totalBags += oBags;
-        totalKg = roundKg(totalKg + (Number(o.totalKg) || 0));
-        const owes = isWarehouseOwesCarrier(o);
-        const fee = Number(o.shippingFee) || 0;
-        const paid = owes ? Math.min(fee, Math.max(0, Number(o.shippingPaidAmount) || 0)) : 0;
-        if (owes) {
-          totalPayable += fee;
-          totalPaidSel += paid;
+      const lines = [headerLine];
+      if (isMultiDoc) {
+        if (d.customGroupName) {
+          lines.push(`Nhà xe: ${d.customGroupName}`);
+          lines.push(`Các tuyến (${d.carrierList.length}): ${d.carrierList.map(c => c.name).join(', ')}`);
+        } else {
+          lines.push(`Các tuyến / nhà xe: ${d.carrierList.map(c => c.name).join(', ')}`);
         }
-        const isSelfPaid = o.shippingPayer === 'khach_tu_tra';
-        const isOwnShip = o.shippingPayer === 'xe_nha' || (fee <= 0 && isOwnVehicleKey(o.vehicleName));
-        const rateTxt = isOwnShip ? 'Xe nhà' : (fee <= 0 ? '0đ' : (o.shippingCalcMode === 'per_kg' ? `${fmtMoney(o.shippingRatePerKg)}/kg` : 'Trọn gói'));
-        const feeTxt = owes ? fmtMoney(fee) : (isOwnShip ? '0đ (Xe nhà tự giao)' : (isSelfPaid ? 'Khách tự trả' : '0đ (Miễn cước)'));
-        const stTxt = showStatus && owes ? (paid >= fee ? ' [Đã trả]' : (paid > 0 ? ` [Đã trả ${fmtMoney(paid)}]` : ' [Chưa trả]')) : '';
-        lines.push(`• ${fmtDateVN(o.date)} | ${getCustomerDisplayName(o)}: ${oBags}b / ${fmtKg(o.totalKg)}kg × ${rateTxt} = ${feeTxt}${stTxt}`);
-        if (showOrderNote && String(o.note || '').trim()) {
-          lines.push(`  (Ghi chú: ${o.note.trim()})`);
+      } else {
+        lines.push(`Nhà xe: ${d.carrierList[0]?.name || ''}`);
+      }
+      lines.push(`Kỳ: ${d.periodText}`);
+      lines.push('========================');
+
+      if (showVehSummary && isMultiDoc) {
+        lines.push(`TỔNG HỢP THEO TỪNG TUYẾN (${d.carrierList.length} tuyến):`);
+        for (const c of d.carrierList) {
+          const remVal = showDebt ? c.allDebt : c.selUnpaid;
+          lines.push(`• ${c.name}: ${c.orders.length} đơn (${c.bags}b / ${fmtKg(c.kg)}kg) | Cước: ${fmtMoney(c.payable)} | Còn trả: ${fmtMoney(remVal)}`);
         }
+        if (showDetail) lines.push('------------------------');
       }
 
-      if (showPayments) {
-        const vpFrom = fromDate || dates[0];
-        const vpTo = toDate || '';
-        const vehPays = state.vehiclePayments
-          .filter(vp => normalizeVehicleKey(vp.vehicleName) === vKey && (!vpFrom || (vp.date || '') >= vpFrom) && (!vpTo || (vp.date || '') <= vpTo))
-          .slice()
-          .sort(cmpDateAsc);
-        if (vehPays.length > 0) {
-          lines.push('------------------------');
-          lines.push(`CÁC ĐỢT KHO ĐÃ TRẢ TIỀN XE (${vehPays.length} đợt):`);
-          for (const vp of vehPays) {
-            lines.push(`  • ${fmtDateVN(vp.date)} (${vp.method === 'chuyen_khoan' ? 'CK' : 'TM'}): -${fmtMoney(vp.amount)}${vp.note ? ` — ${vp.note}` : ''}`);
+      if (showDetail) {
+        for (const grp of d.groupedOrders) {
+          if (isMultiDoc) lines.push(`[${grp.carrier.name}] (${grp.orders.length} đơn • ${fmtMoney(grp.carrier.payable)}):`);
+          for (const o of grp.orders) {
+            const oBags = getOrderTotalBags(o);
+            const owes = isWarehouseOwesCarrier(o);
+            const fee = Math.round(Number(o.shippingFee) || 0);
+            const paid = owes ? Math.min(fee, Math.max(0, Math.round(Number(o.shippingPaidAmount) || 0))) : 0;
+            const isSelfPaid = o.shippingPayer === 'khach_tu_tra';
+            const isOwnShip = o.shippingPayer === 'xe_nha' || (fee <= 0 && isOwnVehicleKey(o.vehicleName));
+            const rateTxt = isOwnShip ? 'Xe nhà' : (fee <= 0 ? '0đ' : (o.shippingCalcMode === 'per_kg' ? `${fmtMoney(o.shippingRatePerKg)}/kg` : 'Trọn gói'));
+            const feeTxt = owes ? fmtMoney(fee) : (isOwnShip ? '0đ (Xe nhà tự giao)' : (isSelfPaid ? 'Khách tự trả' : '0đ (Miễn cước)'));
+            const stTxt = showStatus && owes ? (paid >= fee ? ' [Đã trả]' : (paid > 0 ? ` [Đã trả ${fmtMoney(paid)}]` : ' [Chưa trả]')) : '';
+            lines.push(`• ${fmtDateVN(o.date)} | ${getCustomerDisplayName(o)}: ${oBags}b / ${fmtKg(o.totalKg)}kg × ${rateTxt} = ${feeTxt}${stTxt}`);
+            if (showOrderNote && String(o.note || '').trim()) {
+              lines.push(`  (Ghi chú: ${o.note.trim()})`);
+            }
           }
         }
       }
 
-      const debtStats = getVehicleDebtStats(vKey);
-      const selUnpaid = Math.max(0, totalPayable - totalPaidSel);
-      const otherVehDebt = Math.max(0, debtStats.totalDebt - selUnpaid);
+      if (showPayments && d.vehPaysInPeriod.length > 0) {
+        lines.push('------------------------');
+        lines.push(`CÁC ĐỢT KHO ĐÃ TRẢ TIỀN XE (${d.vehPaysInPeriod.length} đợt):`);
+        for (const vp of d.vehPaysInPeriod) {
+          const vPrefix = isMultiDoc ? `[${getCanonicalVehicleName(vp.vehicleName)}] ` : '';
+          lines.push(`  • ${fmtDateVN(vp.date)} ${vPrefix}(${vp.method === 'chuyen_khoan' ? 'CK' : 'TM'}): -${fmtMoney(vp.amount)}${vp.note ? ` — ${vp.note}` : ''}`);
+        }
+      }
 
       lines.push('========================');
-      lines.push(`Tổng chở: ${totalBags} bọc • ${fmtKg(totalKg)} kg`);
-      lines.push(`Tổng cước bảng kê này: ${fmtMoney(totalPayable)}`);
-      if (totalPaidSel > 0) lines.push(`Đã trả (bảng kê này): -${fmtMoney(totalPaidSel)}`);
+      lines.push(`Tổng chở: ${d.totalBags} bọc • ${fmtKg(d.totalKg)} kg`);
+      lines.push(`Tổng cước hóa đơn này: ${fmtMoney(d.totalPayable)}`);
+      if (d.totalPaidSel > 0) lines.push(`Đã trả (hóa đơn này): -${fmtMoney(d.totalPaidSel)}`);
       if (showDebt) {
-        if (otherVehDebt > 0) lines.push(`Nợ cước đơn khác còn gối: +${fmtMoney(otherVehDebt)}`);
-        lines.push(`=> TỔNG CÒN PHẢI TRẢ NHÀ XE: ${fmtMoney(debtStats.totalDebt)}`);
-        lines.push(`Bằng chữ: ${moneyToVietnameseWords(debtStats.totalDebt)}.`);
+        if (d.otherVehDebt > 0) lines.push(`Nợ cước đơn khác còn gối: +${fmtMoney(d.otherVehDebt)}`);
+        const targetLbl = isMultiDoc ? (d.customGroupName ? ` (${d.customGroupName.toUpperCase()})` : ` (${d.carrierList.length} TUYẾN)`) : ' NHÀ XE';
+        lines.push(`=> TỔNG CÒN PHẢI TRẢ${targetLbl}: ${fmtMoney(d.grandAmt)}`);
+        lines.push(`Bằng chữ: ${moneyToVietnameseWords(d.grandAmt)}.`);
       } else {
-        lines.push(`=> CƯỚC CÒN PHẢI TRẢ (BẢNG KÊ NÀY): ${fmtMoney(selUnpaid)}`);
+        lines.push(`=> CƯỚC CÒN PHẢI TRẢ (HÓA ĐƠN NÀY): ${fmtMoney(d.selUnpaid)}`);
       }
       if (cfg.shopPhone) lines.push(`Liên hệ kho: ${cfg.shopPhone}`);
       const vstNote = (document.getElementById('vst-custom-note')?.value || '').trim();
@@ -14670,7 +15393,7 @@
         lines.push(`Ghi chú: ${vstNote}`);
       }
 
-      await copyTextToClipboard(lines.join('\n'), 'Đã chép bảng kê cước xe (không hiện giá sen)! Dán vào Zalo gửi nhà xe.');
+      await copyTextToClipboard(lines.join('\n'), 'Đã chép hóa đơn cước nhà xe (không hiện giá sen)! Dán vào Zalo để gửi.');
     };
 
     window.seedSalesSampleData = async function() {
@@ -17940,7 +18663,7 @@
           return;
         }
         // Đóng modal trên cùng trước đúng thứ bậc z-index (z-58 → z-56 → z-55 → z-50)
-        const topPriorityModals = ['modal-ios-print', 'modal-cust-pay', 'modal-cust-history', 'modal-vehicle', 'modal-worker-statement'];
+        const topPriorityModals = ['modal-ios-print', 'modal-cust-pay', 'modal-cust-history', 'modal-veh-pay', 'modal-vehicle', 'modal-worker-statement'];
         const orderedModals = [...topPriorityModals, ...ALL_MODAL_IDS.filter(id => id !== 'modal-confirm' && !topPriorityModals.includes(id))];
         for (const id of orderedModals) {
           const el = document.getElementById(id);
