@@ -941,6 +941,9 @@
         <div id="sales-batch-buttons" class="flex flex-wrap gap-2"></div>
       </div>
 
+      <!-- Daily Missing-Order Customer Suggestions (Học theo thói quen nhập đơn hằng ngày) -->
+      <div id="sales-missing-banner" class="hidden bg-violet-50/80 border border-violet-200 rounded-2xl p-3.5 space-y-2.5"></div>
+
       <!-- Packing Summary Banner (Only shown in 1. Đặt / Chờ đóng) -->
       <div id="sales-packing-banner" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1061,6 +1064,7 @@
               <span class="font-bold text-amber-900">Tổng cước kho đang nợ tất cả nhà xe:</span>
               <span id="stat-veh-total-debt" class="text-base font-black text-rose-700">0đ</span>
             </div>
+            <div id="vehicles-group-summary" class="hidden space-y-2"></div>
             <div id="vehicles-list" class="space-y-3"></div>
           </div>
 
@@ -3398,6 +3402,8 @@
     let isBootstrappingSeed = false;
     let authAttemptPromise = null;
     let collectionsSubscribed = false;
+    let hasSnapshotError = false;
+    let snapshotUnsubs = [];
     const initializedCols = new Set();
 
     const viCollator = new Intl.Collator('vi', { sensitivity: 'base' });
@@ -3557,6 +3563,7 @@
       salesStage: 'dat_hang',
       salesDateFilter: 'all',
       salesDoneLimit: 30,
+      salesSuggestCollapsed: null,
       editingOrder: null,
       vehicleReturnTarget: null,
       soOrderSource: 'khach_dat',
@@ -3649,6 +3656,23 @@
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
+    }
+
+    function diffCalendarDays(dateStrA, dateStrB) {
+      if (!dateStrA || !dateStrB) return 0;
+      const pa = String(dateStrA).split('-').map(Number);
+      const pb = String(dateStrB).split('-').map(Number);
+      if (pa.length !== 3 || pb.length !== 3 || pa.some(n => !Number.isFinite(n)) || pb.some(n => !Number.isFinite(n))) return 0;
+      return Math.round((Date.UTC(pa[0], pa[1] - 1, pa[2]) - Date.UTC(pb[0], pb[1] - 1, pb[2])) / 86400000);
+    }
+
+    function getWeekdayVN(dateStr) {
+      if (!dateStr) return { idx: -1, label: '' };
+      const p = String(dateStr).split('-').map(Number);
+      if (p.length !== 3 || p.some(n => !Number.isFinite(n))) return { idx: -1, label: '' };
+      const idx = new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay();
+      const labels = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+      return { idx, label: labels[idx] || '' };
     }
 
     function fmtDateVN(dateStr) {
@@ -5056,8 +5080,17 @@
       }
     }
 
+    function clearSnapshotSubscriptions() {
+      for (const unsub of snapshotUnsubs) {
+        try { if (typeof unsub === 'function') unsub(); } catch (_) {}
+      }
+      snapshotUnsubs = [];
+      collectionsSubscribed = false;
+    }
+
     function handleSnapshotError(name, err) {
       console.error(`Snapshot ${name}:`, err);
+      hasSnapshotError = true;
       clearSyncWatchdog();
       const code = err?.code || '';
       if (code === 'permission-denied') {
@@ -5138,8 +5171,8 @@
       try {
         if (db) await withTimeout(enableNetwork(db), 4000, 'enableNetwork').catch(() => {});
         await ensureCloudAuth(silent);
-        if (!collectionsSubscribed && db) {
-          subscribeSharedCollections();
+        if ((!collectionsSubscribed || hasSnapshotError) && db) {
+          subscribeSharedCollections(true);
         }
         const probe = hasServerSync ? { ok: true } : await verifyServerSync(6000);
         if (probe.ok || hasServerSync) {
@@ -5160,13 +5193,16 @@
       }
     };
 
-    function subscribeSharedCollections() {
-      if (collectionsSubscribed || !db) return;
+    function subscribeSharedCollections(forceResubscribe = false) {
+      if (!db) return;
+      if (forceResubscribe) clearSnapshotSubscriptions();
+      if (collectionsSubscribed) return;
       collectionsSubscribed = true;
+      hasSnapshotError = false;
 
       const metaOpts = { includeMetadataChanges: true };
       const listen = (name) => {
-        onSnapshot(colRef(name), metaOpts, snap => {
+        const unsub = onSnapshot(colRef(name), metaOpts, snap => {
           handleSnapshotMeta(snap);
           const isFirst = !initializedCols.has(name);
           const hasDataDelta = isFirst || snap.docChanges().length > 0 || snap.docs.length !== state[name].length;
@@ -5177,6 +5213,7 @@
             scheduleRefreshUI();
           }
         }, err => handleSnapshotError(name, err));
+        snapshotUnsubs.push(unsub);
       };
       listen('workers');
       listen('ponds');
@@ -5188,7 +5225,7 @@
       listen('customerPayments');
       listen('vehiclePayments');
 
-      onSnapshot(colRef('settings'), metaOpts, snap => {
+      const unsubSettings = onSnapshot(colRef('settings'), metaOpts, snap => {
         handleSnapshotMeta(snap);
         const cfg = snap.docs.find(d => d.id === 'prices');
         const scfg = snap.docs.find(d => d.id === 'salesConfig');
@@ -5235,6 +5272,7 @@
           }
         }
       }, err => handleSnapshotError('settings', err));
+      snapshotUnsubs.push(unsubSettings);
     }
 
     // ==================== INITIALIZATION & SAMPLE DATA ====================
@@ -5525,8 +5563,8 @@
         onAuthStateChanged(auth, (user) => {
           if (user) {
             currentUser = user;
-            if (!collectionsSubscribed && db) {
-              subscribeSharedCollections();
+            if ((!collectionsSubscribed || hasSnapshotError) && db) {
+              subscribeSharedCollections(true);
             }
           }
         });
@@ -8742,7 +8780,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v43_prod',
+        version: 'v44_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -10504,12 +10542,326 @@
         .sort((a, b) => (Number(b) || 0) - (Number(a) || 0) || viCollator.compare(a, b));
     }
 
+    // ==================== GỢI Ý KHÁCH QUEN CHƯA CÓ ĐƠN TRONG NGÀY ====================
+    const SALES_DISMISS_KEY = 'kho_cu_sen_sales_dismiss_v1';
+
+    function getSalesSuggestionTargetDate() {
+      if (state.salesDateFilter === 'today') return getDateStr(0);
+      if (state.salesDateFilter === 'yesterday') return getDateStr(-1);
+      if (state.salesDateFilter === 'custom') {
+        return document.getElementById('so-date-custom')?.value || getDateStr(0);
+      }
+      return getDateStr(0);
+    }
+
+    function loadSalesDismissMap() {
+      try {
+        const raw = localStorage.getItem(SALES_DISMISS_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveSalesDismissMap(mapObj) {
+      try {
+        const cutoff = getDateStr(-10);
+        const cleaned = {};
+        for (const [dt, arr] of Object.entries(mapObj || {})) {
+          if (dt >= cutoff && Array.isArray(arr) && arr.length > 0) {
+            cleaned[dt] = Array.from(new Set(arr));
+          }
+        }
+        localStorage.setItem(SALES_DISMISS_KEY, JSON.stringify(cleaned));
+      } catch (_) {}
+    }
+
+    function getDismissedMissingForDate(dateStr) {
+      const map = loadSalesDismissMap();
+      return Array.isArray(map[dateStr]) ? map[dateStr] : [];
+    }
+
+    window.dismissMissingCustomerForDate = function(custId, dateStr) {
+      if (!custId || !dateStr) return;
+      const map = loadSalesDismissMap();
+      const cur = Array.isArray(map[dateStr]) ? map[dateStr] : [];
+      if (!cur.includes(custId)) cur.push(custId);
+      map[dateStr] = cur;
+      saveSalesDismissMap(map);
+      const cName = state.customers.find(c => c.id === custId)?.name || 'Khách';
+      renderSalesOrdersTab();
+      showToast(`Đã đánh dấu "${cName}" nghỉ ngày ${fmtShortDate(dateStr)} (bấm "Hiện lại" nếu cần).`, 'info');
+    };
+
+    window.restoreDismissedMissingForDate = function(dateStr) {
+      if (!dateStr) return;
+      const map = loadSalesDismissMap();
+      delete map[dateStr];
+      saveSalesDismissMap(map);
+      renderSalesOrdersTab();
+      showToast(`Đã hiện lại các khách báo nghỉ ngày ${fmtShortDate(dateStr)}!`, 'info');
+    };
+
+    window.toggleSalesMissingBannerCollapse = function() {
+      const isDefaultCollapsed = state.salesStage !== 'dat_hang';
+      const curCollapsed = state.salesSuggestCollapsed === null ? isDefaultCollapsed : Boolean(state.salesSuggestCollapsed);
+      state.salesSuggestCollapsed = !curCollapsed;
+      renderSalesOrdersTab();
+    };
+
+    window.openSalesOrderForSuggestedCustomer = function(custId, lastOrderId = null, targetDate = '') {
+      const useDate = targetDate || getSalesSuggestionTargetDate();
+      if (lastOrderId && state.salesOrders.some(o => o.id === lastOrderId)) {
+        openSalesOrderModal(null, lastOrderId, { customerId: custId, date: useDate });
+      } else {
+        openSalesOrderModal(null, null, { customerId: custId, date: useDate });
+      }
+    };
+
+    function formatCompactLastOrderSummary(order) {
+      if (!order || !Array.isArray(order.items) || order.items.length === 0) return '';
+      const shown = order.items.slice(0, 2).map(it => {
+        const stdB = getItemStdBagCount(it);
+        const lKg = getItemLooseKg(it);
+        const pName = it.productName || getProductInfo(it.productKey).name;
+        if (stdB > 0 && lKg > 0) return `${stdB}b+${fmtKg(lKg)}kg ${pName}`;
+        if (stdB > 0) return `${stdB}b ${pName}`;
+        return `${fmtKg(it.totalKg)}kg ${pName}`;
+      });
+      const more = order.items.length > 2 ? ` +${order.items.length - 2} loại` : '';
+      return `${shown.join(', ')}${more}`;
+    }
+
+    function computeMissingOrderSuggestions(targetDate, custFilter = 'all', refFilter = 'all', q = '') {
+      const lookback30 = addDaysToDateStr(targetDate, -30);
+      const lookback28 = addDaysToDateStr(targetDate, -28);
+      const lookback14 = addDaysToDateStr(targetDate, -14);
+      const lookback7 = addDaysToDateStr(targetDate, -7);
+      const targetDow = getWeekdayVN(targetDate);
+
+      const orderedOnTarget = new Set();
+      const shopActiveDates14 = new Set();
+      const custOrders30 = new Map();
+      const custLatestOrderAny = new Map();
+
+      // state.salesOrders đã được sắp xếp mới nhất trước (cmpDateDesc)
+      for (const o of state.salesOrders) {
+        if (!o.customerId || !o.date) continue;
+        if (o.date === targetDate) {
+          orderedOnTarget.add(o.customerId);
+        }
+        if (o.date < targetDate && !custLatestOrderAny.has(o.customerId)) {
+          custLatestOrderAny.set(o.customerId, o);
+        }
+        if (o.date >= lookback30 && o.date < targetDate) {
+          if (!custOrders30.has(o.customerId)) custOrders30.set(o.customerId, []);
+          custOrders30.get(o.customerId).push(o);
+          if (o.date >= lookback14) shopActiveDates14.add(o.date);
+        }
+      }
+
+      const shopActive14Count = shopActiveDates14.size;
+      const dismissedSet = new Set(getDismissedMissingForDate(targetDate));
+      const suggestions = [];
+      let dismissedMatchedCount = 0;
+
+      for (const c of state.customers) {
+        if (orderedOnTarget.has(c.id)) continue;
+        if (custFilter !== 'all' && c.id !== custFilter) continue;
+
+        const recentOrders = custOrders30.get(c.id) || [];
+        if (recentOrders.length === 0) continue;
+
+        const lastOrder = recentOrders[0] || custLatestOrderAny.get(c.id) || null;
+        const effectiveRef = getCanonicalReferrerName(lastOrder?.referrerName || c.referrerName || '');
+        if (!matchesReferrerFilter(effectiveRef, refFilter)) continue;
+
+        if (q) {
+          const hay = normalizeVN(`${c.name || ''} ${c.phone || ''} ${c.defaultVehicle || ''} ${effectiveRef} ${lastOrder?.vehicleName || ''}`);
+          if (!hay.includes(q)) continue;
+        }
+
+        // Lọc danh sách ngày có đặt hàng duy nhất (mới nhất trước)
+        const uniqueDatesDesc = [];
+        for (const o of recentOrders) {
+          if (uniqueDatesDesc.length === 0 || uniqueDatesDesc[uniqueDatesDesc.length - 1] !== o.date) {
+            if (!uniqueDatesDesc.includes(o.date)) uniqueDatesDesc.push(o.date);
+          }
+        }
+        if (uniqueDatesDesc.length === 0) continue;
+
+        const lastDate = uniqueDatesDesc[0];
+        const daysSinceLast = diffCalendarDays(targetDate, lastDate);
+        if (daysSinceLast <= 0) continue;
+
+        const daysIn7 = uniqueDatesDesc.filter(d => d >= lookback7).length;
+        const daysIn14 = uniqueDatesDesc.filter(d => d >= lookback14).length;
+        const sameWeekdayCount = uniqueDatesDesc.filter(d => d >= lookback28 && getWeekdayVN(d).idx === targetDow.idx).length;
+
+        let avgGap = 0;
+        if (uniqueDatesDesc.length >= 3) {
+          const sample = uniqueDatesDesc.slice(0, 6);
+          let gapSum = 0;
+          for (let i = 0; i < sample.length - 1; i++) {
+            gapSum += Math.max(1, diffCalendarDays(sample[i], sample[i + 1]));
+          }
+          avgGap = gapSum / (sample.length - 1);
+        }
+
+        let priority = 0;
+        let reasonText = '';
+        let badgeTone = '';
+
+        // Nhóm 1: Khách lấy hằng ngày / rất đều (ưu tiên cao nhất)
+        if (daysIn7 >= 4) {
+          priority = 1;
+          reasonText = daysIn7 >= 6 ? `Lấy hầu như mỗi ngày (${daysIn7}/7 ngày)` : `Lấy đều ${daysIn7}/7 ngày qua`;
+          badgeTone = 'bg-rose-100 text-rose-800 border-rose-200';
+        } else if (shopActive14Count >= 4 && daysIn14 >= 4 && (daysIn14 / shopActive14Count) >= 0.55 && daysSinceLast <= 10) {
+          priority = 1;
+          reasonText = `Lấy ${daysIn14}/${shopActive14Count} ngày kho bán`;
+          badgeTone = 'bg-rose-100 text-rose-800 border-rose-200';
+        }
+        // Nhóm 2: Khách lấy đều theo đúng thứ trong tuần
+        else if (sameWeekdayCount >= 2 && daysSinceLast <= 14) {
+          priority = 2;
+          reasonText = `Thường lấy ${targetDow.label} (${sameWeekdayCount}/4 tuần)`;
+          badgeTone = 'bg-amber-100 text-amber-900 border-amber-200';
+        }
+        // Nhóm 3: Khách lấy theo chu kỳ ngắn đều đặn và đã đến / quá lịch
+        else if (uniqueDatesDesc.length >= 3 && avgGap > 0 && avgGap <= 5.5 && daysSinceLast >= Math.max(1, Math.ceil(avgGap)) && daysSinceLast <= Math.max(7, Math.ceil(avgGap * 2.5))) {
+          priority = 3;
+          const roundedGap = Math.max(1, Math.round(avgGap));
+          reasonText = daysSinceLast > roundedGap
+            ? `Định kỳ ~${roundedGap} ngày • quá ${daysSinceLast - roundedGap} ngày`
+            : `Định kỳ ~${roundedGap} ngày • đến lịch`;
+          badgeTone = 'bg-violet-100 text-violet-900 border-violet-200';
+        }
+
+        if (priority === 0) continue;
+
+        if (dismissedSet.has(c.id)) {
+          dismissedMatchedCount++;
+          continue;
+        }
+
+        suggestions.push({
+          customer: c,
+          lastOrder,
+          effectiveRef,
+          priority,
+          reasonText,
+          badgeTone,
+          daysIn7,
+          daysIn14,
+          daysSinceLast
+        });
+      }
+
+      suggestions.sort((a, b) =>
+        a.priority - b.priority ||
+        b.daysIn7 - a.daysIn7 ||
+        b.daysIn14 - a.daysIn14 ||
+        a.daysSinceLast - b.daysSinceLast ||
+        cmpNameVi(a.customer, b.customer)
+      );
+
+      return { targetDate, targetDow, suggestions, dismissedMatchedCount };
+    }
+
+    function renderSalesMissingSuggestions(custFilter, refFilter, q) {
+      const box = document.getElementById('sales-missing-banner');
+      if (!box) return;
+      if (state.salesStage === 'da_thu' || state.customers.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const targetDate = getSalesSuggestionTargetDate();
+      const res = computeMissingOrderSuggestions(targetDate, custFilter, refFilter, q);
+      const count = res.suggestions.length;
+      const disCount = res.dismissedMatchedCount;
+
+      if (count === 0 && disCount === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const today = getDateStr(0);
+      const yesterday = getDateStr(-1);
+      const dateLbl = targetDate === today
+        ? `Hôm nay (${res.targetDow.label} ${fmtShortDate(targetDate)})`
+        : (targetDate === yesterday
+            ? `Hôm qua (${res.targetDow.label} ${fmtShortDate(targetDate)})`
+            : `${res.targetDow.label} ${fmtDateVN(targetDate)}`);
+
+      const isDefaultCollapsed = state.salesStage !== 'dat_hang';
+      const isCollapsed = state.salesSuggestCollapsed === null ? isDefaultCollapsed : Boolean(state.salesSuggestCollapsed);
+
+      const headerHtml = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+            <i data-lucide="bell-ring" class="w-4 h-4 text-violet-700 shrink-0"></i>
+            <span class="text-xs font-extrabold text-violet-950 uppercase">Khách quen chưa có đơn • ${escapeHtml(dateLbl)}</span>
+            ${count > 0
+              ? `<span class="px-2 py-0.5 rounded-full bg-violet-600 text-white text-[10.5px] font-black">${count} khách</span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10.5px] font-extrabold">Đủ khách quen</span>`}
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            ${disCount > 0 ? `<button type="button" onclick="restoreDismissedMissingForDate('${targetDate}')" class="px-2 py-1 rounded-lg bg-white border border-violet-200 hover:bg-violet-100 text-violet-800 text-[11px] font-bold">Hiện lại ${disCount} khách nghỉ</button>` : ''}
+            ${count > 0 ? `<button type="button" onclick="toggleSalesMissingBannerCollapse()" class="px-2.5 py-1 rounded-lg bg-white border border-violet-300 hover:bg-violet-100 text-violet-900 text-[11px] font-extrabold">
+              ${isCollapsed ? `Mở xem (${count})` : 'Thu gọn'}
+            </button>` : ''}
+          </div>
+        </div>`;
+
+      const cardsHtml = (!isCollapsed && count > 0)
+        ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            ${res.suggestions.map(item => {
+              const c = item.customer;
+              const lo = item.lastOrder;
+              const summaryTxt = formatCompactLastOrderSummary(lo);
+              const telClean = String(c.phone || '').replace(/[^\d+]/g, '');
+              const vehName = lo?.vehicleName || c.defaultVehicle || '';
+              return `
+                <div class="bg-white rounded-xl border border-violet-200/90 p-2.5 flex flex-col justify-between gap-2 shadow-xs">
+                  <div class="space-y-1">
+                    <div class="flex items-start justify-between gap-1.5">
+                      <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-1">
+                          <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(c.name)}</span>
+                          ${item.effectiveRef ? `<span class="px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 text-[9.5px] font-extrabold">GT: ${escapeHtml(item.effectiveRef)}</span>` : ''}
+                        </div>
+                        <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded-md border text-[10px] font-extrabold ${item.badgeTone}">${escapeHtml(item.reasonText)}</span>
+                      </div>
+                      <button type="button" onclick="dismissMissingCustomerForDate('${c.id}', '${targetDate}')" class="px-1.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 text-[10px] font-bold shrink-0" title="Đánh dấu khách báo nghỉ ngày này">Nghỉ</button>
+                    </div>
+                    ${lo ? `<p class="text-[11px] text-slate-600 leading-snug">
+                      <span class="font-bold text-slate-500">Gần nhất ${fmtShortDate(lo.date)}:</span> ${escapeHtml(summaryTxt)} (${fmtKg(lo.totalKg)}kg)${vehName ? ` • <span class="text-amber-800 font-semibold">${escapeHtml(vehName)}</span>` : ''}
+                    </p>` : ''}
+                  </div>
+                  <div class="flex items-center gap-1.5 pt-1 border-t border-slate-100">
+                    ${lo ? `<button type="button" onclick="openSalesOrderForSuggestedCustomer('${c.id}', '${lo.id}', '${targetDate}')" class="flex-1 py-1.5 px-2 rounded-lg bg-lotus-600 hover:bg-lotus-700 text-white text-[11px] font-extrabold transition text-center">Lên đơn giống cũ</button>` : ''}
+                    <button type="button" onclick="openSalesOrderForSuggestedCustomer('${c.id}', null, '${targetDate}')" class="${lo ? 'px-2.5' : 'flex-1'} py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-extrabold transition text-center">Đơn mới</button>
+                    ${telClean ? `<a href="tel:${escapeHtml(telClean)}" class="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0" title="Gọi nhanh ${escapeHtml(c.phone)}"><i data-lucide="phone" class="w-3.5 h-3.5"></i></a>` : ''}
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>`
+        : '';
+
+      box.classList.remove('hidden');
+      box.innerHTML = headerHtml + cardsHtml;
+    }
+
     function renderSalesOrdersTab() {
       const q = normalizeVN(document.getElementById('so-search')?.value || '');
       const custFilter = document.getElementById('so-filter-customer')?.value || 'all';
       const refFilter = document.getElementById('so-filter-referrer')?.value || 'all';
       const today = getDateStr(0);
       const sCounts = updateSalesStageCounts();
+      renderSalesMissingSuggestions(custFilter, refFilter, q);
 
       // Batch collect banner in cho_thu (lọc khớp theo khách / người giới thiệu / từ khóa tìm kiếm, vẫn giữ đúng tổng nợ thật của khách)
       const batchBanner = document.getElementById('sales-batch-banner');
@@ -10970,7 +11322,7 @@
       }
     }
 
-    window.openSalesOrderModal = function(orderId = null, duplicateFromId = null) {
+    window.openSalesOrderModal = function(orderId = null, duplicateFromId = null, presetOpts = null) {
       if (state.customers.length === 0) {
         showToast('Vui lòng thêm ít nhất 1 mối mua (Khách hàng) trước!', 'error');
         switchTab('sales_customers');
@@ -10996,7 +11348,7 @@
 
       const actionBox = document.getElementById('so-action-buttons');
       if (sourceOrder) {
-        document.getElementById('so-date').value = isDuplicate ? getDateStr(0) : sourceOrder.date;
+        document.getElementById('so-date').value = isDuplicate ? (presetOpts?.date || getDateStr(0)) : sourceOrder.date;
         const origCustExists = state.customers.some(c => c.id === sourceOrder.customerId);
         if (origCustExists) {
           document.getElementById('so-customer').value = sourceOrder.customerId;
@@ -11045,8 +11397,13 @@
             <button type="button" id="btn-so-deliver" onclick="handleSaveSalesOrder('cho_thu')" class="py-3 px-3 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-xs sm:text-sm shadow-sm">Chốt Lên Xe Giao</button>`;
         }
       } else {
-        document.getElementById('so-date').value = getDateStr(0);
-        document.getElementById('so-customer').selectedIndex = 0;
+        document.getElementById('so-date').value = presetOpts?.date || getDateStr(0);
+        const custSelEl = document.getElementById('so-customer');
+        if (presetOpts?.customerId && state.customers.some(c => c.id === presetOpts.customerId)) {
+          custSelEl.value = presetOpts.customerId;
+        } else {
+          custSelEl.selectedIndex = 0;
+        }
         document.getElementById('so-note').value = '';
         setSalesOrderReferrer('');
         setSalesOrderSource('khach_dat');
@@ -11746,8 +12103,21 @@
             });
             if (changed) vpPatches.push({ id: vp.id, data: { allocations: nextAllocs } });
           }
+          const cpPatches = [];
+          for (const cp of state.customerPayments) {
+            const allocs = Array.isArray(cp.allocations) ? cp.allocations : [];
+            let changed = false;
+            const nextAllocs = allocs.map(a => {
+              if (a.orderId === liveOrd.id && a.orderDate && a.orderDate !== date) {
+                changed = true;
+                return { ...a, orderDate: date };
+              }
+              return a;
+            });
+            if (changed) cpPatches.push({ id: cp.id, data: { allocations: nextAllocs } });
+          }
 
-          if (vpPatches.length === 0) {
+          if (vpPatches.length === 0 && cpPatches.length === 0) {
             await dbUpdate('salesOrders', liveOrd.id, orderPatch);
           } else {
             if (!useLocalFallback) {
@@ -11757,7 +12127,8 @@
               }
               const ops = [
                 { type: 'update', ref: docRef('salesOrders', liveOrd.id), data: orderPatch },
-                ...vpPatches.map(p => ({ type: 'update', ref: docRef('vehiclePayments', p.id), data: p.data }))
+                ...vpPatches.map(p => ({ type: 'update', ref: docRef('vehiclePayments', p.id), data: p.data })),
+                ...cpPatches.map(p => ({ type: 'update', ref: docRef('customerPayments', p.id), data: p.data }))
               ];
               await runChunkedBatch(ops);
             }
@@ -11767,8 +12138,13 @@
               const vpNow = state.vehiclePayments.find(x => x.id === vpp.id);
               if (vpNow) Object.assign(vpNow, vpp.data);
             }
+            for (const cpp of cpPatches) {
+              const cpNow = state.customerPayments.find(x => x.id === cpp.id);
+              if (cpNow) Object.assign(cpNow, cpp.data);
+            }
             markCollectionDirty('salesOrders');
-            markCollectionDirty('vehiclePayments');
+            if (vpPatches.length > 0) markCollectionDirty('vehiclePayments');
+            if (cpPatches.length > 0) markCollectionDirty('customerPayments');
             if (useLocalFallback) saveLocalStore();
             refreshAllUI();
           }
@@ -13613,6 +13989,44 @@
       const totalVehDebtEl = document.getElementById('stat-veh-total-debt');
       if (totalVehDebtEl) totalVehDebtEl.textContent = fmtMoney(totalVehDebtSum);
 
+      const grpSumBox = document.getElementById('vehicles-group-summary');
+      if (grpSumBox) {
+        const allCarriersForGrp = getAllCarrierKeysAndNames();
+        const carrierGroups = detectCarrierGroups(allCarriersForGrp);
+        if (carrierGroups.length > 0) {
+          grpSumBox.classList.remove('hidden');
+          grpSumBox.innerHTML = `
+            <div class="text-[11px] font-extrabold text-amber-900 uppercase flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-3.5 h-3.5 text-amber-600"></i>
+              <span>Nhóm nhà xe nhiều tuyến (gộp cước &amp; trả gộp nhanh)</span>
+            </div>` + carrierGroups.map(g => {
+              const gDebt = g.keys.reduce((s, k) => s + (vehDebtMap.get(k)?.totalDebt || 0), 0);
+              const gUnpaid = g.keys.reduce((s, k) => s + (vehDebtMap.get(k)?.unpaidOrders.length || 0), 0);
+              const routeNames = g.keys.map(k => getCanonicalVehicleName(k === '__none__' ? '' : k));
+              const encKeys = escapeJsUri(JSON.stringify(g.keys));
+              const encLabel = escapeJsUri(g.reason === 'prefix' ? g.label : '');
+              return `
+                <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="font-extrabold text-amber-950">${escapeHtml(g.label)}</span>
+                      <span class="px-1.5 py-0.5 rounded-full bg-amber-200/80 text-amber-900 text-[10px] font-extrabold">${g.keys.length} tuyến</span>
+                      <span class="font-black ${gDebt > 0 ? 'text-rose-700' : 'text-emerald-700'}">${gDebt > 0 ? `Nợ ${fmtMoney(gDebt)} (${gUnpaid} đơn)` : 'Đã trả đủ (0đ)'}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-600 truncate mt-0.5">${escapeHtml(routeNames.join(' • '))}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="openVehStatementModalForGroup(decodeURIComponent('${encKeys}'), decodeURIComponent('${encLabel}'))" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] shadow-xs">HĐ Gộp</button>
+                    <button type="button" onclick="openVehPayModalForGroup(decodeURIComponent('${encKeys}'), decodeURIComponent('${encLabel}'))" ${gDebt <= 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg ${gDebt > 0 ? 'bg-amber-600 hover:bg-amber-700 text-white shadow-xs' : 'bg-slate-200 text-slate-400 cursor-not-allowed'} font-bold text-[11px]">Trả gộp</button>
+                  </div>
+                </div>`;
+            }).join('');
+        } else {
+          grpSumBox.classList.add('hidden');
+          grpSumBox.innerHTML = '';
+        }
+      }
+
       const vehBox = document.getElementById('vehicles-list');
       if (!vehBox) return;
 
@@ -13917,25 +14331,64 @@
       return { keys, unpaidOrders, totalDebt, totalKgUnpaid, totalBagsUnpaid };
     }
 
-    // Tự động nhận diện nhóm các tuyến cùng 1 nhà xe (VD: "Xe Hiếu Cần Thơ", "Xe Hiếu Chợ", "Xe Hiếu Cty" -> nhóm "Xe Hiếu")
+    const CARRIER_GENERIC_TWO_WORDS = new Set([
+      'nha xe', 'chanh xe', 'xe nha', 'xe tai', 'xe cho', 'xe khach', 'xe giao', 'tu giao', 'xe gui', 'gui xe', 'xe ba'
+    ]);
+    const CARRIER_GENERIC_ONE_WORD = new Set([
+      'xe', 'nha', 'chanh', 'tu', 'giao', 'tai', 'khach', 'gui', 'cho', 'tuyen', 'di', 've', 'cong', 'cty'
+    ]);
+
+    // Trích tên nhà xe gốc chuẩn xác cho cả 3 kiểu đặt tên:
+    // 1) "Nhà xe Hiếu Cần Thơ" / "Chành xe Hiếu Chợ" -> "Nhà xe Hiếu" / "Chành xe Hiếu"
+    // 2) "Xe Hiếu Cần Thơ" / "Xe Hiếu Chợ" / "Xe Hiếu Cty" -> "Xe Hiếu"
+    // 3) "Hiếu Cần Thơ" / "Hiếu Chợ" / "Hiếu Cty" -> "Hiếu"
+    function extractCarrierGroupPrefix(rawName) {
+      const cleanName = String(rawName || '').trim().replace(/\s+/g, ' ');
+      const words = cleanName.split(' ').filter(Boolean);
+      if (words.length < 2) return null;
+
+      const w0 = normalizeVN(words[0]);
+      const w1 = normalizeVN(words[1]);
+      const twoNorm = `${w0} ${w1}`;
+
+      if (CARRIER_GENERIC_TWO_WORDS.has(twoNorm)) {
+        if (words.length >= 3) {
+          const w2 = normalizeVN(words[2]);
+          if (w2 && !CARRIER_GENERIC_ONE_WORD.has(w2)) {
+            const label = words.slice(0, 3).join(' ');
+            return { norm: normalizeVN(label), label };
+          }
+        }
+        return null;
+      }
+
+      if (w0 === 'xe' || w0 === 'chanh') {
+        if (w1 && !CARRIER_GENERIC_ONE_WORD.has(w1)) {
+          const label = words.slice(0, 2).join(' ');
+          return { norm: normalizeVN(label), label };
+        }
+        return null;
+      }
+
+      if (w0 && w0.length >= 2 && !CARRIER_GENERIC_ONE_WORD.has(w0)) {
+        return { norm: w0, label: words[0] };
+      }
+      return null;
+    }
+
+    // Tự động nhận diện nhóm các tuyến cùng 1 nhà xe (theo tên gốc hoặc trùng SĐT tài xế)
     function detectCarrierGroups(carriers) {
-      const genericPrefixes = new Set(['xe nha', 'xe tai', 'xe cho', 'xe khach', 'xe giao', 'tu giao', 'chanh xe']);
       const prefixMap = new Map();
 
       for (const c of carriers) {
         if (c.key === '__none__') continue;
-        const cleanName = String(c.name || '').trim().replace(/\s+/g, ' ');
-        const words = cleanName.split(' ').filter(Boolean);
-        if (words.length >= 2) {
-          const rawPrefix = words.slice(0, 2).join(' ');
-          const normPrefix = normalizeVN(rawPrefix);
-          if (normPrefix && !genericPrefixes.has(normPrefix)) {
-            if (!prefixMap.has(normPrefix)) {
-              prefixMap.set(normPrefix, { id: 'pfx_' + normPrefix, label: rawPrefix, keys: [], reason: 'prefix' });
-            }
-            const g = prefixMap.get(normPrefix);
-            if (!g.keys.includes(c.key)) g.keys.push(c.key);
+        const pfx = extractCarrierGroupPrefix(c.name);
+        if (pfx) {
+          if (!prefixMap.has(pfx.norm)) {
+            prefixMap.set(pfx.norm, { id: 'pfx_' + pfx.norm, label: pfx.label, keys: [], reason: 'prefix' });
           }
+          const g = prefixMap.get(pfx.norm);
+          if (!g.keys.includes(c.key)) g.keys.push(c.key);
         }
       }
 
@@ -13974,7 +14427,7 @@
       return groups;
     }
 
-    // Tự suy tên nhà xe chung ngắn gọn nếu tất cả tuyến đang chọn cùng tiền tố tên (VD: Xe Hiếu Cần Thơ + Xe Hiếu Chợ -> "Xe Hiếu")
+    // Tự suy tên nhà xe chung ngắn gọn nếu tất cả tuyến đang chọn cùng tiền tố tên (VD: "Xe Hiếu", "Nhà xe Hiếu", "Hiếu")
     function inferCommonCarrierName(vehKeys) {
       if (!Array.isArray(vehKeys) || vehKeys.length < 2) return '';
       const names = vehKeys
@@ -13994,13 +14447,34 @@
           break;
         }
       }
-      const genericOnly = new Set(['xe', 'nha xe', 'chanh', 'chanh xe', 'xe tai', 'xe khach', 'xe cho', 'xe nha']);
       const candidate = common.join(' ').trim();
-      if (candidate && common.length >= 2 && !genericOnly.has(normalizeVN(candidate))) {
-        return candidate;
-      }
-      return '';
+      const candNorm = normalizeVN(candidate);
+      if (!candNorm || candNorm.length < 2) return '';
+      if (CARRIER_GENERIC_ONE_WORD.has(candNorm) || CARRIER_GENERIC_TWO_WORDS.has(candNorm)) return '';
+      return candidate;
     }
+
+    window.openVehPayModalForGroup = function(keysJson, groupLabel = '') {
+      try {
+        const keys = JSON.parse(keysJson);
+        if (Array.isArray(keys) && keys.length > 0) {
+          openVehPayModal(keys, groupLabel);
+        }
+      } catch (e) {
+        console.error('openVehPayModalForGroup error:', e);
+      }
+    };
+
+    window.openVehStatementModalForGroup = function(keysJson, groupLabel = '') {
+      try {
+        const keys = JSON.parse(keysJson);
+        if (Array.isArray(keys) && keys.length > 0) {
+          openVehStatementModal(keys, groupLabel);
+        }
+      } catch (e) {
+        console.error('openVehStatementModalForGroup error:', e);
+      }
+    };
 
     window.openVehPayModal = function(vehKeyOrKeys, customTitle = '') {
       const rawKeys = Array.isArray(vehKeyOrKeys) ? vehKeyOrKeys : [vehKeyOrKeys];
@@ -14452,7 +14926,7 @@
     };
 
     // ==================== HÓA ĐƠN / BẢNG KÊ CƯỚC NHÀ XE (1 HOẶC GỘP NHIỀU TUYẾN / NHÀ XE) ====================
-    window.openVehStatementModal = function(vehKey = null) {
+    window.openVehStatementModal = function(vehKey = null, customGroupLabel = '') {
       const carriers = getAllCarrierKeysAndNames();
       if (carriers.length === 0) {
         showToast('Chưa có nhà xe hoặc chuyến hàng nào để xuất hóa đơn nhà xe!', 'error');
@@ -14461,9 +14935,16 @@
 
       const vehDebtMap = buildVehicleDebtMap();
       const isFromReport = vehKey === '__from_report__';
+      const isKeyArray = Array.isArray(vehKey);
       state.vstGroupNameManual = false;
 
-      if (isFromReport) {
+      if (isKeyArray) {
+        const validSet = new Set(carriers.map(c => c.key));
+        const normalizedKeys = Array.from(new Set(
+          vehKey.map(k => (k === '__none__' ? '__none__' : normalizeVehicleKey(k))).filter(k => validSet.has(k))
+        ));
+        state.vstSelectedVehKeys = normalizedKeys.length > 0 ? normalizedKeys : [carriers[0].key];
+      } else if (isFromReport) {
         const repFrom = document.getElementById('srep-from')?.value || '';
         const repTo = document.getElementById('srep-to')?.value || '';
         document.getElementById('vst-from').value = repFrom;
@@ -14501,7 +14982,7 @@
 
       const groupNameEl = document.getElementById('vst-group-name');
       if (groupNameEl) {
-        groupNameEl.value = inferCommonCarrierName(state.vstSelectedVehKeys);
+        groupNameEl.value = (isKeyArray && customGroupLabel) ? customGroupLabel : inferCommonCarrierName(state.vstSelectedVehKeys);
       }
 
       const selSet = new Set(state.vstSelectedVehKeys);
