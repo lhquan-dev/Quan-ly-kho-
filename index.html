@@ -3568,7 +3568,7 @@
       vehicleReturnTarget: null,
       soOrderSource: 'khach_dat',
       soItems: [],
-      soShippingPayer: 'khach',
+      soShippingPayer: 'nha',
       soShippingMode: 'per_kg',
       custPayCustomerId: null,
       custPayMode: 'thu_gop',
@@ -8780,7 +8780,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v44_prod',
+        version: 'v45_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -11407,7 +11407,7 @@
         document.getElementById('so-note').value = '';
         setSalesOrderReferrer('');
         setSalesOrderSource('khach_dat');
-        setSalesShippingPayer('khach');
+        setSalesShippingPayer('nha');
         setSalesShippingMode('per_kg');
         document.getElementById('so-ship-rate').value = 0;
         document.getElementById('so-ship-flat').value = 0;
@@ -11481,7 +11481,7 @@
           document.getElementById('so-vehicle').value = '';
           syncVehicleSelectFromInput('so-vehicle', 'so-vehicle-select');
           const hasShipPaid = Boolean(state.editingOrder && (Number(state.editingOrder.shippingPaidAmount) || 0) > 0);
-          if (!hasShipPaid) setSalesShippingPayer('xe_nha');
+          if (!hasShipPaid && !state.editingOrder) setSalesShippingPayer('nha');
         }
       }
       if (!state.editingOrder) {
@@ -11519,22 +11519,23 @@
           return;
         }
         if ((Number(veh.defaultRatePerKg) || 0) > 0) {
-          if (state.soShippingPayer === 'xe_nha') setSalesShippingPayer('khach');
+          if (state.soShippingPayer === 'xe_nha') setSalesShippingPayer('nha');
           setSalesShippingMode('per_kg');
           document.getElementById('so-ship-rate').value = veh.defaultRatePerKg;
           document.getElementById('so-ship-flat').value = 0;
         } else if ((Number(veh.defaultFlatFee) || 0) > 0) {
-          if (state.soShippingPayer === 'xe_nha') setSalesShippingPayer('khach');
+          if (state.soShippingPayer === 'xe_nha') setSalesShippingPayer('nha');
           setSalesShippingMode('flat');
           document.getElementById('so-ship-flat').value = veh.defaultFlatFee;
           document.getElementById('so-ship-rate').value = 0;
         } else {
+          if (state.soShippingPayer === 'xe_nha') setSalesShippingPayer('nha');
           document.getElementById('so-ship-rate').value = 0;
           document.getElementById('so-ship-flat').value = 0;
         }
         updateSalesOrderPreview();
-      } else if (state.soShippingPayer === 'xe_nha' && selVal === '__custom__') {
-        setSalesShippingPayer('khach');
+      } else if (state.soShippingPayer === 'xe_nha' && (selVal === '__custom__' || vName)) {
+        setSalesShippingPayer('nha');
       }
     };
 
