@@ -701,11 +701,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">Giá Củ Sen mặc định</label>
-                <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="set-cu-price" required placeholder="VD: 4.000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-lotus-500" />
+                <input type="text" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-money-input="1" id="set-cu-price" required placeholder="VD: 4.000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-lotus-500" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">Giá Sen Giống mặc định</label>
-                <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="set-giong-price" required placeholder="VD: 5.000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-lotus-500" />
+                <input type="text" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-money-input="1" id="set-giong-price" required placeholder="VD: 5.000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-lotus-500" />
               </div>
             </div>
             <button type="submit" id="btn-save-prices" class="w-full py-2.5 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-bold text-sm transition">
@@ -1479,7 +1479,7 @@
             </div>
           </div>
           <div class="flex items-center gap-3">
-            <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="w-fuel-per-person" oninput="updateWeighingPreview()" value="15.000" placeholder="0" class="w-36 px-3 py-2 rounded-xl border border-amber-300 bg-white font-extrabold text-sm text-amber-900" />
+            <input type="text" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-money-input="1" id="w-fuel-per-person" oninput="updateWeighingPreview()" value="15.000" placeholder="0" class="w-36 px-3 py-2 rounded-xl border border-amber-300 bg-white font-extrabold text-sm text-amber-900" />
             <div id="w-fuel-calc-text" class="text-xs font-bold text-amber-800">Tổng xăng: 15.000đ (1 người)</div>
           </div>
         </div>
@@ -1503,7 +1503,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Đơn giá Củ Sen (đ/kg)</label>
-              <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="w-cu-price" placeholder="VD: 4.000" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-white font-bold text-sm" />
+              <input type="text" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-money-input="1" id="w-cu-price" placeholder="VD: 4.000" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-white font-bold text-sm" />
               <div class="flex flex-wrap gap-1 mt-1.5">
                 <button type="button" onclick="setPriceInput('w-cu-price', 3000)" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold hover:bg-emerald-100">3k</button>
                 <button type="button" onclick="setPriceInput('w-cu-price', 3500)" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold hover:bg-emerald-100">3.5k</button>
@@ -1531,7 +1531,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Đơn giá Sen Giống (đ/kg)</label>
-              <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="w-giong-price" placeholder="VD: 5.000" class="w-full px-3 py-2 rounded-xl border border-teal-200 bg-white font-bold text-sm" />
+              <input type="text" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-money-input="1" id="w-giong-price" placeholder="VD: 5.000" class="w-full px-3 py-2 rounded-xl border border-teal-200 bg-white font-bold text-sm" />
               <div class="flex flex-wrap gap-1 mt-1.5">
                 <button type="button" onclick="setPriceInput('w-giong-price', 3000)" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold hover:bg-teal-100">3k</button>
                 <button type="button" onclick="setPriceInput('w-giong-price', 3500)" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold hover:bg-teal-100">3.5k</button>
@@ -1720,7 +1720,7 @@
             </div>
           </div>
           <input type="hidden" id="wk-init-type" value="debt" />
-          <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="wk-init-debt" value="0" placeholder="VD: 50.000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-lotus-500" />
+          <input type="text" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-money-input="1" id="wk-init-debt" value="0" placeholder="VD: 50.000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-lotus-500" />
           <p id="wk-init-debt-hint" class="text-[11px] text-slate-500">Nhập số tiền thợ đang nợ trước khi dùng web (0 nếu không có).</p>
         </div>
         <div id="wk-edit-bal-hint" class="hidden text-[11px] text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 font-semibold">
@@ -1757,7 +1757,7 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Số tiền (VNĐ) *</label>
-          <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="dtx-amount" required oninput="updateDebtTxPreview()" placeholder="VD: 500.000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-black text-lg text-slate-900" />
+          <input type="text" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-money-input="1" id="dtx-amount" required oninput="updateDebtTxPreview()" placeholder="VD: 500.000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-black text-lg text-slate-900" />
           <div id="dtx-quick-btns" class="flex flex-wrap gap-1.5 mt-2">
             <button type="button" onclick="setInputVal('dtx-amount', 100000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">100k</button>
             <button type="button" onclick="setInputVal('dtx-amount', 200000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">200k</button>
@@ -1813,7 +1813,7 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Mức tiền xăng mặc định / người</label>
-          <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="pd-fuel" required value="15.000" placeholder="VD: 15.000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-sm" />
+          <input type="text" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-money-input="1" id="pd-fuel" value="15.000" placeholder="VD: 15.000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-sm" />
           <div class="flex gap-1.5 mt-1.5">
             <button type="button" onclick="setInputVal('pd-fuel', 0)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">0đ</button>
             <button type="button" onclick="setInputVal('pd-fuel', 15000)" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">15.000đ (Gần)</button>
@@ -2004,7 +2004,7 @@
           <div id="so-ship-fee-row" class="flex flex-wrap items-center gap-3">
             <div id="so-ship-perkg-box" class="flex-1 min-w-[200px] space-y-1.5">
               <div class="flex flex-wrap items-center gap-2">
-                <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="so-ship-rate" oninput="updateSalesOrderPreview()" value="0" placeholder="0đ/kg" class="w-32 px-3 py-2 rounded-xl border border-amber-300 bg-white font-extrabold text-sm text-amber-900" />
+                <input type="text" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-money-input="1" id="so-ship-rate" oninput="updateSalesOrderPreview()" value="0" placeholder="0đ/kg" class="w-32 px-3 py-2 rounded-xl border border-amber-300 bg-white font-extrabold text-sm text-amber-900" />
                 <span class="text-xs font-bold text-amber-800">đ/kg</span>
                 <div class="flex flex-wrap gap-1">
                   <button type="button" onclick="setInputVal('so-ship-rate', 0)" class="px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 text-[11px] font-extrabold">0đ</button>
@@ -2018,7 +2018,7 @@
 
             <div id="so-ship-flat-box" class="hidden flex-1 min-w-[200px] space-y-1.5">
               <div class="flex flex-wrap items-center gap-2">
-                <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="so-ship-flat" oninput="updateSalesOrderPreview()" value="0" placeholder="0đ (Miễn phí)" class="w-36 px-3 py-2 rounded-xl border border-amber-300 bg-white font-extrabold text-sm text-amber-900" />
+                <input type="text" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-money-input="1" id="so-ship-flat" oninput="updateSalesOrderPreview()" value="0" placeholder="0đ (Miễn phí)" class="w-36 px-3 py-2 rounded-xl border border-amber-300 bg-white font-extrabold text-sm text-amber-900" />
                 <div class="flex flex-wrap gap-1">
                   <button type="button" onclick="setInputVal('so-ship-flat', 0)" class="px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 text-[11px] font-extrabold">0đ</button>
                   <button type="button" onclick="setInputVal('so-ship-flat', 100000)" class="px-2 py-1 rounded-lg bg-white border border-amber-200 text-[11px] font-bold">100k</button>
@@ -2126,7 +2126,7 @@
         </div>
         <div id="cust-opening-debt-box">
           <label class="block text-xs font-bold text-slate-600 mb-1">Nợ cũ gối đầu trước khi dùng web (nếu có)</label>
-          <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="cust-opening-debt" value="0" placeholder="VD: 5.000.000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-sm" />
+          <input type="text" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-money-input="1" id="cust-opening-debt" value="0" placeholder="VD: 5.000.000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-sm" />
           <p id="cust-opening-debt-note" class="hidden text-[11px] text-amber-700 font-semibold mt-1"></p>
         </div>
         <div>
@@ -2180,7 +2180,7 @@
               <label for="cp-lump-amount" class="block text-xs font-extrabold text-amber-900">Số tiền khách chuyển / trả theo bill (VNĐ):</label>
               <button type="button" onclick="setCustPayLump('')" class="text-[11px] font-bold text-slate-500 hover:text-rose-600">Xóa số</button>
             </div>
-            <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="cp-lump-amount" oninput="updateCustPayPreview()" placeholder="VD: 20.000.000" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white font-black text-xl text-slate-900" />
+            <input type="text" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-money-input="1" id="cp-lump-amount" oninput="updateCustPayPreview()" placeholder="VD: 20.000.000" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white font-black text-xl text-slate-900" />
             <div id="cp-lump-readout" class="hidden text-xs font-extrabold text-lotus-800 bg-white/90 px-3 py-1.5 rounded-lg border border-amber-200 flex items-center justify-between gap-2"></div>
             <div id="cp-lump-quick-btns" class="flex flex-wrap gap-1.5"></div>
             <p class="text-[11px] text-amber-800">Không cần tích từng đơn — nhập đúng số tiền khách chuyển, hệ thống tự trừ vào tổng nợ (ưu tiên nợ cũ &amp; đơn cũ nhất trước) và giữ nguyên số dư còn lại sang kỳ sau.</p>
@@ -2272,11 +2272,11 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Cước mặc định (đ/kg)</label>
-              <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="veh-rate" value="0" placeholder="0 = miễn phí" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 font-bold text-sm" />
+              <input type="text" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-money-input="1" id="veh-rate" value="0" placeholder="0 = miễn phí" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 font-bold text-sm" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Hoặc trọn gói chuyến</label>
-              <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="veh-flat" value="0" placeholder="0 = miễn phí" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 font-bold text-sm" />
+              <input type="text" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-money-input="1" id="veh-flat" value="0" placeholder="0 = miễn phí" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 font-bold text-sm" />
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -2504,7 +2504,7 @@
         <div id="vp-mode-lump" class="hidden space-y-3">
           <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200 space-y-2.5">
             <label class="block text-xs font-extrabold text-amber-900">Số tiền kho chuyển / trả nhà xe lần này (VNĐ):</label>
-            <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="vp-lump-amount" oninput="updateVehPayPreview()" placeholder="VD: 2.000.000" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white font-black text-xl text-slate-900" />
+            <input type="text" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-money-input="1" id="vp-lump-amount" oninput="updateVehPayPreview()" placeholder="VD: 2.000.000" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white font-black text-xl text-slate-900" />
             <div id="vp-lump-quick-btns" class="flex flex-wrap gap-1.5"></div>
             <p class="text-[11px] text-amber-800">Hệ thống tự động trừ gối đầu (FIFO) từ đơn cũ nhất trước; phần thiếu sẽ giữ nguyên công nợ cho lần trả sau.</p>
           </div>
@@ -3720,6 +3720,7 @@
     function setMoneyInputVal(elOrId, val) {
       const el = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
       if (!el) return;
+      delete el.dataset.restoreZeroOnBlur;
       el.value = formatMoneyInputStr(val);
     }
 
@@ -3745,36 +3746,73 @@
       if (!el || el.dataset?.moneyInput !== '1') return;
       const raw = String(el.value ?? '');
       const selStart = typeof el.selectionStart === 'number' ? el.selectionStart : raw.length;
-      const rawDigitsBeforeCaret = raw.slice(0, selStart).replace(/\D+/g, '').length;
-      const rawDigits = raw.replace(/\D+/g, '');
+      const wasAtEnd = selStart >= raw.length;
+      const digitsAfter = raw.slice(selStart).replace(/\D+/g, '').length;
+      let digits = raw.replace(/\D+/g, '');
 
-      if (!rawDigits) {
+      if (!digits) {
         if (el.value !== '') el.value = '';
         return;
       }
 
-      let normalized = rawDigits.replace(/^0+(?=\d)/, '');
-      const strippedLeading = rawDigits.length - normalized.length;
-      if (normalized.length > 12) normalized = normalized.slice(0, 12);
-
-      const formatted = normalized.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-      const targetDigitsBeforeCaret = Math.max(0, Math.min(normalized.length, rawDigitsBeforeCaret - strippedLeading));
-
-      if (el.value !== formatted) {
-        el.value = formatted;
+      // Chỉ bỏ số 0 đầu khi đang gõ ở cuối chuỗi; giữ nguyên chuỗi .000 phía sau con trỏ khi sửa đầu số (VD: 35.000 -> xóa 35 -> gõ 47 -> 47.000)
+      if (digitsAfter === 0) {
+        digits = digits.replace(/^0+(?=\d)/, '');
       }
 
-      let newPos = 0;
-      let seenDigits = 0;
-      while (newPos < formatted.length && seenDigits < targetDigitsBeforeCaret) {
-        if (formatted[newPos] >= '0' && formatted[newPos] <= '9') seenDigits++;
-        newPos++;
+      if (digits.length > 12) {
+        if (digitsAfter === 0) {
+          digits = digits.slice(0, 12);
+        } else {
+          const keepBefore = Math.max(0, 12 - digitsAfter);
+          digits = (digits.slice(0, keepBefore) + digits.slice(digits.length - digitsAfter)).slice(0, 12);
+        }
+      }
+
+      const formatted = digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+      // Không động vào el.value hay con trỏ khi chuỗi đã đúng định dạng (chống nhảy số trên bàn phím iOS/Android)
+      if (el.value === formatted) return;
+
+      el.value = formatted;
+
+      if (document.activeElement !== el) return;
+
+      if (wasAtEnd && digitsAfter === 0) {
+        try {
+          if (el.selectionStart !== formatted.length) {
+            el.setSelectionRange(formatted.length, formatted.length);
+          }
+        } catch (_) {}
+        return;
+      }
+
+      let newPos = formatted.length;
+      let seenAfter = 0;
+      while (newPos > 0 && seenAfter < digitsAfter) {
+        newPos--;
+        if (formatted[newPos] >= '0' && formatted[newPos] <= '9') seenAfter++;
+      }
+      if (newPos > 0 && formatted[newPos - 1] === '.') {
+        newPos--;
       }
       try {
-        if (document.activeElement === el) {
-          el.setSelectionRange(newPos, newPos);
-        }
+        el.setSelectionRange(newPos, newPos);
       } catch (_) {}
+    }
+
+    function normalizeMoneyInputOnBlur(el) {
+      if (!el || el.dataset?.moneyInput !== '1') return;
+      const hadZero = el.dataset.restoreZeroOnBlur === '1';
+      delete el.dataset.restoreZeroOnBlur;
+      const digits = String(el.value ?? '').replace(/\D+/g, '');
+      if (!digits) {
+        if (hadZero) el.value = '0';
+        else if (el.value !== '') el.value = '';
+        return;
+      }
+      const clean = formatMoneyInputStr(digits);
+      if (el.value !== clean) el.value = clean;
     }
 
     function moneyToVietnameseWords(amount) {
@@ -7374,11 +7412,11 @@
                 <button type="button" id="pay-wmode-retain-${wid}" onclick="setPayWorkerMode('${wid}', 'retain')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition bg-amber-600 text-white">Giữ thêm (-)</button>
                 <button type="button" id="pay-wmode-payout-${wid}" onclick="setPayWorkerMode('${wid}', 'payout')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition text-slate-600">Trả kèm (+)</button>
               </div>
-              <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="pay-deduct-${wid}" value="0" oninput="onPayDeductionInput('${wid}')" placeholder="Nhập số tiền..." class="flex-1 min-w-[120px] px-3 py-2 rounded-xl border border-indigo-300 bg-white font-extrabold text-sm text-slate-900" />
+              <input type="text" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-money-input="1" id="pay-deduct-${wid}" value="0" oninput="onPayDeductionInput('${wid}')" placeholder="Nhập số tiền..." class="flex-1 min-w-[120px] px-3 py-2 rounded-xl border border-indigo-300 bg-white font-extrabold text-sm text-slate-900" />
             </div>`
           : `<div class="flex items-center gap-2">
               <label class="text-xs font-bold text-slate-600 shrink-0">${debtOwed > 0 ? 'Trừ nợ / Giữ lẻ:' : 'Giữ tiền lẻ:'}</label>
-              <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="pay-deduct-${wid}" value="0" oninput="onPayDeductionInput('${wid}')" placeholder="VD: 8.000" class="flex-1 px-3 py-2 rounded-xl border border-amber-300 bg-white font-extrabold text-sm text-slate-900" />
+              <input type="text" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-money-input="1" id="pay-deduct-${wid}" value="0" oninput="onPayDeductionInput('${wid}')" placeholder="VD: 8.000" class="flex-1 px-3 py-2 rounded-xl border border-amber-300 bg-white font-extrabold text-sm text-slate-900" />
             </div>`;
 
         return `
@@ -8884,7 +8922,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v49_prod',
+        version: 'v50_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -11939,7 +11977,7 @@
                   <label class="block text-[11px] font-bold text-slate-500 mb-1">Số bọc (${it.packType}kg)</label>
                   <div class="flex items-center gap-1">
                     <button type="button" onclick="stepSalesOrderBags(${idx}, -1)" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-base shrink-0">−</button>
-                    <input type="number" inputmode="numeric" id="so-row-bags-${idx}" min="0" step="1" value="${it.bagCount}" oninput="updateSalesOrderItem(${idx}, 'bagCount', this.value)" class="w-full px-2 py-2 rounded-xl border border-slate-300 font-extrabold text-sm text-center" />
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-int-input="1" id="so-row-bags-${idx}" value="${it.bagCount}" placeholder="0" oninput="updateSalesOrderItem(${idx}, 'bagCount', this.value)" class="w-full px-2 py-2 rounded-xl border border-slate-300 font-extrabold text-sm text-center" />
                     <button type="button" onclick="stepSalesOrderBags(${idx}, 1)" class="w-10 h-10 rounded-xl bg-lotus-100 hover:bg-lotus-200 text-lotus-800 font-black text-base shrink-0">+</button>
                   </div>
                 </div>
@@ -11953,7 +11991,7 @@
               `}
               <div class="${isLe ? 'col-span-2 sm:col-span-2' : 'col-span-2 sm:col-span-1'}">
                 <label class="block text-[11px] font-bold text-slate-500 mb-1">Giá bán (đ/kg) • <span id="so-row-kg-${idx}" class="text-lotus-700">${m.totalBagCount} bọc / ${fmtKg(m.totalKg)}kg</span></label>
-                <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" value="${formatMoneyInputStr(it.unitPrice)}" oninput="updateSalesOrderItem(${idx}, 'unitPrice', this.value)" placeholder="VD: 47.000" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm" />
+                <input type="text" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-money-input="1" value="${formatMoneyInputStr(it.unitPrice)}" oninput="updateSalesOrderItem(${idx}, 'unitPrice', this.value)" placeholder="VD: 47.000" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm" />
                 ${showLastPriceHint ? `<button type="button" onclick="applySalesItemPrice(${idx}, ${lastCustPrice})" class="mt-1 text-[11px] font-extrabold text-sky-700 hover:underline">↳ Dùng giá gần nhất khách này: ${fmtMoney(lastCustPrice)}</button>` : ''}
               </div>
             </div>
@@ -14108,7 +14146,7 @@
         priceBox.innerHTML = SALES_PRODUCTS.map(p => `
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">${escapeHtml(p.name)} (đ/kg)</label>
-            <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="sp-price-${p.key}" value="${formatMoneyInputStr(getDefaultSalePrice(p.key))}" required placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-sm text-slate-800" />
+            <input type="text" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-money-input="1" id="sp-price-${p.key}" value="${formatMoneyInputStr(getDefaultSalePrice(p.key))}" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-sm text-slate-800" />
           </div>`).join('');
       }
       const shopNameEl = document.getElementById('sc-shop-name');
@@ -14244,9 +14282,13 @@
       e.preventDefault();
       const prices = {};
       for (const p of SALES_PRODUCTS) {
-        const rawVal = document.getElementById(`sp-price-${p.key}`)?.value;
-        const trimmed = String(rawVal ?? '').trim();
-        prices[p.key] = trimmed === '' ? DEFAULT_SALES_PRICES[p.key] : parseMoneyInput(trimmed);
+        const spEl = document.getElementById(`sp-price-${p.key}`);
+        const trimmed = String(spEl?.value ?? '').trim();
+        if (trimmed === '') {
+          prices[p.key] = spEl?.dataset?.restoreZeroOnBlur === '1' ? 0 : DEFAULT_SALES_PRICES[p.key];
+        } else {
+          prices[p.key] = parseMoneyInput(trimmed);
+        }
       }
       const shopName = document.getElementById('sc-shop-name').value.trim() || 'KHO CỦ SEN TƯƠI';
       const shopPhone = document.getElementById('sc-shop-phone').value.trim();
@@ -19271,38 +19313,84 @@
         });
       }
     });
-    // Tự động định dạng dấu chấm hàng nghìn (VD: 47.000) khi nhập ở mọi ô tiền (chạy ở capture phase trước mọi oninput)
+    // Tự động định dạng dấu chấm hàng nghìn (VD: 47.000) ổn định trên cả iPhone, Android và Máy tính
+    document.addEventListener('beforeinput', (ev) => {
+      const el = ev.target;
+      if (!el || el.readOnly || el.disabled) return;
+      const isMoney = el.dataset?.moneyInput === '1';
+      const isInt = el.dataset?.intInput === '1';
+      if (!isMoney && !isInt) return;
+
+      // Chặn ký tự không phải số (chữ, dấu chấm, dấu phẩy, dấu trừ) ngay trước khi vào ô để con trỏ không bao giờ bị nhảy
+      if (ev.inputType === 'insertText' && typeof ev.data === 'string') {
+        if (!/\d/.test(ev.data)) {
+          ev.preventDefault();
+          return;
+        }
+      }
+
+      if (!isMoney) return;
+
+      // Hỗ trợ xóa lùi / Delete mượt qua dấu chấm hàng nghìn trên CẢ bàn phím điện thoại (iOS/Android) lẫn máy tính
+      if (ev.inputType === 'deleteContentBackward' && typeof el.selectionStart === 'number' && el.selectionStart === el.selectionEnd && el.selectionStart > 1) {
+        const pos = el.selectionStart;
+        if (el.value[pos - 1] === '.') {
+          ev.preventDefault();
+          el.value = el.value.slice(0, pos - 2) + el.value.slice(pos);
+          try { el.setSelectionRange(pos - 2, pos - 2); } catch (_) {}
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      } else if (ev.inputType === 'deleteContentForward' && typeof el.selectionStart === 'number' && el.selectionStart === el.selectionEnd && el.selectionStart < el.value.length - 1) {
+        const pos = el.selectionStart;
+        if (el.value[pos] === '.') {
+          ev.preventDefault();
+          el.value = el.value.slice(0, pos) + el.value.slice(pos + 2);
+          try { el.setSelectionRange(pos, pos); } catch (_) {}
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+    }, true);
+
     document.addEventListener('input', (ev) => {
+      const el = ev.target;
+      if (!el || el.dataset?.moneyInput !== '1') return;
+      // Không sửa el.value khi bộ gõ điện thoại đang ghép ký tự (tránh lặp số / nhảy con trỏ trên Android Gboard/Samsung/Laban Key)
+      if (ev.isComposing) return;
+      formatMoneyInputLive(el);
+    }, true);
+
+    document.addEventListener('compositionend', (ev) => {
       const el = ev.target;
       if (el && el.dataset?.moneyInput === '1') {
         formatMoneyInputLive(el);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
       }
     }, true);
 
-    // Khi chạm vào ô tiền đang là "0" → tự bôi đen số 0 để gõ số mới thay thế ngay (tránh chạm bên trái số 0 bị dư 1 số 0 gấp 10 lần!)
+    // Khi chạm vào ô đang là "0" → làm trống ngay để gõ số mới từ đầu (triệt tiêu hoàn toàn lỗi chạm bên trái số 0 bị gấp 10 lần)
     document.addEventListener('focus', (ev) => {
       const el = ev.target;
       if (!el || el.readOnly || el.disabled) return;
-      if (el.dataset?.moneyInput === '1' && el.value === '0') {
-        el.dataset.selectZeroOnce = '1';
-        setTimeout(() => {
-          try {
-            if (document.activeElement === el && el.value === '0') {
-              el.setSelectionRange(0, el.value.length);
-            }
-          } catch (_) {}
-        }, 0);
+      if ((el.dataset?.moneyInput === '1' || el.dataset?.intInput === '1') && el.value === '0') {
+        el.dataset.restoreZeroOnBlur = '1';
+        el.value = '';
+      } else if (el.dataset?.moneyInput === '1' || el.dataset?.intInput === '1') {
+        delete el.dataset.restoreZeroOnBlur;
       }
     }, true);
 
-    document.addEventListener('mouseup', (ev) => {
+    // Khi rời khỏi ô: chuẩn hóa sạch số 0 thừa (VD: "000" -> "0") hoặc khôi phục "0" nếu chưa gõ gì
+    document.addEventListener('blur', (ev) => {
       const el = ev.target;
-      if (el && el.dataset?.moneyInput === '1' && el.dataset.selectZeroOnce === '1') {
-        delete el.dataset.selectZeroOnce;
-        if (el.value === '0') {
-          ev.preventDefault();
-          try { el.setSelectionRange(0, el.value.length); } catch (_) {}
-        }
+      if (!el) return;
+      if (el.dataset?.moneyInput === '1') {
+        normalizeMoneyInputOnBlur(el);
+      } else if (el.dataset?.intInput === '1') {
+        const hadZero = el.dataset.restoreZeroOnBlur === '1';
+        delete el.dataset.restoreZeroOnBlur;
+        const digits = String(el.value ?? '').replace(/\D+/g, '');
+        if (!digits && hadZero) el.value = '0';
+        else if (digits) el.value = String(Math.min(999999, parseInt(digits, 10)));
       }
     }, true);
 
@@ -19316,8 +19404,7 @@
       const cleanDigits = sanitizePastedMoneyText(pasted);
       const start = typeof el.selectionStart === 'number' ? el.selectionStart : el.value.length;
       const end = typeof el.selectionEnd === 'number' ? el.selectionEnd : el.value.length;
-      const nextRaw = el.value.slice(0, start) + cleanDigits + el.value.slice(end);
-      el.value = nextRaw;
+      el.value = el.value.slice(0, start) + cleanDigits + el.value.slice(end);
       const caretPos = start + cleanDigits.length;
       try { el.setSelectionRange(caretPos, caretPos); } catch (_) {}
       el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -19335,27 +19422,30 @@
       }
     }, true);
 
-    document.addEventListener('keydown', (ev) => {
-      const el = ev.target;
-      if (!el || el.dataset?.moneyInput !== '1' || el.readOnly || el.disabled) return;
-      if (ev.key === 'Backspace' && typeof el.selectionStart === 'number' && el.selectionStart === el.selectionEnd && el.selectionStart > 1) {
-        const pos = el.selectionStart;
-        if (el.value[pos - 1] === '.') {
-          ev.preventDefault();
-          el.value = el.value.slice(0, pos - 2) + el.value.slice(pos);
-          try { el.setSelectionRange(pos - 2, pos - 2); } catch (_) {}
-          el.dispatchEvent(new Event('input', { bubbles: true }));
+    // Dự phòng cho trình duyệt cũ không hỗ trợ beforeinput
+    if (!('onbeforeinput' in window)) {
+      document.addEventListener('keydown', (ev) => {
+        const el = ev.target;
+        if (!el || el.dataset?.moneyInput !== '1' || el.readOnly || el.disabled) return;
+        if (ev.key === 'Backspace' && typeof el.selectionStart === 'number' && el.selectionStart === el.selectionEnd && el.selectionStart > 1) {
+          const pos = el.selectionStart;
+          if (el.value[pos - 1] === '.') {
+            ev.preventDefault();
+            el.value = el.value.slice(0, pos - 2) + el.value.slice(pos);
+            try { el.setSelectionRange(pos - 2, pos - 2); } catch (_) {}
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        } else if (ev.key === 'Delete' && typeof el.selectionStart === 'number' && el.selectionStart === el.selectionEnd && el.selectionStart < el.value.length - 1) {
+          const pos = el.selectionStart;
+          if (el.value[pos] === '.') {
+            ev.preventDefault();
+            el.value = el.value.slice(0, pos) + el.value.slice(pos + 2);
+            try { el.setSelectionRange(pos, pos); } catch (_) {}
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+          }
         }
-      } else if (ev.key === 'Delete' && typeof el.selectionStart === 'number' && el.selectionStart === el.selectionEnd && el.selectionStart < el.value.length - 1) {
-        const pos = el.selectionStart;
-        if (el.value[pos] === '.') {
-          ev.preventDefault();
-          el.value = el.value.slice(0, pos) + el.value.slice(pos + 2);
-          try { el.setSelectionRange(pos, pos); } catch (_) {}
-          el.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-      }
-    }, true);
+      }, true);
+    }
 
     // Đóng danh sách tìm người đào khi chạm/bấm ra ngoài
     document.addEventListener('click', (ev) => {
