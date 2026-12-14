@@ -701,11 +701,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">Giá Củ Sen mặc định</label>
-                <input type="number" inputmode="numeric" id="set-cu-price" step="1" min="100" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-lotus-500" />
+                <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="set-cu-price" required placeholder="VD: 4.000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-lotus-500" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">Giá Sen Giống mặc định</label>
-                <input type="number" inputmode="numeric" id="set-giong-price" step="1" min="100" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-lotus-500" />
+                <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="set-giong-price" required placeholder="VD: 5.000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-lotus-500" />
               </div>
             </div>
             <button type="submit" id="btn-save-prices" class="w-full py-2.5 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-bold text-sm transition">
@@ -1479,7 +1479,7 @@
             </div>
           </div>
           <div class="flex items-center gap-3">
-            <input type="number" inputmode="numeric" id="w-fuel-per-person" oninput="updateWeighingPreview()" step="1" min="0" value="15000" class="w-36 px-3 py-2 rounded-xl border border-amber-300 bg-white font-extrabold text-sm text-amber-900" />
+            <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="w-fuel-per-person" oninput="updateWeighingPreview()" value="15.000" placeholder="0" class="w-36 px-3 py-2 rounded-xl border border-amber-300 bg-white font-extrabold text-sm text-amber-900" />
             <div id="w-fuel-calc-text" class="text-xs font-bold text-amber-800">Tổng xăng: 15.000đ (1 người)</div>
           </div>
         </div>
@@ -1503,7 +1503,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Đơn giá Củ Sen (đ/kg)</label>
-              <input type="number" inputmode="numeric" id="w-cu-price" step="1" min="0" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-white font-bold text-sm" />
+              <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="w-cu-price" placeholder="VD: 4.000" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-white font-bold text-sm" />
               <div class="flex flex-wrap gap-1 mt-1.5">
                 <button type="button" onclick="setPriceInput('w-cu-price', 3000)" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold hover:bg-emerald-100">3k</button>
                 <button type="button" onclick="setPriceInput('w-cu-price', 3500)" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold hover:bg-emerald-100">3.5k</button>
@@ -1531,7 +1531,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Đơn giá Sen Giống (đ/kg)</label>
-              <input type="number" inputmode="numeric" id="w-giong-price" step="1" min="0" class="w-full px-3 py-2 rounded-xl border border-teal-200 bg-white font-bold text-sm" />
+              <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="w-giong-price" placeholder="VD: 5.000" class="w-full px-3 py-2 rounded-xl border border-teal-200 bg-white font-bold text-sm" />
               <div class="flex flex-wrap gap-1 mt-1.5">
                 <button type="button" onclick="setPriceInput('w-giong-price', 3000)" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold hover:bg-teal-100">3k</button>
                 <button type="button" onclick="setPriceInput('w-giong-price', 3500)" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold hover:bg-teal-100">3.5k</button>
@@ -1720,7 +1720,7 @@
             </div>
           </div>
           <input type="hidden" id="wk-init-type" value="debt" />
-          <input type="number" inputmode="numeric" id="wk-init-debt" min="0" step="1" value="0" placeholder="VD: 50000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-lotus-500" />
+          <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="wk-init-debt" value="0" placeholder="VD: 50.000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-lotus-500" />
           <p id="wk-init-debt-hint" class="text-[11px] text-slate-500">Nhập số tiền thợ đang nợ trước khi dùng web (0 nếu không có).</p>
         </div>
         <div id="wk-edit-bal-hint" class="hidden text-[11px] text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 font-semibold">
@@ -1757,7 +1757,7 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Số tiền (VNĐ) *</label>
-          <input type="number" inputmode="numeric" id="dtx-amount" required min="1" step="1" oninput="updateDebtTxPreview()" placeholder="VD: 500000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-black text-lg text-slate-900" />
+          <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="dtx-amount" required oninput="updateDebtTxPreview()" placeholder="VD: 500.000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-black text-lg text-slate-900" />
           <div id="dtx-quick-btns" class="flex flex-wrap gap-1.5 mt-2">
             <button type="button" onclick="setInputVal('dtx-amount', 100000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">100k</button>
             <button type="button" onclick="setInputVal('dtx-amount', 200000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">200k</button>
@@ -1813,7 +1813,7 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Mức tiền xăng mặc định / người</label>
-          <input type="number" inputmode="numeric" id="pd-fuel" required min="0" step="1" value="15000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-sm" />
+          <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="pd-fuel" required value="15.000" placeholder="VD: 15.000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-sm" />
           <div class="flex gap-1.5 mt-1.5">
             <button type="button" onclick="setInputVal('pd-fuel', 0)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">0đ</button>
             <button type="button" onclick="setInputVal('pd-fuel', 15000)" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">15.000đ (Gần)</button>
@@ -2004,7 +2004,7 @@
           <div id="so-ship-fee-row" class="flex flex-wrap items-center gap-3">
             <div id="so-ship-perkg-box" class="flex-1 min-w-[200px] space-y-1.5">
               <div class="flex flex-wrap items-center gap-2">
-                <input type="number" inputmode="numeric" id="so-ship-rate" oninput="updateSalesOrderPreview()" min="0" step="1" value="0" placeholder="0đ/kg" class="w-32 px-3 py-2 rounded-xl border border-amber-300 bg-white font-extrabold text-sm text-amber-900" />
+                <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="so-ship-rate" oninput="updateSalesOrderPreview()" value="0" placeholder="0đ/kg" class="w-32 px-3 py-2 rounded-xl border border-amber-300 bg-white font-extrabold text-sm text-amber-900" />
                 <span class="text-xs font-bold text-amber-800">đ/kg</span>
                 <div class="flex flex-wrap gap-1">
                   <button type="button" onclick="setInputVal('so-ship-rate', 0)" class="px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 text-[11px] font-extrabold">0đ</button>
@@ -2018,7 +2018,7 @@
 
             <div id="so-ship-flat-box" class="hidden flex-1 min-w-[200px] space-y-1.5">
               <div class="flex flex-wrap items-center gap-2">
-                <input type="number" inputmode="numeric" id="so-ship-flat" oninput="updateSalesOrderPreview()" min="0" step="1" value="0" placeholder="0đ (Miễn phí)" class="w-36 px-3 py-2 rounded-xl border border-amber-300 bg-white font-extrabold text-sm text-amber-900" />
+                <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="so-ship-flat" oninput="updateSalesOrderPreview()" value="0" placeholder="0đ (Miễn phí)" class="w-36 px-3 py-2 rounded-xl border border-amber-300 bg-white font-extrabold text-sm text-amber-900" />
                 <div class="flex flex-wrap gap-1">
                   <button type="button" onclick="setInputVal('so-ship-flat', 0)" class="px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 text-[11px] font-extrabold">0đ</button>
                   <button type="button" onclick="setInputVal('so-ship-flat', 100000)" class="px-2 py-1 rounded-lg bg-white border border-amber-200 text-[11px] font-bold">100k</button>
@@ -2126,7 +2126,7 @@
         </div>
         <div id="cust-opening-debt-box">
           <label class="block text-xs font-bold text-slate-600 mb-1">Nợ cũ gối đầu trước khi dùng web (nếu có)</label>
-          <input type="number" inputmode="numeric" id="cust-opening-debt" min="0" step="1" value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-sm" />
+          <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="cust-opening-debt" value="0" placeholder="VD: 5.000.000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-sm" />
           <p id="cust-opening-debt-note" class="hidden text-[11px] text-amber-700 font-semibold mt-1"></p>
         </div>
         <div>
@@ -2180,7 +2180,7 @@
               <label for="cp-lump-amount" class="block text-xs font-extrabold text-amber-900">Số tiền khách chuyển / trả theo bill (VNĐ):</label>
               <button type="button" onclick="setCustPayLump('')" class="text-[11px] font-bold text-slate-500 hover:text-rose-600">Xóa số</button>
             </div>
-            <input type="number" inputmode="numeric" id="cp-lump-amount" oninput="updateCustPayPreview()" min="0" step="1" placeholder="VD: 20000000" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white font-black text-xl text-slate-900" />
+            <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="cp-lump-amount" oninput="updateCustPayPreview()" placeholder="VD: 20.000.000" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white font-black text-xl text-slate-900" />
             <div id="cp-lump-readout" class="hidden text-xs font-extrabold text-lotus-800 bg-white/90 px-3 py-1.5 rounded-lg border border-amber-200 flex items-center justify-between gap-2"></div>
             <div id="cp-lump-quick-btns" class="flex flex-wrap gap-1.5"></div>
             <p class="text-[11px] text-amber-800">Không cần tích từng đơn — nhập đúng số tiền khách chuyển, hệ thống tự trừ vào tổng nợ (ưu tiên nợ cũ &amp; đơn cũ nhất trước) và giữ nguyên số dư còn lại sang kỳ sau.</p>
@@ -2272,11 +2272,11 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Cước mặc định (đ/kg)</label>
-              <input type="number" inputmode="numeric" id="veh-rate" min="0" step="1" value="0" placeholder="0 = miễn phí" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 font-bold text-sm" />
+              <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="veh-rate" value="0" placeholder="0 = miễn phí" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 font-bold text-sm" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Hoặc trọn gói chuyến</label>
-              <input type="number" inputmode="numeric" id="veh-flat" min="0" step="1" value="0" placeholder="0 = miễn phí" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 font-bold text-sm" />
+              <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="veh-flat" value="0" placeholder="0 = miễn phí" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 font-bold text-sm" />
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -2504,7 +2504,7 @@
         <div id="vp-mode-lump" class="hidden space-y-3">
           <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200 space-y-2.5">
             <label class="block text-xs font-extrabold text-amber-900">Số tiền kho chuyển / trả nhà xe lần này (VNĐ):</label>
-            <input type="number" inputmode="numeric" id="vp-lump-amount" oninput="updateVehPayPreview()" min="0" step="1" placeholder="VD: 2000000" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white font-black text-xl text-slate-900" />
+            <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="vp-lump-amount" oninput="updateVehPayPreview()" placeholder="VD: 2.000.000" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white font-black text-xl text-slate-900" />
             <div id="vp-lump-quick-btns" class="flex flex-wrap gap-1.5"></div>
             <p class="text-[11px] text-amber-800">Hệ thống tự động trừ gối đầu (FIFO) từ đơn cũ nhất trước; phần thiếu sẽ giữ nguyên công nợ cho lần trả sau.</p>
           </div>
@@ -3694,6 +3694,89 @@
       return val.toLocaleString('vi-VN') + 'đ';
     }
 
+    const MAX_MONEY_INPUT = 999999999999;
+
+    function parseMoneyInput(raw) {
+      if (typeof raw === 'number') {
+        return Number.isFinite(raw) ? Math.min(MAX_MONEY_INPUT, Math.max(0, Math.round(raw))) : 0;
+      }
+      const digits = String(raw ?? '').replace(/\D+/g, '');
+      if (!digits) return 0;
+      const num = parseInt(digits, 10);
+      return Number.isFinite(num) ? Math.min(MAX_MONEY_INPUT, Math.max(0, num)) : 0;
+    }
+
+    function formatMoneyInputStr(val) {
+      if (val === '' || val === null || val === undefined) return '';
+      const n = parseMoneyInput(val);
+      return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function getMoneyInputVal(elOrId) {
+      const el = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
+      return parseMoneyInput(el?.value);
+    }
+
+    function setMoneyInputVal(elOrId, val) {
+      const el = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
+      if (!el) return;
+      el.value = formatMoneyInputStr(val);
+    }
+
+    function sanitizePastedMoneyText(rawText) {
+      let s = String(rawText ?? '').trim();
+      if (!s) return '';
+      s = s.replace(/(?:vnđ|vnd|đ|d)\s*$/i, '').trim();
+      // Nếu chuỗi dán có phần thập phân cuối (VD: "47.000,00", "47,000.00", "47000.00") → bỏ phần lẻ sau dấu thập phân để không bị nhân 100 lần
+      if (/^[\d.,\s]+[.,]\d{1,2}$/.test(s)) {
+        const lastSepIdx = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
+        const sepChar = s[lastSepIdx];
+        const otherSep = sepChar === '.' ? ',' : '.';
+        const beforePart = s.slice(0, lastSepIdx);
+        const sepCount = (s.match(new RegExp('\\' + sepChar, 'g')) || []).length;
+        if (beforePart.includes(otherSep) || sepCount === 1) {
+          s = beforePart;
+        }
+      }
+      return s.replace(/\D+/g, '');
+    }
+
+    function formatMoneyInputLive(el) {
+      if (!el || el.dataset?.moneyInput !== '1') return;
+      const raw = String(el.value ?? '');
+      const selStart = typeof el.selectionStart === 'number' ? el.selectionStart : raw.length;
+      const rawDigitsBeforeCaret = raw.slice(0, selStart).replace(/\D+/g, '').length;
+      const rawDigits = raw.replace(/\D+/g, '');
+
+      if (!rawDigits) {
+        if (el.value !== '') el.value = '';
+        return;
+      }
+
+      let normalized = rawDigits.replace(/^0+(?=\d)/, '');
+      const strippedLeading = rawDigits.length - normalized.length;
+      if (normalized.length > 12) normalized = normalized.slice(0, 12);
+
+      const formatted = normalized.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      const targetDigitsBeforeCaret = Math.max(0, Math.min(normalized.length, rawDigitsBeforeCaret - strippedLeading));
+
+      if (el.value !== formatted) {
+        el.value = formatted;
+      }
+
+      let newPos = 0;
+      let seenDigits = 0;
+      while (newPos < formatted.length && seenDigits < targetDigitsBeforeCaret) {
+        if (formatted[newPos] >= '0' && formatted[newPos] <= '9') seenDigits++;
+        newPos++;
+      }
+      try {
+        if (document.activeElement === el) {
+          el.setSelectionRange(newPos, newPos);
+        }
+      } catch (_) {}
+    }
+
     function moneyToVietnameseWords(amount) {
       const raw = Math.round(Number(amount) || 0);
       if (raw === 0) return 'Không đồng';
@@ -3765,6 +3848,7 @@
 
     function calcLineMoney(kg, price) {
       const prod = (Number(kg) || 0) * (Number(price) || 0);
+      if (!Number.isFinite(prod)) return 0;
       return Math.round(Number(prod.toFixed(4)));
     }
 
@@ -3961,8 +4045,8 @@
     window.setInputVal = function(id, val) {
       const el = document.getElementById(id);
       if (el) {
-        el.value = val;
-        el.dispatchEvent(new Event('input'));
+        el.value = el.dataset?.moneyInput === '1' ? formatMoneyInputStr(val) : val;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
       }
     };
 
@@ -5242,8 +5326,8 @@
             };
             const cuEl = document.getElementById('set-cu-price');
             const giEl = document.getElementById('set-giong-price');
-            if (cuEl && document.activeElement !== cuEl) cuEl.value = state.settings.cuSenPrice;
-            if (giEl && document.activeElement !== giEl) giEl.value = state.settings.senGiongPrice;
+            if (cuEl && document.activeElement !== cuEl) setMoneyInputVal(cuEl, state.settings.cuSenPrice);
+            if (giEl && document.activeElement !== giEl) setMoneyInputVal(giEl, state.settings.senGiongPrice);
             scheduleRefreshUI();
           }
           if (scfg) {
@@ -5505,8 +5589,8 @@
         if (!hasLocal || !state.settings.initialized) {
           await seedSampleData();
         } else {
-          document.getElementById('set-cu-price').value = state.settings.cuSenPrice;
-          document.getElementById('set-giong-price').value = state.settings.senGiongPrice;
+          setMoneyInputVal('set-cu-price', state.settings.cuSenPrice);
+          setMoneyInputVal('set-giong-price', state.settings.senGiongPrice);
           refreshAllUI();
         }
         window.addEventListener('storage', (ev) => {
@@ -6389,11 +6473,11 @@
         } else {
           document.getElementById('w-pond').selectedIndex = 0;
         }
-        document.getElementById('w-fuel-per-person').value = slip.fuelPerPerson;
+        setMoneyInputVal('w-fuel-per-person', slip.fuelPerPerson);
         document.getElementById('w-cu-gross').value = slip.cuSenGrossExpr || (slip.cuSenGross || '');
-        document.getElementById('w-cu-price').value = slip.cuSenPrice ?? state.settings.cuSenPrice;
+        setMoneyInputVal('w-cu-price', slip.cuSenPrice ?? state.settings.cuSenPrice);
         document.getElementById('w-giong-gross').value = slip.senGiongGrossExpr || (slip.senGiongGross || '');
-        document.getElementById('w-giong-price').value = slip.senGiongPrice ?? state.settings.senGiongPrice;
+        setMoneyInputVal('w-giong-price', slip.senGiongPrice ?? state.settings.senGiongPrice);
         document.getElementById('w-note').value = slip.note || '';
 
         const grpSearchEl = document.getElementById('w-worker-group-search');
@@ -6413,9 +6497,9 @@
         document.getElementById('w-pond').selectedIndex = 0;
         onWeighingPondChange();
         document.getElementById('w-cu-gross').value = '';
-        document.getElementById('w-cu-price').value = state.settings.cuSenPrice;
+        setMoneyInputVal('w-cu-price', state.settings.cuSenPrice);
         document.getElementById('w-giong-gross').value = '';
-        document.getElementById('w-giong-price').value = state.settings.senGiongPrice;
+        setMoneyInputVal('w-giong-price', state.settings.senGiongPrice);
         document.getElementById('w-note').value = '';
         const grpSearchEl = document.getElementById('w-worker-group-search');
         if (grpSearchEl) grpSearchEl.value = '';
@@ -6787,18 +6871,18 @@
       const pid = document.getElementById('w-pond').value;
       const pond = state.ponds.find(p => p.id === pid);
       if (pond) {
-        document.getElementById('w-fuel-per-person').value = pond.defaultFuel || 0;
+        setMoneyInputVal('w-fuel-per-person', pond.defaultFuel || 0);
         updateWeighingPreview();
       }
     };
 
     window.setFuelPerPerson = function(val) {
-      document.getElementById('w-fuel-per-person').value = val;
+      setMoneyInputVal('w-fuel-per-person', val);
       updateWeighingPreview();
     };
 
     window.setPriceInput = function(id, val) {
-      document.getElementById(id).value = val;
+      setMoneyInputVal(id, val);
     };
 
     window.updateWeighingPreview = function() {
@@ -6819,7 +6903,7 @@
         ? 'text-xs font-black text-rose-700 bg-rose-100 px-2 py-0.5 rounded-lg'
         : 'text-xs font-black text-teal-700 bg-teal-100 px-2 py-0.5 rounded-lg';
 
-      const fuelPer = Math.max(0, Math.round(Number(document.getElementById('w-fuel-per-person').value) || 0));
+      const fuelPer = getMoneyInputVal('w-fuel-per-person');
       if (state.digMode === 'group') {
         const grpCnt = state.selectedGroupWorkerIds.length;
         const totalFuel = fuelPer * grpCnt;
@@ -6891,13 +6975,13 @@
         return;
       }
 
-      const cuPrice = Math.max(0, Math.round(Number(document.getElementById('w-cu-price').value) || 0));
-      const giongPrice = Math.max(0, Math.round(Number(document.getElementById('w-giong-price').value) || 0));
+      const cuPrice = getMoneyInputVal('w-cu-price');
+      const giongPrice = getMoneyInputVal('w-giong-price');
       if ((cuGross > 0 && cuPrice === 0) || (giongGross > 0 && giongPrice === 0)) {
         const okZero = await showConfirm('Đơn giá đang bằng 0đ?', 'Bạn đang nhập số ký nhưng đơn giá là 0đ/kg. Bạn có chắc muốn lưu phiếu này không?');
         if (!okZero) return;
       }
-      const fuelPerPerson = Math.max(0, Math.round(Number(document.getElementById('w-fuel-per-person').value) || 0));
+      const fuelPerPerson = getMoneyInputVal('w-fuel-per-person');
       const fuelTotal = fuelPerPerson * workerIds.length;
       const note = document.getElementById('w-note').value.trim();
 
@@ -7290,11 +7374,11 @@
                 <button type="button" id="pay-wmode-retain-${wid}" onclick="setPayWorkerMode('${wid}', 'retain')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition bg-amber-600 text-white">Giữ thêm (-)</button>
                 <button type="button" id="pay-wmode-payout-${wid}" onclick="setPayWorkerMode('${wid}', 'payout')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition text-slate-600">Trả kèm (+)</button>
               </div>
-              <input type="number" inputmode="numeric" id="pay-deduct-${wid}" value="0" min="0" step="1" oninput="onPayDeductionInput('${wid}')" placeholder="Nhập số tiền..." class="flex-1 min-w-[120px] px-3 py-2 rounded-xl border border-indigo-300 bg-white font-extrabold text-sm text-slate-900" />
+              <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="pay-deduct-${wid}" value="0" oninput="onPayDeductionInput('${wid}')" placeholder="Nhập số tiền..." class="flex-1 min-w-[120px] px-3 py-2 rounded-xl border border-indigo-300 bg-white font-extrabold text-sm text-slate-900" />
             </div>`
           : `<div class="flex items-center gap-2">
               <label class="text-xs font-bold text-slate-600 shrink-0">${debtOwed > 0 ? 'Trừ nợ / Giữ lẻ:' : 'Giữ tiền lẻ:'}</label>
-              <input type="number" inputmode="numeric" id="pay-deduct-${wid}" value="0" min="0" step="1" oninput="onPayDeductionInput('${wid}')" placeholder="VD: 8000" class="flex-1 px-3 py-2 rounded-xl border border-amber-300 bg-white font-extrabold text-sm text-slate-900" />
+              <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="pay-deduct-${wid}" value="0" oninput="onPayDeductionInput('${wid}')" placeholder="VD: 8.000" class="flex-1 px-3 py-2 rounded-xl border border-amber-300 bg-white font-extrabold text-sm text-slate-900" />
             </div>`;
 
         return `
@@ -7336,14 +7420,14 @@
         const bP = document.getElementById(`pay-wmode-payout-${wid}`);
         if (bR) bR.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition text-slate-600';
         if (bP) bP.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition bg-indigo-600 text-white';
-        if (input) input.value = Math.abs(amt);
+        if (input) setMoneyInputVal(input, Math.abs(amt));
       } else {
         state.payWorkerModes[wid] = 'retain';
         const bR = document.getElementById(`pay-wmode-retain-${wid}`);
         const bP = document.getElementById(`pay-wmode-payout-${wid}`);
         if (bR) bR.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition bg-amber-600 text-white';
         if (bP) bP.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition text-slate-600';
-        if (input) input.value = amt;
+        if (input) setMoneyInputVal(input, amt);
       }
       onPayDeductionInput(wid);
     };
@@ -7366,11 +7450,11 @@
       const changeHeld = Math.max(0, -rawDebt);
       const mode = changeHeld > 0 ? (state.payWorkerModes[wid] || 'retain') : 'retain';
       const input = document.getElementById(`pay-deduct-${wid}`);
-      let absVal = Math.max(0, Math.round(Number(input?.value) || 0));
+      let absVal = getMoneyInputVal(input);
 
       if (mode === 'payout' && absVal > changeHeld) {
         absVal = changeHeld;
-        if (input) input.value = absVal;
+        if (input) setMoneyInputVal(input, absVal);
       }
 
       const signedAdj = mode === 'payout' ? -absVal : absVal;
@@ -8136,7 +8220,7 @@
       document.getElementById('wk-name').value = w ? w.name : '';
       document.getElementById('wk-phone').value = w ? (w.phone || '') : '';
       document.getElementById('wk-note').value = w ? (w.note || '') : '';
-      document.getElementById('wk-init-debt').value = 0;
+      setMoneyInputVal('wk-init-debt', 0);
       setWorkerInitType('debt');
       document.getElementById('wk-init-debt-box').classList.toggle('hidden', Boolean(w));
       document.getElementById('wk-edit-bal-hint')?.classList.toggle('hidden', !w);
@@ -8220,7 +8304,7 @@
           refreshAllUI();
           showToast('Đã cập nhật nhân công và đồng bộ tên!');
         } else {
-          const initAmt = Math.max(0, Math.round(Number(document.getElementById('wk-init-debt').value) || 0));
+          const initAmt = getMoneyInputVal('wk-init-debt');
           const initType = document.getElementById('wk-init-type')?.value === 'change' ? 'change' : 'debt';
           const signedInitDebt = initType === 'change' ? -initAmt : initAmt;
           const wkData = { name, phone, note, debt: signedInitDebt };
@@ -8328,7 +8412,7 @@
       document.getElementById('dtx-worker-id').value = w.id;
       document.getElementById('dtx-type').value = type;
       document.getElementById('dtx-date').value = getDateStr(0);
-      document.getElementById('dtx-amount').value = type === 'chi_tien_le' ? changeHeld : '';
+      setMoneyInputVal('dtx-amount', type === 'chi_tien_le' ? changeHeld : '');
       document.getElementById('dtx-note').value = '';
 
       const isBorrow = type === 'muon';
@@ -8407,7 +8491,7 @@
       if (!hint) return;
       const wid = document.getElementById('dtx-worker-id')?.value;
       const type = document.getElementById('dtx-type')?.value;
-      const amt = Math.max(0, Math.round(Number(document.getElementById('dtx-amount')?.value) || 0));
+      const amt = getMoneyInputVal('dtx-amount');
       const w = state.workers.find(x => x.id === wid);
       if (!w || amt <= 0) {
         hint.classList.add('hidden');
@@ -8456,10 +8540,15 @@
       const wid = document.getElementById('dtx-worker-id').value;
       const type = document.getElementById('dtx-type').value;
       const date = document.getElementById('dtx-date').value;
-      const amount = Math.max(0, Math.round(Number(document.getElementById('dtx-amount').value) || 0));
+      const amount = getMoneyInputVal('dtx-amount');
       const note = document.getElementById('dtx-note').value.trim();
 
-      if (!wid || amount <= 0) return;
+      if (!wid) return;
+      if (amount <= 0) {
+        showToast('Vui lòng nhập số tiền lớn hơn 0đ!', 'error');
+        document.getElementById('dtx-amount')?.focus();
+        return;
+      }
 
       await withActionLock('debt_tx_' + wid, 'dtx-submit-btn', async () => {
         const w = state.workers.find(x => x.id === wid);
@@ -8663,8 +8752,8 @@
     function renderSettingsTab() {
       const cuInput = document.getElementById('set-cu-price');
       const giongInput = document.getElementById('set-giong-price');
-      if (cuInput && document.activeElement !== cuInput) cuInput.value = state.settings.cuSenPrice;
-      if (giongInput && document.activeElement !== giongInput) giongInput.value = state.settings.senGiongPrice;
+      if (cuInput && document.activeElement !== cuInput) setMoneyInputVal(cuInput, state.settings.cuSenPrice);
+      if (giongInput && document.activeElement !== giongInput) setMoneyInputVal(giongInput, state.settings.senGiongPrice);
 
       const box = document.getElementById('ponds-list');
       if (state.ponds.length === 0) {
@@ -8692,7 +8781,7 @@
       document.getElementById('modal-pond-title').textContent = p ? 'Sửa Hầm Sen' : 'Thêm Hầm Sen Mới';
       document.getElementById('pd-id').value = p ? p.id : '';
       document.getElementById('pd-name').value = p ? p.name : '';
-      document.getElementById('pd-fuel').value = p ? (p.defaultFuel || 0) : 15000;
+      setMoneyInputVal('pd-fuel', p ? (p.defaultFuel || 0) : 15000);
       document.getElementById('pd-note').value = p ? (p.note || '') : '';
       openModal('modal-pond');
     };
@@ -8701,7 +8790,7 @@
       e.preventDefault();
       const id = document.getElementById('pd-id').value;
       const name = document.getElementById('pd-name').value.trim();
-      const defaultFuel = Math.max(0, Math.round(Number(document.getElementById('pd-fuel').value) || 0));
+      const defaultFuel = getMoneyInputVal('pd-fuel');
       const note = document.getElementById('pd-note').value.trim();
       if (!name) return;
 
@@ -8780,8 +8869,12 @@
 
     window.handleSaveDefaultPrices = async function(e) {
       e.preventDefault();
-      const cuSenPrice = Math.max(100, Math.round(Number(document.getElementById('set-cu-price').value) || 4000));
-      const senGiongPrice = Math.max(100, Math.round(Number(document.getElementById('set-giong-price').value) || 5000));
+      const cuSenPrice = getMoneyInputVal('set-cu-price');
+      const senGiongPrice = getMoneyInputVal('set-giong-price');
+      if (cuSenPrice < 100 || senGiongPrice < 100) {
+        showToast('Đơn giá mặc định phải từ 100đ/kg trở lên!', 'error');
+        return;
+      }
       await withActionLock('save_prices', 'btn-save-prices', async () => {
         await dbSet('settings', 'prices', { cuSenPrice, senGiongPrice, initialized: true });
         showToast('Đã lưu đơn giá mặc định!');
@@ -8791,7 +8884,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v46_prod',
+        version: 'v49_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -9808,8 +9901,8 @@
       const dailyMap = {};
       for (const s of slips) {
         if (!dailyMap[s.date]) dailyMap[s.date] = { cu: 0, giong: 0 };
-        dailyMap[s.date].cu += Number(s.cuSenNet) || 0;
-        dailyMap[s.date].giong += Number(s.senGiongNet) || 0;
+        dailyMap[s.date].cu = roundKg(dailyMap[s.date].cu + (Number(s.cuSenNet) || 0));
+        dailyMap[s.date].giong = roundKg(dailyMap[s.date].giong + (Number(s.senGiongNet) || 0));
       }
       const dates = Object.keys(dailyMap).sort();
       const dailyCu = dates.map(d => roundKg(dailyMap[d].cu));
@@ -10133,13 +10226,17 @@
       for (const o of state.salesOrders) {
         if (!includeDrafts && o.status === 'dat_hang') continue;
         const k = normalizeVehicleKey(o.vehicleName);
-        if (!map.has(k) && ((Number(o.shippingFee) || 0) > 0 || k !== '__none__')) {
-          map.set(k, getCanonicalVehicleName(o.vehicleName));
+        const hasFee = (Number(o.shippingFee) || 0) > 0;
+        if (!map.has(k) && (hasFee || k !== '__none__')) {
+          map.set(k, getCanonicalVehicleName(o.vehicleName, hasFee));
+        } else if (k === '__none__' && hasFee && map.get(k) === 'Xe nhà tự vận chuyển') {
+          map.set(k, 'Xe chưa ghi tên');
         }
       }
       for (const vp of state.vehiclePayments) {
         const k = normalizeVehicleKey(vp.vehicleName);
-        if (!map.has(k)) map.set(k, getCanonicalVehicleName(vp.vehicleName));
+        if (!map.has(k)) map.set(k, getCanonicalVehicleName(vp.vehicleName, true));
+        else if (k === '__none__' && map.get(k) === 'Xe nhà tự vận chuyển') map.set(k, 'Xe chưa ghi tên');
       }
       return Array.from(map.entries()).map(([key, name]) => ({ key, name }));
     }
@@ -10339,11 +10436,11 @@
       if (sel.value === '__custom__') {
         inp.value = '';
         inp.focus();
-        onSalesVehicleInput(false);
+        onSalesVehicleInput(false, false);
         return;
       }
       inp.value = sel.value;
-      onSalesVehicleInput(false);
+      onSalesVehicleInput(false, sel.value === '');
     };
 
     window.onCustVehicleSelectChange = function() {
@@ -11392,8 +11489,8 @@
         } else {
           document.getElementById('so-vehicle').value = sourceOrder.vehicleName || '';
           syncVehicleSelectFromInput('so-vehicle', 'so-vehicle-select');
-          document.getElementById('so-ship-rate').value = sourceOrder.shippingRatePerKg || 0;
-          document.getElementById('so-ship-flat').value = sourceOrder.shippingCalcMode === 'flat' ? (sourceOrder.shippingFee || 0) : 0;
+          setMoneyInputVal('so-ship-rate', sourceOrder.shippingRatePerKg || 0);
+          setMoneyInputVal('so-ship-flat', sourceOrder.shippingCalcMode === 'flat' ? (sourceOrder.shippingFee || 0) : 0);
         }
 
         if (order && order.status === 'cho_thu') {
@@ -11420,8 +11517,8 @@
         setSalesOrderSource('khach_dat');
         setSalesShippingPayer('nha');
         setSalesShippingMode('per_kg');
-        document.getElementById('so-ship-rate').value = 0;
-        document.getElementById('so-ship-flat').value = 0;
+        setMoneyInputVal('so-ship-rate', 0);
+        setMoneyInputVal('so-ship-flat', 0);
         state.soItems = [];
         onSalesOrderCustomerChange();
 
@@ -11483,8 +11580,8 @@
       const c = state.customers.find(x => x.id === cid);
       const vehInp = document.getElementById('so-vehicle');
       if (!vehInp || !vehInp.disabled) {
-        document.getElementById('so-ship-rate').value = 0;
-        document.getElementById('so-ship-flat').value = 0;
+        setMoneyInputVal('so-ship-rate', 0);
+        setMoneyInputVal('so-ship-flat', 0);
         if (c && c.defaultVehicle) {
           document.getElementById('so-vehicle').value = c.defaultVehicle;
           onSalesVehicleInput(true);
@@ -11502,26 +11599,28 @@
       updateSalesOrderPreview();
     };
 
-    window.onSalesVehicleInput = function(syncSelect = true) {
+    window.onSalesVehicleInput = function(syncSelect = true, explicitEmptyFromSelect = false) {
       if (syncSelect) syncVehicleSelectFromInput('so-vehicle', 'so-vehicle-select');
       const vName = (document.getElementById('so-vehicle').value || '').trim().toLowerCase();
       const hasShipPaid = Boolean(state.editingOrder && (Number(state.editingOrder.shippingPaidAmount) || 0) > 0);
       const selVal = document.getElementById('so-vehicle-select')?.value || '';
       if (!vName) {
-        document.getElementById('so-ship-rate').value = 0;
-        document.getElementById('so-ship-flat').value = 0;
-        if (!hasShipPaid && selVal !== '__custom__') {
-          setSalesShippingPayer('xe_nha');
-        } else {
-          updateSalesOrderPreview();
+        if (explicitEmptyFromSelect) {
+          setMoneyInputVal('so-ship-rate', 0);
+          setMoneyInputVal('so-ship-flat', 0);
+          if (!hasShipPaid) {
+            setSalesShippingPayer('xe_nha');
+            return;
+          }
         }
+        updateSalesOrderPreview();
         return;
       }
       const veh = state.vehicles.find(v => (v.name || '').trim().toLowerCase() === vName);
       if (veh) {
         if (veh.isOwnVehicle) {
-          document.getElementById('so-ship-rate').value = 0;
-          document.getElementById('so-ship-flat').value = 0;
+          setMoneyInputVal('so-ship-rate', 0);
+          setMoneyInputVal('so-ship-flat', 0);
           if (!hasShipPaid) {
             setSalesShippingPayer('xe_nha');
           } else {
@@ -11532,21 +11631,23 @@
         if ((Number(veh.defaultRatePerKg) || 0) > 0) {
           if (state.soShippingPayer === 'xe_nha') setSalesShippingPayer('nha');
           setSalesShippingMode('per_kg');
-          document.getElementById('so-ship-rate').value = veh.defaultRatePerKg;
-          document.getElementById('so-ship-flat').value = 0;
+          setMoneyInputVal('so-ship-rate', veh.defaultRatePerKg);
+          setMoneyInputVal('so-ship-flat', 0);
         } else if ((Number(veh.defaultFlatFee) || 0) > 0) {
           if (state.soShippingPayer === 'xe_nha') setSalesShippingPayer('nha');
           setSalesShippingMode('flat');
-          document.getElementById('so-ship-flat').value = veh.defaultFlatFee;
-          document.getElementById('so-ship-rate').value = 0;
+          setMoneyInputVal('so-ship-flat', veh.defaultFlatFee);
+          setMoneyInputVal('so-ship-rate', 0);
         } else {
           if (state.soShippingPayer === 'xe_nha') setSalesShippingPayer('nha');
-          document.getElementById('so-ship-rate').value = 0;
-          document.getElementById('so-ship-flat').value = 0;
+          setMoneyInputVal('so-ship-rate', 0);
+          setMoneyInputVal('so-ship-flat', 0);
         }
         updateSalesOrderPreview();
       } else if (state.soShippingPayer === 'xe_nha' && (selVal === '__custom__' || vName)) {
         setSalesShippingPayer('nha');
+      } else {
+        updateSalesOrderPreview();
       }
     };
 
@@ -11618,10 +11719,8 @@
       document.getElementById('so-ship-fee-row')?.classList.toggle('hidden', isOwn);
       document.getElementById('so-ship-own-banner')?.classList.toggle('hidden', !isOwn);
       if (isOwn) {
-        const rateEl = document.getElementById('so-ship-rate');
-        const flatEl = document.getElementById('so-ship-flat');
-        if (rateEl) rateEl.value = 0;
-        if (flatEl) flatEl.value = 0;
+        setMoneyInputVal('so-ship-rate', 0);
+        setMoneyInputVal('so-ship-flat', 0);
       }
 
       const hint = document.getElementById('so-payer-hint');
@@ -11734,11 +11833,18 @@
         }
         renderSalesOrderItems();
       } else if (field === 'bagCount') {
-        item.bagCount = Math.max(0, Math.floor(Number(val) || 0));
+        const rawStr = String(val ?? '').trim();
+        const digitsOnly = rawStr.replace(/\D+/g, '');
+        const cleanBags = digitsOnly ? Math.min(999999, parseInt(digitsOnly, 10)) : 0;
+        item.bagCount = cleanBags;
+        const bagInp = document.getElementById(`so-row-bags-${idx}`);
+        if (bagInp && rawStr !== '' && bagInp.value !== String(cleanBags)) {
+          bagInp.value = String(cleanBags);
+        }
       } else if (field === 'looseKgExpr') {
         item.looseKgExpr = val;
       } else if (field === 'unitPrice') {
-        item.unitPrice = Math.max(0, Math.round(Number(val) || 0));
+        item.unitPrice = parseMoneyInput(val);
       }
       updateSalesOrderPreview();
     };
@@ -11847,7 +11953,7 @@
               `}
               <div class="${isLe ? 'col-span-2 sm:col-span-2' : 'col-span-2 sm:col-span-1'}">
                 <label class="block text-[11px] font-bold text-slate-500 mb-1">Giá bán (đ/kg) • <span id="so-row-kg-${idx}" class="text-lotus-700">${m.totalBagCount} bọc / ${fmtKg(m.totalKg)}kg</span></label>
-                <input type="number" inputmode="numeric" min="0" step="1" value="${it.unitPrice}" oninput="updateSalesOrderItem(${idx}, 'unitPrice', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm" />
+                <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" value="${formatMoneyInputStr(it.unitPrice)}" oninput="updateSalesOrderItem(${idx}, 'unitPrice', this.value)" placeholder="VD: 47.000" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm" />
                 ${showLastPriceHint ? `<button type="button" onclick="applySalesItemPrice(${idx}, ${lastCustPrice})" class="mt-1 text-[11px] font-extrabold text-sky-700 hover:underline">↳ Dùng giá gần nhất khách này: ${fmtMoney(lastCustPrice)}</button>` : ''}
               </div>
             </div>
@@ -11877,8 +11983,8 @@
       totalKg = roundKg(totalKg);
 
       const isOwnDelivery = state.soShippingPayer === 'xe_nha';
-      const ratePerKg = isOwnDelivery ? 0 : Math.max(0, Math.round(Number(document.getElementById('so-ship-rate')?.value) || 0));
-      const flatFee = isOwnDelivery ? 0 : Math.max(0, Math.round(Number(document.getElementById('so-ship-flat')?.value) || 0));
+      const ratePerKg = isOwnDelivery ? 0 : getMoneyInputVal('so-ship-rate');
+      const flatFee = isOwnDelivery ? 0 : getMoneyInputVal('so-ship-flat');
       const shippingFee = isOwnDelivery ? 0 : (state.soShippingMode === 'per_kg' ? calcLineMoney(totalKg, ratePerKg) : flatFee);
       const customerReceivable = goodsTotal + (state.soShippingPayer === 'khach' ? shippingFee : 0);
 
@@ -11980,8 +12086,8 @@
       const goodsTotal = computedItems.reduce((s, i) => s + i.subtotal, 0);
 
       const isOwnDelivery = state.soShippingPayer === 'xe_nha';
-      const ratePerKg = isOwnDelivery ? 0 : Math.max(0, Math.round(Number(document.getElementById('so-ship-rate').value) || 0));
-      const flatFee = isOwnDelivery ? 0 : Math.max(0, Math.round(Number(document.getElementById('so-ship-flat').value) || 0));
+      const ratePerKg = isOwnDelivery ? 0 : getMoneyInputVal('so-ship-rate');
+      const flatFee = isOwnDelivery ? 0 : getMoneyInputVal('so-ship-flat');
       const shippingFee = isOwnDelivery ? 0 : (state.soShippingMode === 'per_kg' ? calcLineMoney(totalKg, ratePerKg) : flatFee);
       const customerReceivable = goodsTotal + (state.soShippingPayer === 'khach' ? shippingFee : 0);
       const vehicleName = document.getElementById('so-vehicle').value.trim();
@@ -12195,6 +12301,10 @@
     window.deliverSalesOrder = async function(orderId) {
       const o = state.salesOrders.find(x => x.id === orderId);
       if (!o || o.status !== 'dat_hang') return;
+      if ((Number(o.shippingFee) || 0) > 0 && (o.shippingPayer === 'nha' || o.shippingPayer === 'khach') && !String(o.vehicleName || '').trim()) {
+        showToast('Đơn này có phí xe kho phải trả nhưng chưa ghi tên Nhà xe! Vui lòng bấm "Sửa" để chọn nhà xe trước khi chốt giao.', 'error');
+        return;
+      }
       const ok = await showConfirm(
         'Chốt lên xe giao đơn này?',
         `Đơn ${getCustomerDisplayName(o)} (${getOrderTotalBags(o)} bọc / ${fmtKg(o.totalKg)} kg - ${fmtMoney(o.customerReceivable)}) sẽ chuyển sang mục "Lên xe / Chờ thu".`
@@ -12204,6 +12314,10 @@
         const live = state.salesOrders.find(x => x.id === orderId);
         if (!live || live.status !== 'dat_hang') {
           showToast('Đơn này đã được cập nhật trên thiết bị khác!', 'error');
+          return;
+        }
+        if ((Number(live.shippingFee) || 0) > 0 && (live.shippingPayer === 'nha' || live.shippingPayer === 'khach') && !String(live.vehicleName || '').trim()) {
+          showToast('Đơn này có phí xe kho phải trả nhưng chưa ghi tên Nhà xe! Vui lòng bấm "Sửa" để chọn nhà xe.', 'error');
           return;
         }
         const nextSt = (Number(live.customerReceivable) || 0) <= 0 ? 'da_thu' : 'cho_thu';
@@ -12351,7 +12465,7 @@
       const debtInput = document.getElementById('cust-opening-debt');
       const debtNote = document.getElementById('cust-opening-debt-note');
       const alreadyPaidOpening = c ? Math.max(0, Number(c.openingDebtPaid) || 0) : 0;
-      debtInput.value = c ? Math.max(0, Number(c.openingDebt) || 0) : 0;
+      setMoneyInputVal(debtInput, c ? Math.max(0, Number(c.openingDebt) || 0) : 0);
       debtInput.disabled = alreadyPaidOpening > 0;
       debtInput.classList.toggle('bg-slate-100', alreadyPaidOpening > 0);
       if (debtNote) {
@@ -12383,7 +12497,7 @@
       }
 
       await withActionLock('save_customer', 'btn-save-customer', async () => {
-        const openingDebtVal = Math.max(0, Math.round(Number(document.getElementById('cust-opening-debt').value) || 0));
+        const openingDebtVal = getMoneyInputVal('cust-opening-debt');
         if (id) {
           const existing = state.customers.find(x => x.id === id);
           if (!existing) {
@@ -12652,7 +12766,7 @@
     };
 
     window.setCustPayLump = function(val) {
-      document.getElementById('cp-lump-amount').value = val;
+      setMoneyInputVal('cp-lump-amount', val);
       updateCustPayPreview();
     };
 
@@ -12677,7 +12791,7 @@
           }
         }
       } else {
-        const raw = Math.max(0, Math.round(Number(document.getElementById('cp-lump-amount')?.value) || 0));
+        const raw = getMoneyInputVal('cp-lump-amount');
         payAmount = raw;
         let left = Math.min(raw, st.totalDebt);
         if (left > 0 && st.openingRemain > 0) {
@@ -13124,8 +13238,18 @@
         setInvoiceQuickRange('month');
         if (getInvoiceCandidateOrders().length === 0) {
           const hasUnpaid = state.salesOrders.some(o => o.customerId === targetCustId && o.status === 'cho_thu');
-          if (hasUnpaid) setInvoiceQuickRange('unpaid');
-          else setInvoiceQuickRange('last_month');
+          if (hasUnpaid) {
+            setInvoiceQuickRange('unpaid');
+          } else {
+            setInvoiceQuickRange('last_month');
+            if (getInvoiceCandidateOrders().length === 0 && state.salesOrders.some(o => o.customerId === targetCustId && o.status !== 'dat_hang')) {
+              state.invOnlyUnpaid = false;
+              document.getElementById('inv-from').value = '';
+              document.getElementById('inv-to').value = '';
+              updateInvoiceQuickRangeUI('custom');
+              onInvoiceFilterChange();
+            }
+          }
         }
       }
       openModal('modal-sales-invoice');
@@ -13613,16 +13737,6 @@
               </tr>`);
           }
 
-          if (showTripHeader) {
-            parts.push(`
-              <tr class="bw-trip-sub">
-                <td colspan="3" class="text-right">Cộng chuyến ${tripIdx + 1} (${fmtShortDate(o.date)}):</td>
-                <td class="text-right whitespace-nowrap">${getOrderTotalBags(o)}</td>
-                <td class="text-right whitespace-nowrap">${fmtKg(o.totalKg)}</td>
-                <td></td>
-                <td class="text-right font-black whitespace-nowrap">${fmtMoney(o.customerReceivable)}</td>
-              </tr>`);
-          }
           return parts.join('');
         }).join('');
 
@@ -13759,7 +13873,8 @@
 
       const wordsAmount = showDebt ? Math.abs(stmt.debtAtCutoff) : stmt.totalReceivable;
       const wordsPrefix = (showDebt && stmt.debtAtCutoff < 0) ? 'Số tiền khách trả dư (bằng chữ): ' : 'Bằng chữ: ';
-      const singleVehicleText = selected.length === 1 && selected[0].vehicleName ? selected[0].vehicleName : (c.defaultVehicle || '---');
+      const selectedVehNames = Array.from(new Set(selected.map(o => String(o.vehicleName || '').trim()).filter(Boolean)));
+      const singleVehicleText = selectedVehNames.length > 0 ? selectedVehNames.join(', ') : (c.defaultVehicle || '---');
 
       area.innerHTML = `
         <div class="bw-doc space-y-3.5">
@@ -13896,7 +14011,6 @@
           if (showOrderNote && String(o.note || '').trim()) {
             lines.push(`  • Ghi chú: ${o.note.trim()}`);
           }
-          lines.push(`  => Cộng chuyến: ${fmtMoney(o.customerReceivable)}`);
         }
       }
 
@@ -13994,7 +14108,7 @@
         priceBox.innerHTML = SALES_PRODUCTS.map(p => `
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">${escapeHtml(p.name)} (đ/kg)</label>
-            <input type="number" inputmode="numeric" id="sp-price-${p.key}" step="1" min="0" value="${getDefaultSalePrice(p.key)}" required class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-sm text-slate-800" />
+            <input type="text" inputmode="numeric" autocomplete="off" data-money-input="1" id="sp-price-${p.key}" value="${formatMoneyInputStr(getDefaultSalePrice(p.key))}" required placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-sm text-slate-800" />
           </div>`).join('');
       }
       const shopNameEl = document.getElementById('sc-shop-name');
@@ -14131,9 +14245,8 @@
       const prices = {};
       for (const p of SALES_PRODUCTS) {
         const rawVal = document.getElementById(`sp-price-${p.key}`)?.value;
-        prices[p.key] = (rawVal === '' || rawVal === undefined)
-          ? DEFAULT_SALES_PRICES[p.key]
-          : Math.max(0, Math.round(Number(rawVal) || 0));
+        const trimmed = String(rawVal ?? '').trim();
+        prices[p.key] = trimmed === '' ? DEFAULT_SALES_PRICES[p.key] : parseMoneyInput(trimmed);
       }
       const shopName = document.getElementById('sc-shop-name').value.trim() || 'KHO CỦ SEN TƯƠI';
       const shopPhone = document.getElementById('sc-shop-phone').value.trim();
@@ -14151,8 +14264,8 @@
       const flatEl = document.getElementById('veh-flat');
       const box = document.getElementById('veh-fee-inputs-box');
       if (isOwn) {
-        if (rateEl) { rateEl.value = 0; rateEl.disabled = true; }
-        if (flatEl) { flatEl.value = 0; flatEl.disabled = true; }
+        if (rateEl) { setMoneyInputVal(rateEl, 0); rateEl.disabled = true; }
+        if (flatEl) { setMoneyInputVal(flatEl, 0); flatEl.disabled = true; }
         if (box) box.classList.add('opacity-50', 'pointer-events-none');
       } else {
         if (rateEl) rateEl.disabled = false;
@@ -14169,8 +14282,8 @@
       }
       const rateEl = document.getElementById('veh-rate');
       const flatEl = document.getElementById('veh-flat');
-      if (rateEl) rateEl.value = val;
-      if (flatEl) flatEl.value = 0;
+      if (rateEl) setMoneyInputVal(rateEl, val);
+      if (flatEl) setMoneyInputVal(flatEl, 0);
     };
 
     window.openVehicleModal = function(vehId = null, returnTarget = null) {
@@ -14182,8 +14295,8 @@
       document.getElementById('veh-phone').value = v ? (v.driverPhone || '') : '';
       const ownEl = document.getElementById('veh-is-own');
       if (ownEl) ownEl.checked = Boolean(v?.isOwnVehicle);
-      document.getElementById('veh-rate').value = v ? (v.isOwnVehicle ? 0 : (v.defaultRatePerKg || 0)) : 0;
-      document.getElementById('veh-flat').value = v ? (v.isOwnVehicle ? 0 : (v.defaultFlatFee || 0)) : 0;
+      setMoneyInputVal('veh-rate', v ? (v.isOwnVehicle ? 0 : (v.defaultRatePerKg || 0)) : 0);
+      setMoneyInputVal('veh-flat', v ? (v.isOwnVehicle ? 0 : (v.defaultFlatFee || 0)) : 0);
       document.getElementById('veh-note').value = v ? (v.note || '') : '';
       onVehicleOwnToggle();
       openModal('modal-vehicle');
@@ -14195,8 +14308,8 @@
       const name = document.getElementById('veh-name').value.trim();
       const driverPhone = document.getElementById('veh-phone').value.trim();
       const isOwnVehicle = Boolean(document.getElementById('veh-is-own')?.checked);
-      const defaultRatePerKg = isOwnVehicle ? 0 : Math.max(0, Math.round(Number(document.getElementById('veh-rate').value) || 0));
-      const defaultFlatFee = isOwnVehicle ? 0 : Math.max(0, Math.round(Number(document.getElementById('veh-flat').value) || 0));
+      const defaultRatePerKg = isOwnVehicle ? 0 : getMoneyInputVal('veh-rate');
+      const defaultFlatFee = isOwnVehicle ? 0 : getMoneyInputVal('veh-flat');
       const note = document.getElementById('veh-note').value.trim();
       if (!name) return;
       const newVehKey = normalizeVehicleKey(name);
@@ -14506,7 +14619,7 @@
       const isMulti = keys.length > 1;
       const autoLabel = isMulti
         ? (customTitle || inferCommonCarrierName(keys) || `${keys.length} tuyến xe`)
-        : getCanonicalVehicleName(keys[0] === '__none__' ? '' : keys[0]);
+        : getCanonicalVehicleName(keys[0] === '__none__' ? '' : keys[0], st.totalDebt > 0);
 
       if (st.totalDebt <= 0) {
         showToast(`${isMulti ? `Các tuyến "${autoLabel}"` : `Nhà xe "${autoLabel}"`} hiện không còn nợ cước vận chuyển!`, 'info');
@@ -14555,7 +14668,7 @@
       if (!box) return;
       const liveVName = isMulti
         ? (state.vehPayName || inferCommonCarrierName(keys) || `${keys.length} tuyến xe`)
-        : getCanonicalVehicleName(keys[0] === '__none__' ? '' : keys[0]);
+        : getCanonicalVehicleName(keys[0] === '__none__' ? '' : keys[0], st.totalDebt > 0);
       state.vehPayName = liveVName;
       const tEl = document.getElementById('vp-title');
       if (tEl) tEl.textContent = isMulti ? `Trả Tiền Gộp • ${liveVName} (${keys.length} tuyến)` : `Trả Tiền Xe • ${liveVName}`;
@@ -14644,7 +14757,7 @@
     };
 
     window.setVehPayLump = function(val) {
-      document.getElementById('vp-lump-amount').value = val;
+      setMoneyInputVal('vp-lump-amount', val);
       updateVehPayPreview();
     };
 
@@ -14665,7 +14778,7 @@
           }
         }
       } else {
-        const raw = Math.max(0, Math.round(Number(document.getElementById('vp-lump-amount')?.value) || 0));
+        const raw = getMoneyInputVal('vp-lump-amount');
         payAmount = raw;
         let left = Math.min(raw, st.totalDebt);
         for (const o of st.unpaidOrders) {
@@ -14852,12 +14965,11 @@
 
     function renderVehHistoryContent(vKey) {
       const key = vKey === '__none__' ? '__none__' : normalizeVehicleKey(vKey);
-      const dispName = getCanonicalVehicleName(key === '__none__' ? '' : key);
       const st = getVehicleDebtStats(key);
+      const logs = state.vehiclePayments.filter(p => normalizeVehicleKey(p.vehicleName) === key);
+      const dispName = getCanonicalVehicleName(key === '__none__' ? '' : key, st.totalDebt > 0 || logs.length > 0);
       document.getElementById('vh-title').textContent = `Sổ Trả Tiền Xe • ${dispName}`;
       document.getElementById('vh-sub').textContent = `Kho còn nợ nhà xe này: ${fmtMoney(st.totalDebt)}`;
-
-      const logs = state.vehiclePayments.filter(p => normalizeVehicleKey(p.vehicleName) === key);
       const listEl = document.getElementById('vh-list');
       if (logs.length === 0) {
         listEl.innerHTML = `<p class="text-center text-sm text-slate-500 py-8">Chưa có lịch sử chi trả tiền xe nào.</p>`;
@@ -14887,7 +14999,8 @@
 
     window.openVehHistoryModal = function(vehKey) {
       const key = vehKey === '__none__' ? '__none__' : normalizeVehicleKey(vehKey);
-      const vName = getCanonicalVehicleName(key === '__none__' ? '' : key);
+      const hasCarrierFee = getVehicleDebtStats(key).totalDebt > 0 || state.vehiclePayments.some(p => normalizeVehicleKey(p.vehicleName) === key);
+      const vName = getCanonicalVehicleName(key === '__none__' ? '' : key, hasCarrierFee);
       state.vehHistoryKey = key;
       state.vehHistoryName = vName;
       renderVehHistoryContent(key);
@@ -14899,7 +15012,7 @@
       if (!p) return;
       const ok = await showConfirm(
         'Hủy phiếu chi trả nhà xe này?',
-        `Khoản chi ${fmtMoney(p.amount)} ngày ${fmtDateVN(p.date)} cho ${getCanonicalVehicleName(p.vehicleName)} sẽ bị xóa và số nợ cước của các đơn liên quan sẽ được hoàn lại chính xác.`
+        `Khoản chi ${fmtMoney(p.amount)} ngày ${fmtDateVN(p.date)} cho ${getCanonicalVehicleName(p.vehicleName, true)} sẽ bị xóa và số nợ cước của các đơn liên quan sẽ được hoàn lại chính xác.`
       );
       if (!ok) return;
 
@@ -15113,7 +15226,7 @@
       box.innerHTML = carriers.map(c => {
         const checked = selSet.has(c.key);
         const debt = vehDebtMap.get(c.key)?.totalDebt || 0;
-        const isOwn = isOwnVehicleKey(c.key);
+        const isOwn = isOwnVehicleKey(c.key) && !(c.key === '__none__' && (debt > 0 || c.name === 'Xe chưa ghi tên'));
         const encKey = escapeJsUri(c.key);
         const rightTag = debt > 0
           ? `<span class="text-[11px] font-black text-rose-600 shrink-0">${fmtMoney(debt)}</span>`
@@ -15339,7 +15452,7 @@
             ? (fromDate === toDate ? `Ngày ${fmtDateVN(fromDate)}` : `Từ ${fmtDateVN(fromDate)} đến ${fmtDateVN(toDate)}`)
             : 'Tất cả thời gian');
 
-      const vpFrom = fromDate || (dates[0] || '');
+      const vpFrom = fromDate || '';
       const vpTo = toDate || '';
       const vehPaysInPeriod = state.vehiclePayments
         .filter(vp => {
@@ -15354,9 +15467,12 @@
 
       const carrierMap = new Map();
       for (const k of selectedVehKeys) {
-        const name = getCanonicalVehicleName(k === '__none__' ? '' : k);
         const vehObj = state.vehicles.find(v => normalizeVehicleKey(v.name) === k) || null;
         const allDebt = vehDebtMap.get(k)?.totalDebt || 0;
+        const hasCarrierActivity = allDebt > 0 ||
+          vehPaysInPeriod.some(vp => normalizeVehicleKey(vp.vehicleName) === k) ||
+          selected.some(o => normalizeVehicleKey(o.vehicleName) === k && isWarehouseOwesCarrier(o));
+        const name = getCanonicalVehicleName(k === '__none__' ? '' : k, hasCarrierActivity);
         const rateSummary = vehObj?.isOwnVehicle
           ? 'Xe nhà (0đ)'
           : ((Number(vehObj?.defaultRatePerKg) || 0) > 0
@@ -15367,7 +15483,7 @@
           name,
           phone: (vehObj?.driverPhone || '').trim(),
           rateSummary,
-          isOwn: isOwnVehicleKey(k),
+          isOwn: isOwnVehicleKey(k) && !(k === '__none__' && hasCarrierActivity),
           orders: [],
           bags: 0,
           kg: 0,
@@ -15708,7 +15824,7 @@
                   ${d.vehPaysInPeriod.map(vp => `
                     <tr>
                       <td class="font-bold whitespace-nowrap">${fmtDateVN(vp.date)}</td>
-                      ${isMultiDoc ? `<td class="font-extrabold whitespace-nowrap">${escapeHtml(getCanonicalVehicleName(vp.vehicleName))}</td>` : ''}
+                      ${isMultiDoc ? `<td class="font-extrabold whitespace-nowrap">${escapeHtml(getCanonicalVehicleName(vp.vehicleName, true))}</td>` : ''}
                       <td class="whitespace-nowrap">${vp.method === 'chuyen_khoan' ? 'Chuyển khoản' : 'Tiền mặt'}</td>
                       <td>${escapeHtml(vp.note || 'Trả cước vận chuyển')}</td>
                       <td class="text-right font-extrabold whitespace-nowrap">- ${fmtMoney(vp.amount)}</td>
@@ -15871,7 +15987,7 @@
         lines.push('------------------------');
         lines.push(`CÁC ĐỢT KHO ĐÃ TRẢ TIỀN XE (${d.vehPaysInPeriod.length} đợt):`);
         for (const vp of d.vehPaysInPeriod) {
-          const vPrefix = isMultiDoc ? `[${getCanonicalVehicleName(vp.vehicleName)}] ` : '';
+          const vPrefix = isMultiDoc ? `[${getCanonicalVehicleName(vp.vehicleName, true)}] ` : '';
           lines.push(`  • ${fmtDateVN(vp.date)} ${vPrefix}(${vp.method === 'chuyen_khoan' ? 'CK' : 'TM'}): -${fmtMoney(vp.amount)}${vp.note ? ` — ${vp.note}` : ''}`);
         }
       }
@@ -16399,7 +16515,7 @@
         let cTotTrips = 0, cTotKg = 0, cTotRecv = 0, cTotPaid = 0, cTotDebt = 0;
         const cRowsHtml = custRows.map(([cid, cs]) => {
           const curDebt = custDebtMap.get(cid)?.totalDebt || 0;
-          cTotTrips += cs.trips; cTotKg += cs.kg; cTotRecv += cs.recv; cTotPaid += cs.paid; cTotDebt += curDebt;
+          cTotTrips += cs.trips; cTotKg = roundKg(cTotKg + cs.kg); cTotRecv += cs.recv; cTotPaid += cs.paid; cTotDebt += curDebt;
           const periodRefs = Array.from(cs.refs || []);
           const refBadges = periodRefs.map(r => ` <span class="ml-1 px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 text-[10px] font-extrabold">GT: ${escapeHtml(r)}</span>`).join('');
           return `
@@ -16985,9 +17101,11 @@
         }
 
         const vKey = normalizeVehicleKey(o.vehicleName);
-        const vName = getCanonicalVehicleName(o.vehicleName);
+        const vName = getCanonicalVehicleName(o.vehicleName, warehouseBearsCarrier);
         if (!vehAgg[vKey]) {
           vehAgg[vKey] = { key: vKey, name: vName, orders: 0, bags: 0, kg: 0, shipCust: 0, shipOwn: 0, shipSelf: 0, shipPayable: 0, shipPaid: 0, shipRemain: 0 };
+        } else if (vKey === '__none__' && warehouseBearsCarrier) {
+          vehAgg[vKey].name = 'Xe chưa ghi tên';
         }
         vehAgg[vKey].orders++;
         vehAgg[vKey].bags += oBags;
@@ -17413,7 +17531,7 @@
                   <span>- ${fmtMoney(d.vehPaysSum)}</span>
                 </div>
                 ${d.vehPaysInRange.length > 0
-                  ? d.vehPaysInRange.map(vp => `<div class="flex justify-between" style="font-size:11px;"><span>• ${fmtShortDate(vp.date)} ${escapeHtml(getCanonicalVehicleName(vp.vehicleName))} (${vp.method === 'chuyen_khoan' ? 'CK' : 'TM'})</span><b>${fmtMoney(vp.amount)}</b></div>`).join('')
+                  ? d.vehPaysInRange.map(vp => `<div class="flex justify-between" style="font-size:11px;"><span>• ${fmtShortDate(vp.date)} ${escapeHtml(getCanonicalVehicleName(vp.vehicleName, true))} (${vp.method === 'chuyen_khoan' ? 'CK' : 'TM'})</span><b>${fmtMoney(vp.amount)}</b></div>`).join('')
                   : '<div style="font-size:11px;font-style:italic;">Không có lượt chi tiền xe nào trong kỳ.</div>'}
               </div>
             </div>
@@ -19153,6 +19271,92 @@
         });
       }
     });
+    // Tự động định dạng dấu chấm hàng nghìn (VD: 47.000) khi nhập ở mọi ô tiền (chạy ở capture phase trước mọi oninput)
+    document.addEventListener('input', (ev) => {
+      const el = ev.target;
+      if (el && el.dataset?.moneyInput === '1') {
+        formatMoneyInputLive(el);
+      }
+    }, true);
+
+    // Khi chạm vào ô tiền đang là "0" → tự bôi đen số 0 để gõ số mới thay thế ngay (tránh chạm bên trái số 0 bị dư 1 số 0 gấp 10 lần!)
+    document.addEventListener('focus', (ev) => {
+      const el = ev.target;
+      if (!el || el.readOnly || el.disabled) return;
+      if (el.dataset?.moneyInput === '1' && el.value === '0') {
+        el.dataset.selectZeroOnce = '1';
+        setTimeout(() => {
+          try {
+            if (document.activeElement === el && el.value === '0') {
+              el.setSelectionRange(0, el.value.length);
+            }
+          } catch (_) {}
+        }, 0);
+      }
+    }, true);
+
+    document.addEventListener('mouseup', (ev) => {
+      const el = ev.target;
+      if (el && el.dataset?.moneyInput === '1' && el.dataset.selectZeroOnce === '1') {
+        delete el.dataset.selectZeroOnce;
+        if (el.value === '0') {
+          ev.preventDefault();
+          try { el.setSelectionRange(0, el.value.length); } catch (_) {}
+        }
+      }
+    }, true);
+
+    // Chặn dán tiền có đuôi thập phân từ Excel/Ngân hàng (VD: "47.000,00" hay "47,000.00") gây nhân nhầm 100 lần
+    document.addEventListener('paste', (ev) => {
+      const el = ev.target;
+      if (!el || el.dataset?.moneyInput !== '1' || el.readOnly || el.disabled) return;
+      const pasted = ev.clipboardData?.getData('text');
+      if (typeof pasted !== 'string') return;
+      ev.preventDefault();
+      const cleanDigits = sanitizePastedMoneyText(pasted);
+      const start = typeof el.selectionStart === 'number' ? el.selectionStart : el.value.length;
+      const end = typeof el.selectionEnd === 'number' ? el.selectionEnd : el.value.length;
+      const nextRaw = el.value.slice(0, start) + cleanDigits + el.value.slice(end);
+      el.value = nextRaw;
+      const caretPos = start + cleanDigits.length;
+      try { el.setSelectionRange(caretPos, caretPos); } catch (_) {}
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }, true);
+
+    // Đồng bộ định dạng nếu trình duyệt tự điền (autofill / undo) qua sự kiện change
+    document.addEventListener('change', (ev) => {
+      const el = ev.target;
+      if (el && el.dataset?.moneyInput === '1') {
+        const before = el.value;
+        formatMoneyInputLive(el);
+        if (el.value !== before) {
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+    }, true);
+
+    document.addEventListener('keydown', (ev) => {
+      const el = ev.target;
+      if (!el || el.dataset?.moneyInput !== '1' || el.readOnly || el.disabled) return;
+      if (ev.key === 'Backspace' && typeof el.selectionStart === 'number' && el.selectionStart === el.selectionEnd && el.selectionStart > 1) {
+        const pos = el.selectionStart;
+        if (el.value[pos - 1] === '.') {
+          ev.preventDefault();
+          el.value = el.value.slice(0, pos - 2) + el.value.slice(pos);
+          try { el.setSelectionRange(pos - 2, pos - 2); } catch (_) {}
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      } else if (ev.key === 'Delete' && typeof el.selectionStart === 'number' && el.selectionStart === el.selectionEnd && el.selectionStart < el.value.length - 1) {
+        const pos = el.selectionStart;
+        if (el.value[pos] === '.') {
+          ev.preventDefault();
+          el.value = el.value.slice(0, pos) + el.value.slice(pos + 2);
+          try { el.setSelectionRange(pos, pos); } catch (_) {}
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+    }, true);
+
     // Đóng danh sách tìm người đào khi chạm/bấm ra ngoài
     document.addEventListener('click', (ev) => {
       if (!state.soloWorkerDropdownOpen) return;
