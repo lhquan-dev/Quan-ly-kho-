@@ -1,11 +1,12 @@
-/* Service Worker - Quản Lý Kho Củ Sen Tươi (v51)
+/* Service Worker - Quản Lý Kho Củ Sen Tươi (v52)
  * Nguyên tắc an toàn:
  * 1. Bỏ qua 100% mọi kết nối ngoài (Firebase Firestore/Auth, Google Fonts, CDN) -> tuyệt đối không gây lệch đồng bộ.
- * 2. Luôn ưu tiên mạng trước (Network-First) cho trang HTML -> mỗi lần cập nhật index.html lên GitHub Pages là máy nhận ngay bản mới.
- * 3. Khi mất mạng vẫn mở được vỏ ứng dụng từ bộ nhớ đệm cục bộ.
+ * 2. Không chặn đường dẫn thiếu dấu "/" cuối để trình duyệt tự chuyển hướng chuẩn trên GitHub Pages.
+ * 3. Dùng cache: 'no-cache' (kiểm tra ETag tức thì) cho index.html & manifest.json -> vừa tải đè lên GitHub là máy nhận ngay bản mới, không bị kẹt 10 phút bộ nhớ đệm.
+ * 4. Khi mất mạng vẫn mở được vỏ ứng dụng từ bộ nhớ đệm cục bộ.
  */
 
-const CACHE_NAME = 'kho-cu-sen-shell-v51';
+const CACHE_NAME = 'kho-cu-sen-shell-v52';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -22,7 +23,7 @@ self.addEventListener('install', (event) => {
         SHELL_ASSETS.map((url) =>
           fetch(new Request(url, { cache: 'reload' }))
             .then((res) => {
-              if (res && res.ok) return cache.put(url, res);
+              if (res && res.ok && !res.redirected) return cache.put(url, res);
             })
             .catch(() => {})
         )
@@ -52,12 +53,13 @@ self.addEventListener('fetch', (event) => {
   // Tuyệt đối không can thiệp vào Firebase, Google Auth, CDN hay các tên miền khác
   if (url.origin !== self.location.origin) return;
 
-  // Trang chính (index.html / điều hướng): luôn ưu tiên tải bản mới nhất từ mạng trước
-  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
+  // Trang chính (chỉ bắt đường dẫn đã có dấu "/" cuối hoặc "/index.html" để tránh lỗi redirect trên GitHub Pages)
+  const isMainDoc = url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+  if (isMainDoc) {
     event.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
         .then((res) => {
-          if (res && res.ok) {
+          if (res && res.ok && !res.redirected) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => {
               cache.put('./index.html', copy).catch(() => {});
@@ -66,34 +68,35 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() =>
-          caches.match(req).then((hit) => hit || caches.match('./index.html') || caches.match('./'))
+          caches.match('./index.html').then((hit) => hit || caches.match('./') || caches.match(req))
         )
     );
     return;
   }
 
-  // Tài nguyên tĩnh cùng tên miền (manifest.json, icon-*.png): ưu tiên mạng cho manifest, đệm nhanh cho icon
+  // manifest.json: kiểm tra ETag ngay khi có mạng, dự phòng từ bộ nhớ đệm khi mất mạng
   if (url.pathname.endsWith('/manifest.json')) {
     event.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
         .then((res) => {
-          if (res && res.ok) {
+          if (res && res.ok && !res.redirected) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy).catch(() => {}));
+            caches.open(CACHE_NAME).then((cache) => cache.put('./manifest.json', copy).catch(() => {}));
           }
           return res;
         })
-        .catch(() => caches.match(req))
+        .catch(() => caches.match('./manifest.json').then((hit) => hit || caches.match(req)))
     );
     return;
   }
 
+  // Biểu tượng ứng dụng: trả nhanh từ đệm và âm thầm làm mới nền
   if (/\/icon-\d+\.png$/i.test(url.pathname)) {
     event.respondWith(
       caches.match(req).then((cached) => {
-        const netFetch = fetch(req)
+        const netFetch = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
           .then((res) => {
-            if (res && res.ok) {
+            if (res && res.ok && !res.redirected) {
               const copy = res.clone();
               caches.open(CACHE_NAME).then((cache) => cache.put(req, copy).catch(() => {}));
             }

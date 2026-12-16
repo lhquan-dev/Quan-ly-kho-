@@ -510,7 +510,7 @@
       </div>
 
       <!-- Compact PWA Install Button (Tự ẩn khi đã cài & mở từ màn hình chính) -->
-      <button type="button" id="btn-install-app" onclick="openInstallAppFlow()" title="Cài thành ứng dụng lên màn hình chính (Android / iPhone / Máy tính)" class="hidden px-2 sm:px-2.5 py-1.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 active:scale-95 border border-emerald-300/40 text-emerald-100 hover:text-white text-[11px] sm:text-xs font-extrabold items-center gap-1 shrink-0 transition whitespace-nowrap">
+      <button type="button" id="btn-install-app" onclick="openInstallAppFlow()" aria-label="Cài ứng dụng Kho Củ Sen" title="Cài thành ứng dụng lên màn hình chính (Android / iPhone / Máy tính)" class="hidden px-2 sm:px-2.5 py-1.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 active:scale-95 border border-emerald-300/40 text-emerald-100 hover:text-white text-[11px] sm:text-xs font-extrabold items-center gap-1 shrink-0 transition whitespace-nowrap">
         <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
         <span class="hidden sm:inline">Cài App</span>
       </button>
@@ -3317,7 +3317,7 @@
     <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-md max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-lotus-800 text-white flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
-          <img src="./icon-192.png" alt="Kho Củ Sen" class="w-9 h-9 rounded-xl border border-emerald-300/40 shrink-0" />
+          <img src="./icon-192.png" alt="Kho Củ Sen" onerror="this.style.display='none'" class="w-9 h-9 rounded-xl border border-emerald-300/40 shrink-0" />
           <div>
             <h3 class="text-base font-extrabold">Cài Ứng Dụng Kho Củ Sen</h3>
             <p id="install-app-sub" class="text-xs text-emerald-100 mt-0.5">Mở toàn màn hình nhanh như app thật</p>
@@ -3358,6 +3358,18 @@
   <script>
     window.__appBooted = false;
     window.__bootError = '';
+    window.__deferredInstallPrompt = null;
+    window.__pwaJustInstalled = false;
+    window.addEventListener('beforeinstallprompt', function(ev) {
+      ev.preventDefault();
+      window.__deferredInstallPrompt = ev;
+      if (typeof window.__onPwaPromptReady === 'function') window.__onPwaPromptReady(ev);
+    });
+    window.addEventListener('appinstalled', function() {
+      window.__deferredInstallPrompt = null;
+      window.__pwaJustInstalled = true;
+      if (typeof window.__onPwaInstalled === 'function') window.__onPwaInstalled();
+    });
     window.addEventListener('error', function(ev) {
       if (!window.__appBooted && ev && ev.message) {
         window.__bootError = ev.message + (ev.lineno ? ' (dòng ' + ev.lineno + ')' : '');
@@ -4126,7 +4138,12 @@
     window.setInputVal = function(id, val) {
       const el = document.getElementById(id);
       if (el) {
-        el.value = el.dataset?.moneyInput === '1' ? formatMoneyInputStr(val) : val;
+        if (el.dataset?.moneyInput === '1') {
+          setMoneyInputVal(el, val);
+        } else {
+          delete el.dataset.restoreZeroOnBlur;
+          el.value = val;
+        }
         el.dispatchEvent(new Event('input', { bubbles: true }));
       }
     };
@@ -5660,6 +5677,7 @@
         }`;
       });
       switchModule('harvest', false);
+      updateInstallAppUI();
       refreshIcons();
 
       if (!firebaseConfig) {
@@ -8965,7 +8983,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v51_prod',
+        version: 'v52_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -11872,7 +11890,10 @@
       if (!item || item.packType === 'le') return;
       item.bagCount = Math.max(0, (Number(item.bagCount) || 0) + delta);
       const inp = document.getElementById(`so-row-bags-${idx}`);
-      if (inp) inp.value = item.bagCount;
+      if (inp) {
+        delete inp.dataset.restoreZeroOnBlur;
+        inp.value = item.bagCount;
+      }
       updateSalesOrderPreview();
     };
 
@@ -19524,7 +19545,7 @@
     });
 
     // ==================== CÀI ĐẶT ỨNG DỤNG (PWA - ANDROID, IPHONE & MÁY TÍNH) ====================
-    let deferredInstallPrompt = null;
+    let deferredInstallPrompt = window.__deferredInstallPrompt || null;
 
     function isInAppBrowser() {
       const ua = navigator.userAgent || '';
@@ -19654,38 +19675,52 @@
       refreshIcons();
     };
 
-    window.addEventListener('beforeinstallprompt', (ev) => {
-      ev.preventDefault();
+    window.__onPwaPromptReady = function(ev) {
       deferredInstallPrompt = ev;
       updateInstallAppUI();
-    });
+    };
 
-    window.addEventListener('appinstalled', () => {
+    window.__onPwaInstalled = function() {
       deferredInstallPrompt = null;
       closeModal('modal-install-app');
       updateInstallAppUI();
       showToast('Đã cài đặt ứng dụng Kho Củ Sen thành công!');
-    });
+    };
 
+    try {
+      const standaloneMq = window.matchMedia && window.matchMedia('(display-mode: standalone)');
+      if (standaloneMq && typeof standaloneMq.addEventListener === 'function') {
+        standaloneMq.addEventListener('change', updateInstallAppUI);
+      }
+    } catch (_) {}
+
+    let swRegisteredOnce = false;
     function registerAppServiceWorker() {
-      if (!('serviceWorker' in navigator)) return;
+      if (swRegisteredOnce || !('serviceWorker' in navigator)) return;
       const isSecureOrigin = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
       if (!isSecureOrigin) return;
+      swRegisteredOnce = true;
       navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
         .then((reg) => {
           // Nhẹ nhàng kiểm tra bản mới trên GitHub Pages khi người dùng mở lại app
           reg.update().catch(() => {});
         })
         .catch((err) => {
+          swRegisteredOnce = false;
           console.warn('Service Worker skipped:', err);
         });
     }
 
-    window.addEventListener('load', () => {
+    const onWindowLoaded = () => {
       refreshIcons();
       updateInstallAppUI();
       registerAppServiceWorker();
-    });
+    };
+    if (document.readyState === 'complete') {
+      onWindowLoaded();
+    } else {
+      window.addEventListener('load', onWindowLoaded, { once: true });
+    }
 
     // Start app reliably regardless of script load timing
     if (document.readyState === 'loading') {
