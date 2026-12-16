@@ -8,8 +8,10 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Kho Củ Sen" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23065f46'/%3E%3Cpath d='M32 48V28m0 0c0-8 7-14 15-14 0 8-6 14-15 14zm0 4c0-7-6-12-13-12 0 7 5 12 13 12z' stroke='%23a7f3d0' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23065f46'/%3E%3Cpath d='M90 135V78m0 0c0-22 20-39 42-39 0 22-17 39-42 39zm0 12c0-20-17-34-37-34 0 20 14 34 37 34z' stroke='%23a7f3d0' stroke-width='12' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <title>Quản Lý Kho Củ Sen Tươi</title>
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -507,6 +509,12 @@
         </button>
       </div>
 
+      <!-- Compact PWA Install Button (Tự ẩn khi đã cài & mở từ màn hình chính) -->
+      <button type="button" id="btn-install-app" onclick="openInstallAppFlow()" title="Cài thành ứng dụng lên màn hình chính (Android / iPhone / Máy tính)" class="hidden px-2 sm:px-2.5 py-1.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 active:scale-95 border border-emerald-300/40 text-emerald-100 hover:text-white text-[11px] sm:text-xs font-extrabold items-center gap-1 shrink-0 transition whitespace-nowrap">
+        <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
+        <span class="hidden sm:inline">Cài App</span>
+      </button>
+
       <!-- Desktop Navigation: Thu Hoạch (4 Tabs) -->
       <nav id="nav-harvest" class="hidden lg:flex items-center gap-1 bg-lotus-900/60 p-1 rounded-xl">
         <button onclick="switchTab('operations')" data-tab="operations" class="nav-btn px-3 py-2 rounded-lg text-xs xl:text-sm font-semibold transition flex items-center gap-1.5">
@@ -730,6 +738,15 @@
               </button>
             </div>
             <input type="file" id="restore-json-input" accept=".json" onchange="handleRestoreJSON(event)" class="hidden" />
+            <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs text-slate-600">
+                <b class="text-slate-800">Ứng dụng màn hình chính (Android / iPhone)</b>
+                <p id="settings-pwa-status-harvest" class="text-[11px] text-slate-500">Cài ra màn hình chính để mở toàn màn hình, thao tác nhanh như app thật.</p>
+              </div>
+              <button type="button" id="btn-settings-install-harvest" onclick="openInstallAppFlow()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm shrink-0">
+                <i data-lucide="smartphone" class="w-4 h-4"></i> Cài App / Lối Tắt
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1082,6 +1099,15 @@
               </button>
               <button id="btn-clear-sales" onclick="openClearDataModal('sales')" class="px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center justify-center gap-1.5">
                 <i data-lucide="trash-2" class="w-4 h-4"></i> Xóa theo ngày / Xóa bán
+              </button>
+            </div>
+            <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs text-slate-600">
+                <b class="text-slate-800">Ứng dụng màn hình chính (Android / iPhone)</b>
+                <p id="settings-pwa-status-sales" class="text-[11px] text-slate-500">Cài ra màn hình chính để mở toàn màn hình, thao tác nhanh như app thật.</p>
+              </div>
+              <button type="button" id="btn-settings-install-sales" onclick="openInstallAppFlow()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm shrink-0">
+                <i data-lucide="smartphone" class="w-4 h-4"></i> Cài App / Lối Tắt
               </button>
             </div>
           </div>
@@ -3286,6 +3312,23 @@
     </div>
   </div>
 
+  <!-- MODAL CÀI ỨNG DỤNG / TẠO LỐI TẮT (ANDROID, IPHONE & MÁY TÍNH) -->
+  <div id="modal-install-app" class="fixed inset-0 z-[58] hidden bg-slate-900/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-md max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-lotus-800 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <img src="./icon-192.png" alt="Kho Củ Sen" class="w-9 h-9 rounded-xl border border-emerald-300/40 shrink-0" />
+          <div>
+            <h3 class="text-base font-extrabold">Cài Ứng Dụng Kho Củ Sen</h3>
+            <p id="install-app-sub" class="text-xs text-emerald-100 mt-0.5">Mở toàn màn hình nhanh như app thật</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('modal-install-app')" class="p-1.5 rounded-xl hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="install-app-body" class="modal-scroll p-5 overflow-y-auto space-y-3 text-xs sm:text-sm text-slate-700 safe-pb"></div>
+    </div>
+  </div>
+
   <!-- CUSTOM CONFIRM DIALOG -->
   <div id="modal-confirm" class="fixed inset-0 z-[60] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
@@ -4022,7 +4065,7 @@
       'modal-weighing', 'modal-tare', 'modal-pay', 'modal-worker',
       'modal-debt-tx', 'modal-debt-history', 'modal-pond', 'modal-receipt',
       'modal-sales-order', 'modal-customer', 'modal-cust-pay',
-      'modal-cust-history', 'modal-vehicle', 'modal-sales-invoice', 'modal-sales-summary', 'modal-harvest-summary', 'modal-worker-statement', 'modal-veh-pay', 'modal-veh-history', 'modal-veh-statement', 'modal-clear-data', 'modal-ios-print', 'modal-confirm'
+      'modal-cust-history', 'modal-vehicle', 'modal-sales-invoice', 'modal-sales-summary', 'modal-harvest-summary', 'modal-worker-statement', 'modal-veh-pay', 'modal-veh-history', 'modal-veh-statement', 'modal-clear-data', 'modal-ios-print', 'modal-install-app', 'modal-confirm'
     ];
 
     function openModal(id) {
@@ -8922,7 +8965,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v50_prod',
+        version: 'v51_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -19303,7 +19346,7 @@
 
     // Chỉ cho chạm ra nền tối để đóng ở các modal XEM (lịch sử/in phiếu), CHẶN đóng nhầm ở modal nhập liệu
     const viewOnlyBackdropModals = [
-      'modal-debt-history', 'modal-receipt', 'modal-cust-history', 'modal-sales-invoice', 'modal-sales-summary', 'modal-harvest-summary', 'modal-worker-statement', 'modal-veh-history', 'modal-veh-statement', 'modal-ios-print'
+      'modal-debt-history', 'modal-receipt', 'modal-cust-history', 'modal-sales-invoice', 'modal-sales-summary', 'modal-harvest-summary', 'modal-worker-statement', 'modal-veh-history', 'modal-veh-statement', 'modal-ios-print', 'modal-install-app'
     ];
     viewOnlyBackdropModals.forEach(id => {
       const el = document.getElementById(id);
@@ -19468,7 +19511,7 @@
           return;
         }
         // Đóng modal trên cùng trước đúng thứ bậc z-index (z-58 → z-56 → z-55 → z-50)
-        const topPriorityModals = ['modal-ios-print', 'modal-cust-pay', 'modal-cust-history', 'modal-veh-pay', 'modal-vehicle', 'modal-worker-statement'];
+        const topPriorityModals = ['modal-ios-print', 'modal-install-app', 'modal-cust-pay', 'modal-cust-history', 'modal-veh-pay', 'modal-vehicle', 'modal-worker-statement'];
         const orderedModals = [...topPriorityModals, ...ALL_MODAL_IDS.filter(id => id !== 'modal-confirm' && !topPriorityModals.includes(id))];
         for (const id of orderedModals) {
           const el = document.getElementById(id);
@@ -19480,7 +19523,169 @@
       }
     });
 
-    window.addEventListener('load', () => refreshIcons());
+    // ==================== CÀI ĐẶT ỨNG DỤNG (PWA - ANDROID, IPHONE & MÁY TÍNH) ====================
+    let deferredInstallPrompt = null;
+
+    function isInAppBrowser() {
+      const ua = navigator.userAgent || '';
+      return /Zalo|FBAN|FBAV|Instagram|Line|MicroMessenger/i.test(ua);
+    }
+
+    function isIosSafariBrowser() {
+      const ua = navigator.userAgent || '';
+      return isIOSDevice() && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua) && !isInAppBrowser();
+    }
+
+    function updateInstallAppUI() {
+      const installed = isStandalonePWA();
+      const hdrBtn = document.getElementById('btn-install-app');
+      if (hdrBtn) {
+        if (installed) {
+          hdrBtn.classList.add('hidden');
+          hdrBtn.classList.remove('inline-flex');
+        } else {
+          hdrBtn.classList.remove('hidden');
+          hdrBtn.classList.add('inline-flex');
+        }
+      }
+      ['harvest', 'sales'].forEach(k => {
+        const stEl = document.getElementById(`settings-pwa-status-${k}`);
+        const btnEl = document.getElementById(`btn-settings-install-${k}`);
+        if (installed) {
+          if (stEl) stEl.textContent = 'Đang chạy ở chế độ Ứng dụng màn hình chính ✓';
+          if (btnEl) {
+            btnEl.classList.add('hidden');
+          }
+        } else {
+          if (stEl) {
+            stEl.textContent = deferredInstallPrompt
+              ? 'Sẵn sàng cài đặt 1 chạm lên màn hình chính (Android / Máy tính).'
+              : (isIOSDevice()
+                  ? 'Hỗ trợ cài biểu tượng Kho Củ Sen lên màn hình chính iPhone qua Safari.'
+                  : 'Cài ra màn hình chính để mở toàn màn hình, thao tác nhanh như app thật.');
+          }
+          if (btnEl) btnEl.classList.remove('hidden');
+        }
+      });
+      refreshIcons();
+    }
+
+    window.triggerNativeInstallPrompt = async function() {
+      if (!deferredInstallPrompt) return false;
+      try {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === 'accepted') {
+          closeModal('modal-install-app');
+          showToast('Đang cài ứng dụng Kho Củ Sen lên màn hình chính!');
+        }
+        updateInstallAppUI();
+        return true;
+      } catch (err) {
+        console.warn('Install prompt error:', err);
+        return false;
+      }
+    };
+
+    window.openInstallAppFlow = async function() {
+      if (isStandalonePWA()) {
+        showToast('Ứng dụng Kho Củ Sen đã được cài trên màn hình chính rồi!', 'info');
+        return;
+      }
+      // Nếu trình duyệt Android / Máy tính hỗ trợ cài 1 chạm -> bật thẳng hộp thoại cài của hệ thống
+      if (deferredInstallPrompt) {
+        const handled = await window.triggerNativeInstallPrompt();
+        if (handled) return;
+      }
+
+      const subEl = document.getElementById('install-app-sub');
+      const bodyEl = document.getElementById('install-app-body');
+      if (!bodyEl) return;
+
+      const inApp = isInAppBrowser();
+      if (isIOSDevice()) {
+        if (subEl) subEl.textContent = 'Hướng dẫn cài lên màn hình chính iPhone / iPad';
+        bodyEl.innerHTML = `
+          ${inApp || !isIosSafariBrowser() ? `
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-bold text-xs leading-relaxed">
+              Lưu ý trên iPhone: Bạn cần mở đường dẫn này bằng trình duyệt <b>Safari</b> (nếu đang mở trong Zalo / Chrome, hãy bấm nút <b>Mở bằng Safari</b> trước).
+            </div>` : ''}
+          <div class="space-y-2.5">
+            <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="w-6 h-6 rounded-full bg-lotus-700 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <div class="leading-relaxed">Chạm vào biểu tượng <b>Chia sẻ</b> <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-extrabold text-[11px]">↑ Ô vuông mũi tên lên</span> ở thanh dưới cùng của Safari.</div>
+            </div>
+            <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="w-6 h-6 rounded-full bg-lotus-700 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <div class="leading-relaxed">Cuộn xuống và chọn <b>"Thêm vào MH chính"</b> (Add to Home Screen).</div>
+            </div>
+            <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="w-6 h-6 rounded-full bg-lotus-700 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <div class="leading-relaxed">Bấm <b>"Thêm"</b> ở góc trên bên phải — biểu tượng <b>Kho Củ Sen</b> sẽ xuất hiện ngay ngoài màn hình chính!</div>
+            </div>
+          </div>
+          <div class="pt-1 flex justify-end">
+            <button type="button" onclick="closeModal('modal-install-app')" class="w-full py-2.5 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-sm">Đã hiểu</button>
+          </div>`;
+      } else {
+        if (subEl) subEl.textContent = 'Hướng dẫn cài lên màn hình chính (Android / Máy tính)';
+        bodyEl.innerHTML = `
+          ${inApp ? `
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-bold text-xs leading-relaxed">
+              Bạn đang mở link bên trong Zalo / Facebook. Hãy chạm dấu <b>3 chấm (⋮)</b> góc trên phải → chọn <b>"Mở bằng trình duyệt Chrome"</b> để cài ứng dụng.
+            </div>` : ''}
+          <div class="space-y-2.5">
+            <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="w-6 h-6 rounded-full bg-lotus-700 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <div class="leading-relaxed">Trên <b>Chrome / Edge</b>, bấm dấu <b>3 chấm (⋮)</b> ở góc trên bên phải (hoặc biểu tượng <b>cài đặt trên thanh địa chỉ</b> ở máy tính).</div>
+            </div>
+            <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="w-6 h-6 rounded-full bg-lotus-700 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <div class="leading-relaxed">Chọn <b>"Cài đặt ứng dụng"</b> hoặc <b>"Thêm vào màn hình chính"</b> → bấm <b>"Cài đặt"</b> là xong!</div>
+            </div>
+          </div>
+          <div class="pt-1 flex justify-end">
+            <button type="button" onclick="closeModal('modal-install-app')" class="w-full py-2.5 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-sm">Đã hiểu</button>
+          </div>`;
+      }
+
+      openModal('modal-install-app');
+      refreshIcons();
+    };
+
+    window.addEventListener('beforeinstallprompt', (ev) => {
+      ev.preventDefault();
+      deferredInstallPrompt = ev;
+      updateInstallAppUI();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      closeModal('modal-install-app');
+      updateInstallAppUI();
+      showToast('Đã cài đặt ứng dụng Kho Củ Sen thành công!');
+    });
+
+    function registerAppServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      const isSecureOrigin = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (!isSecureOrigin) return;
+      navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+        .then((reg) => {
+          // Nhẹ nhàng kiểm tra bản mới trên GitHub Pages khi người dùng mở lại app
+          reg.update().catch(() => {});
+        })
+        .catch((err) => {
+          console.warn('Service Worker skipped:', err);
+        });
+    }
+
+    window.addEventListener('load', () => {
+      refreshIcons();
+      updateInstallAppUI();
+      registerAppServiceWorker();
+    });
 
     // Start app reliably regardless of script load timing
     if (document.readyState === 'loading') {
