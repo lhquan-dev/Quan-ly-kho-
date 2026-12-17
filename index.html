@@ -2407,7 +2407,11 @@
                   <span id="inv-badge-detail" class="text-[10px] font-extrabold text-slate-500"></span>
                 </label>
                 <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:border-indigo-300">
-                  <span class="flex items-center gap-1.5"><input type="checkbox" id="inv-opt-pack-veh" checked onchange="onPrintOptionChange('inv')" class="rounded text-indigo-600" /><span>Quy cách bọc &amp; Tên xe</span></span>
+                  <span class="flex items-center gap-1.5"><input type="checkbox" id="inv-opt-pack" checked onchange="onPrintOptionChange('inv')" class="rounded text-indigo-600" /><span>Quy cách bọc (20/30/35kg)</span></span>
+                </label>
+                <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:border-indigo-300" title="Tắt mặc định để hóa đơn gửi khách gọn sạch, không hiện tên xe hay thông tin vận chuyển">
+                  <span class="flex items-center gap-1.5"><input type="checkbox" id="inv-opt-shipping" onchange="onPrintOptionChange('inv')" class="rounded text-indigo-600" /><span>Tên xe &amp; vận chuyển</span></span>
+                  <span id="inv-badge-shipping" class="text-[10px] font-extrabold text-slate-400">Đang ẩn</span>
                 </label>
                 <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer hover:border-indigo-300">
                   <span class="flex items-center gap-1.5"><input type="checkbox" id="inv-opt-order-note" checked onchange="onPrintOptionChange('inv')" class="rounded text-indigo-600" /><span>Ghi chú từng đơn</span></span>
@@ -4374,7 +4378,7 @@
     // ==================== QUẢN LÝ TÙY CHỌN IN, MẪU NHANH & THU GỌN BỘ LỌC ====================
     const PRINT_PREFS_KEY = 'kho_cu_sen_print_prefs_v1';
     const PRINT_OPTION_MAP = {
-      inv: ['inv-opt-detail', 'inv-opt-pack-veh', 'inv-opt-order-note', 'inv-opt-group-prod', 'inv-opt-payments', 'inv-opt-debt', 'inv-opt-words', 'inv-opt-bank', 'inv-opt-sig'],
+      inv: ['inv-opt-detail', 'inv-opt-pack', 'inv-opt-shipping', 'inv-opt-order-note', 'inv-opt-group-prod', 'inv-opt-payments', 'inv-opt-debt', 'inv-opt-words', 'inv-opt-bank', 'inv-opt-sig'],
       ssum: ['ssum-opt-kpi', 'ssum-opt-detail', 'ssum-opt-order-meta', 'ssum-opt-referrers', 'ssum-opt-prods', 'ssum-opt-vehicles', 'ssum-opt-cashflow', 'ssum-opt-summary', 'ssum-opt-sig'],
       hsum: ['hsum-opt-kpi', 'hsum-opt-detail', 'hsum-opt-tare-detail', 'hsum-opt-slip-note', 'hsum-opt-ponds', 'hsum-opt-workers', 'hsum-opt-debtlogs', 'hsum-opt-summary', 'hsum-opt-sig'],
       vst: ['vst-opt-veh-summary', 'vst-opt-detail', 'vst-opt-status', 'vst-opt-order-note', 'vst-opt-payments', 'vst-opt-debt', 'vst-opt-sig'],
@@ -4384,9 +4388,9 @@
 
     const PRINT_PRESETS = {
       inv: {
-        full: { 'inv-opt-detail': true, 'inv-opt-pack-veh': true, 'inv-opt-order-note': true, 'inv-opt-group-prod': true, 'inv-opt-payments': true, 'inv-opt-debt': true, 'inv-opt-words': true, 'inv-opt-bank': true, 'inv-opt-sig': true },
-        compact: { 'inv-opt-detail': true, 'inv-opt-pack-veh': false, 'inv-opt-order-note': false, 'inv-opt-group-prod': false, 'inv-opt-payments': false, 'inv-opt-debt': true, 'inv-opt-words': true, 'inv-opt-bank': true, 'inv-opt-sig': false },
-        debt_only: { 'inv-opt-detail': false, 'inv-opt-pack-veh': false, 'inv-opt-order-note': false, 'inv-opt-group-prod': true, 'inv-opt-payments': true, 'inv-opt-debt': true, 'inv-opt-words': true, 'inv-opt-bank': true, 'inv-opt-sig': true }
+        full: { 'inv-opt-detail': true, 'inv-opt-pack': true, 'inv-opt-shipping': false, 'inv-opt-order-note': true, 'inv-opt-group-prod': true, 'inv-opt-payments': true, 'inv-opt-debt': true, 'inv-opt-words': true, 'inv-opt-bank': true, 'inv-opt-sig': true },
+        compact: { 'inv-opt-detail': true, 'inv-opt-pack': false, 'inv-opt-shipping': false, 'inv-opt-order-note': false, 'inv-opt-group-prod': false, 'inv-opt-payments': false, 'inv-opt-debt': true, 'inv-opt-words': true, 'inv-opt-bank': true, 'inv-opt-sig': false },
+        debt_only: { 'inv-opt-detail': false, 'inv-opt-pack': false, 'inv-opt-shipping': false, 'inv-opt-order-note': false, 'inv-opt-group-prod': true, 'inv-opt-payments': true, 'inv-opt-debt': true, 'inv-opt-words': true, 'inv-opt-bank': true, 'inv-opt-sig': true }
       },
       ssum: {
         full: { 'ssum-opt-kpi': true, 'ssum-opt-detail': true, 'ssum-opt-order-meta': true, 'ssum-opt-referrers': true, 'ssum-opt-prods': true, 'ssum-opt-vehicles': true, 'ssum-opt-cashflow': true, 'ssum-opt-summary': true, 'ssum-opt-sig': true },
@@ -8983,7 +8987,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v52_prod',
+        version: 'v53_prod',
         settings: state.settings,
         workers: state.workers,
         ponds: state.ponds,
@@ -13668,6 +13672,7 @@
         setOptBadge('inv-badge-detail', '(0)', false);
         setOptBadge('inv-badge-prod', '(0)', false);
         setOptBadge('inv-badge-payments', '(0)', false);
+        setOptBadge('inv-badge-shipping', getOptChecked('inv-opt-shipping', false) ? 'Đang hiện' : 'Đang ẩn', false);
         if (cutoffBar) {
           if (liveCust && liveCust.lastInvoiceToDate) {
             cutoffBar.classList.remove('hidden');
@@ -13688,7 +13693,8 @@
       }
 
       const showDetail = getOptChecked('inv-opt-detail', true);
-      const showPackVeh = getOptChecked('inv-opt-pack-veh', true);
+      const showPack = getOptChecked('inv-opt-pack', true);
+      const showShipping = getOptChecked('inv-opt-shipping', false);
       const showOrderNote = getOptChecked('inv-opt-order-note', true);
       const showGroupProd = getOptChecked('inv-opt-group-prod', true);
       const showPayments = getOptChecked('inv-opt-payments', true);
@@ -13736,7 +13742,7 @@
 
       const periodText = stmt.minDate === stmt.cutoffDate
         ? `Ngày ${fmtDateVN(stmt.minDate)}`
-        : `Từ ${fmtDateVN(stmt.minDate)} đến ${fmtDateVN(stmt.cutoffDate)} (${selected.length} chuyến)`;
+        : `Từ ${fmtDateVN(stmt.minDate)} đến ${fmtDateVN(stmt.cutoffDate)} (${selected.length} ${showShipping ? 'chuyến' : 'đơn'})`;
 
       let totalBags = 0, totalKg = 0, totalGoods = 0, totalShipCust = 0;
       const prodAgg = {};
@@ -13761,15 +13767,21 @@
         return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
       }).map(([, v]) => v);
 
-      setOptBadge('inv-badge-detail', `(${selected.length} chuyến)`, selected.length > 0);
+      setOptBadge('inv-badge-detail', `(${selected.length} đơn)`, selected.length > 0);
       setOptBadge('inv-badge-prod', `(${sortedProdAgg.length} loại)`, sortedProdAgg.length > 0);
       setOptBadge('inv-badge-payments', `(${stmt.periodPayments.length} đợt)`, stmt.periodPayments.length > 0);
+      setOptBadge(
+        'inv-badge-shipping',
+        totalShipCust > 0 ? 'Có cước khách chịu' : (showShipping ? 'Đang hiện' : 'Đang ẩn'),
+        totalShipCust > 0 || showShipping
+      );
 
       let secNo = 0;
 
       const detailSectionHtml = showDetail ? (() => {
         const curSec = ++secNo;
         let lineNo = 0;
+        const unitLabel = showShipping ? 'chuyến' : 'đơn';
         const tripRows = selected.map((o, tripIdx) => {
           const items = Array.isArray(o.items) ? o.items : [];
           const hasCustShip = o.shippingPayer === 'khach' && (Number(o.shippingFee) || 0) > 0;
@@ -13786,7 +13798,7 @@
             parts.push(`
               <tr class="bw-trip-sub">
                 <td colspan="7">
-                  Chuyến ${tripIdx + 1}: Ngày ${fmtDateVN(o.date)}${showPackVeh && o.vehicleName ? ` • Xe: ${escapeHtml(o.vehicleName)}` : ''} • ${getOrderTotalBags(o)} bọc / ${fmtKg(o.totalKg)} kg${paidTag ? ` • ${paidTag.trim()}` : ''}
+                  ${showShipping ? 'Chuyến' : 'Đơn'} ${tripIdx + 1}: Ngày ${fmtDateVN(o.date)}${showShipping && o.vehicleName ? ` • Xe: ${escapeHtml(o.vehicleName)}` : ''} • ${getOrderTotalBags(o)} bọc / ${fmtKg(o.totalKg)} kg${paidTag ? ` • ${paidTag.trim()}` : ''}
                 </td>
               </tr>`);
           }
@@ -13803,7 +13815,7 @@
               <tr>
                 <td class="text-center font-bold">${lineNo}</td>
                 <td class="whitespace-nowrap">${showTripHeader ? fmtShortDate(o.date) : fmtDateVN(o.date)}</td>
-                <td><b>${escapeHtml(it.productName)}</b>${showPackVeh ? ` <span style="font-size:10.5px;">(${escapeHtml(packDesc)})</span>` : ''}</td>
+                <td><b>${escapeHtml(it.productName)}</b>${showPack ? ` <span style="font-size:10.5px;">(${escapeHtml(packDesc)})</span>` : ''}</td>
                 <td class="text-right whitespace-nowrap">${bagCol}</td>
                 <td class="text-right font-bold whitespace-nowrap">${fmtKg(it.totalKg)}</td>
                 <td class="text-right whitespace-nowrap">${fmtMoney(it.unitPrice)}</td>
@@ -13819,15 +13831,15 @@
               <tr>
                 <td class="text-center">—</td>
                 <td class="whitespace-nowrap">${showTripHeader ? fmtShortDate(o.date) : fmtDateVN(o.date)}</td>
-                <td colspan="4">${escapeHtml(shipDesc)}${showPackVeh && o.vehicleName ? ` • ${escapeHtml(o.vehicleName)}` : ''} (Kho trả hộ)</td>
+                <td colspan="4">${escapeHtml(shipDesc)}${showShipping && o.vehicleName ? ` • ${escapeHtml(o.vehicleName)}` : ''} (Kho trả hộ)</td>
                 <td class="text-right font-bold whitespace-nowrap">${fmtMoney(o.shippingFee)}</td>
               </tr>`);
-          } else if (isSelfShip && (Number(o.shippingFee) || 0) > 0) {
+          } else if (showShipping && isSelfShip && (Number(o.shippingFee) || 0) > 0) {
             parts.push(`
               <tr>
                 <td class="text-center">—</td>
                 <td class="whitespace-nowrap">${showTripHeader ? fmtShortDate(o.date) : fmtDateVN(o.date)}</td>
-                <td colspan="4" style="font-style:italic;">Cước xe: Khách tự thanh toán trực tiếp với nhà xe${showPackVeh && o.vehicleName ? ` (${escapeHtml(o.vehicleName)})` : ''}</td>
+                <td colspan="4" style="font-style:italic;">Cước xe: Khách tự thanh toán trực tiếp với nhà xe${o.vehicleName ? ` (${escapeHtml(o.vehicleName)})` : ''}</td>
                 <td class="text-right whitespace-nowrap">0đ</td>
               </tr>`);
           }
@@ -13835,7 +13847,7 @@
           if (showOrderNote && String(o.note || '').trim()) {
             parts.push(`
               <tr>
-                <td colspan="7" style="font-size:10.5px;font-style:italic;background:#fafafa;">Ghi chú chuyến ${showTripHeader ? `${tripIdx + 1} ` : ''}(${fmtShortDate(o.date)}): ${escapeHtml(o.note)}</td>
+                <td colspan="7" style="font-size:10.5px;font-style:italic;background:#fafafa;">Ghi chú ${unitLabel} ${showTripHeader ? `${tripIdx + 1} ` : ''}(${fmtShortDate(o.date)}): ${escapeHtml(o.note)}</td>
               </tr>`);
           }
 
@@ -13844,14 +13856,14 @@
 
         return `
           <div class="bw-section">
-            <div class="bw-sec-title">${curSec}. Chi tiết hàng hóa giao nhận (${selected.length} chuyến)</div>
+            <div class="bw-sec-title">${curSec}. Chi tiết hàng hóa (${selected.length} ${unitLabel})</div>
             <div class="overflow-x-auto">
               <table class="bw-table">
                 <thead>
                   <tr>
                     <th class="text-center" style="width:32px;">STT</th>
                     <th style="width:76px;">Ngày</th>
-                    <th>Tên hàng${showPackVeh ? ' &amp; Quy cách' : ''}</th>
+                    <th>Tên hàng${showPack ? ' &amp; Quy cách' : ''}</th>
                     <th class="text-right" style="width:52px;">Số bọc</th>
                     <th class="text-right" style="width:68px;">Số kg</th>
                     <th class="text-right" style="width:82px;">Đơn giá</th>
@@ -13861,7 +13873,7 @@
                 <tbody>
                   ${tripRows}
                   <tr class="bw-total-row">
-                    <td colspan="3" class="uppercase">Tổng cộng (${selected.length} chuyến):</td>
+                    <td colspan="3" class="uppercase">Tổng cộng (${selected.length} ${unitLabel}):</td>
                     <td class="text-right whitespace-nowrap">${totalBags}</td>
                     <td class="text-right whitespace-nowrap">${fmtKg(totalKg)}</td>
                     <td class="text-right">—</td>
@@ -13996,7 +14008,7 @@
             <div>Khách hàng: <b class="text-sm uppercase">${escapeHtml(c.name)}</b></div>
             <div>Số điện thoại: <b>${escapeHtml(c.phone || '---')}</b></div>
             <div>Hình thức thanh toán: <b>${getPayCycleFullLabel(c.payCycle)}</b></div>
-            <div>${showPackVeh ? `Nhà xe giao: <b>${escapeHtml(singleVehicleText)}</b> • ` : ''}Tổng: <b>${totalBags} bọc / ${fmtKg(totalKg)} kg</b></div>
+            <div>${showShipping ? `Nhà xe giao: <b>${escapeHtml(singleVehicleText)}</b> • ` : 'Tổng số lượng: '}<b>${totalBags} bọc / ${fmtKg(totalKg)} kg</b></div>
           </div>
 
           ${detailSectionHtml}
@@ -14004,16 +14016,23 @@
           ${paymentHistoryHtml}
 
           <div class="bw-summary-box print-avoid-break space-y-1 text-xs">
-            <div class="flex justify-between"><span>Tổng tiền hàng kỳ này:</span><span class="font-bold">${fmtMoney(totalGoods)}</span></div>
-            ${totalShipCust > 0 ? `<div class="flex justify-between"><span>(+) Tiền xe vận chuyển (khách chịu, kho trả hộ):</span><span class="font-bold">+ ${fmtMoney(totalShipCust)}</span></div>` : ''}
-            <div class="${showDebt ? 'flex justify-between font-extrabold text-sm pt-1 border-t border-slate-400' : 'bw-grand-total flex justify-between items-center'}">
-              <span>TỔNG HÓA ĐƠN KỲ NÀY:</span>
-              <span>${fmtMoney(stmt.totalReceivable)}</span>
-            </div>
+            ${totalShipCust > 0 ? `
+              <div class="flex justify-between"><span>Tổng tiền hàng kỳ này:</span><span class="font-bold">${fmtMoney(totalGoods)}</span></div>
+              <div class="flex justify-between"><span>(+) Phí vận chuyển (khách chịu, kho trả hộ):</span><span class="font-bold">+ ${fmtMoney(totalShipCust)}</span></div>
+              <div class="${showDebt ? 'flex justify-between font-extrabold text-sm pt-1 border-t border-slate-400' : 'bw-grand-total flex justify-between items-center'}">
+                <span>TỔNG HÓA ĐƠN KỲ NÀY:</span>
+                <span>${fmtMoney(stmt.totalReceivable)}</span>
+              </div>
+            ` : (showDebt ? '' : `
+              <div class="bw-grand-total flex justify-between items-center" style="margin-top:0;">
+                <span>TỔNG TIỀN HÀNG THANH TOÁN:</span>
+                <span>${fmtMoney(totalGoods)}</span>
+              </div>
+            `)}
             ${showDebt ? `
-              <div class="pt-1.5 mt-1.5 border-t border-dashed border-slate-500 space-y-1">
+              <div class="${totalShipCust > 0 ? 'pt-1.5 mt-1.5 border-t border-dashed border-slate-500 ' : ''}space-y-1">
                 <div class="flex justify-between"><span>${prevDebtLabel}</span><span class="font-bold">${stmt.prevDebt < 0 ? `- ${fmtMoney(-stmt.prevDebt)}` : fmtMoney(stmt.prevDebt)}</span></div>
-                <div class="flex justify-between"><span>(+) Phát sinh hóa đơn kỳ này:</span><span class="font-bold">+ ${fmtMoney(stmt.totalReceivable)}</span></div>
+                <div class="flex justify-between"><span>${totalShipCust > 0 ? '(+) Phát sinh hóa đơn kỳ này:' : '(+) Tiền hàng kỳ này:'}</span><span class="font-bold">+ ${fmtMoney(stmt.totalReceivable)}</span></div>
                 ${stmt.periodPaySum > 0 ? `<div class="flex justify-between"><span>(-) Đã thanh toán / CK (${stmt.periodPayments.length} đợt):</span><span class="font-bold">- ${fmtMoney(stmt.periodPaySum)}</span></div>` : ''}
                 <div class="bw-grand-total flex justify-between items-center">
                   <span>${totalDebtLabel}</span>
@@ -14062,7 +14081,8 @@
       }
 
       const showDetail = getOptChecked('inv-opt-detail', true);
-      const showPackVeh = getOptChecked('inv-opt-pack-veh', true);
+      const showPack = getOptChecked('inv-opt-pack', true);
+      const showShipping = getOptChecked('inv-opt-shipping', false);
       const showOrderNote = getOptChecked('inv-opt-order-note', true);
       const showGroupProd = getOptChecked('inv-opt-group-prod', true);
       const showDebt = getOptChecked('inv-opt-debt', true);
@@ -14075,10 +14095,10 @@
       const stmt = computeSalesInvoiceStatement(c, selected, fromDate, toDate);
       const periodText = stmt.minDate === stmt.cutoffDate
         ? `Ngày ${fmtDateVN(stmt.minDate)}`
-        : `${fmtDateVN(stmt.minDate)} - ${fmtDateVN(stmt.cutoffDate)} (${selected.length} chuyến)`;
+        : `${fmtDateVN(stmt.minDate)} - ${fmtDateVN(stmt.cutoffDate)} (${selected.length} ${showShipping ? 'chuyến' : 'đơn'})`;
 
       const lines = [
-        `HÓA ĐƠN GIAO HÀNG - ${cfg.shopName || 'KHO CỦ SEN TƯƠI'}`,
+        `HÓA ĐƠN BÁN HÀNG - ${cfg.shopName || 'KHO CỦ SEN TƯƠI'}`,
         `Khách: ${c.name}`,
         `Kỳ: ${periodText}`,
         '========================'
@@ -14093,11 +14113,11 @@
         totalKg = roundKg(totalKg + (Number(o.totalKg) || 0));
 
         if (showDetail) {
-          lines.push(`📅 ${fmtDateVN(o.date)}${showPackVeh && o.vehicleName ? ` (Xe: ${o.vehicleName})` : ''}:`);
+          lines.push(`📅 ${fmtDateVN(o.date)}${showShipping && o.vehicleName ? ` (Xe: ${o.vehicleName})` : ''}:`);
         }
         for (const it of (o.items || [])) {
           if (showDetail) {
-            const qtyStr = showPackVeh ? formatOrderItemPackText(it) : `${fmtKg(it.totalKg)} kg`;
+            const qtyStr = showPack ? formatOrderItemPackText(it) : `${fmtKg(it.totalKg)} kg`;
             lines.push(`  • ${it.productName}: ${qtyStr} × ${fmtMoney(it.unitPrice)} = ${fmtMoney(it.subtotal)}`);
           }
           if (!prodAgg[it.productKey]) prodAgg[it.productKey] = { name: it.productName, kg: 0, amount: 0 };
@@ -14106,8 +14126,8 @@
         }
         if (showDetail) {
           if (o.shippingPayer === 'khach' && o.shippingFee > 0) {
-            lines.push(`  • Tiền xe (khách trả): ${fmtMoney(o.shippingFee)}`);
-          } else if (o.shippingPayer === 'khach_tu_tra') {
+            lines.push(`  • Phí vận chuyển: ${fmtMoney(o.shippingFee)}`);
+          } else if (showShipping && o.shippingPayer === 'khach_tu_tra') {
             lines.push(`  • Tiền xe: Khách tự trả tài xế`);
           }
           if (showOrderNote && String(o.note || '').trim()) {
@@ -14125,9 +14145,13 @@
       }
 
       lines.push('========================');
-      lines.push(`Tổng tiền hàng: ${fmtMoney(totalGoods)}`);
-      if (totalShipCust > 0) lines.push(`Tổng tiền xe: ${fmtMoney(totalShipCust)}`);
-      lines.push(`=> TỔNG HÓA ĐƠN: ${fmtMoney(stmt.totalReceivable)}`);
+      if (totalShipCust > 0) {
+        lines.push(`Tổng tiền hàng: ${fmtMoney(totalGoods)}`);
+        lines.push(`Phí vận chuyển: +${fmtMoney(totalShipCust)}`);
+        lines.push(`=> TỔNG HÓA ĐƠN KỲ NÀY: ${fmtMoney(stmt.totalReceivable)}`);
+      } else if (!showDebt) {
+        lines.push(`=> TỔNG TIỀN HÀNG: ${fmtMoney(totalGoods)}`);
+      }
 
       if (showPayments && stmt.periodPayments.length > 0) {
         lines.push('------------------------');
@@ -14142,14 +14166,16 @@
         const zPrevLabel = stmt.prevDebt < 0
           ? 'Tiền khách trả dư kỳ trước chuyển sang'
           : (stmt.hasUncheckedInPeriod
-              ? 'Nợ cũ / chuyến chưa chọn còn gối'
+              ? 'Nợ cũ / đơn chưa chọn còn gối'
               : (stmt.usePrevCutoff ? `Nợ cũ kỳ trước (đến ${fmtShortDate(c.lastInvoiceToDate)})` : 'Nợ cũ kỳ trước chuyển sang'));
         const zTotalLabel = stmt.debtAtCutoff < 0
           ? (stmt.isHistoricalCutoff ? `KHÁCH TRẢ DƯ ĐẾN ${fmtDateVN(stmt.cutoffDate)}` : 'KHÁCH TRẢ DƯ / GỐI TRƯỚC')
           : (stmt.isHistoricalCutoff ? `TỔNG CÔNG NỢ ĐẾN ${fmtDateVN(stmt.cutoffDate)}` : 'TỔNG CÔNG NỢ HIỆN TẠI');
-        lines.push('------------------------');
+        if (totalShipCust > 0 || (showPayments && stmt.periodPayments.length > 0)) {
+          lines.push('------------------------');
+        }
         lines.push(`${zPrevLabel}: ${stmt.prevDebt < 0 ? `-${fmtMoney(-stmt.prevDebt)}` : fmtMoney(stmt.prevDebt)}`);
-        lines.push(`Phát sinh hóa đơn này: +${fmtMoney(stmt.totalReceivable)}`);
+        lines.push(`${totalShipCust > 0 ? 'Phát sinh hóa đơn kỳ này' : 'Tiền hàng kỳ này'}: +${fmtMoney(stmt.totalReceivable)}`);
         if (stmt.periodPaySum > 0) lines.push(`Đã thanh toán / CK (${stmt.periodPayments.length} đợt): -${fmtMoney(stmt.periodPaySum)}`);
         lines.push(`=> ${zTotalLabel}: ${fmtMoney(Math.abs(stmt.debtAtCutoff))}`);
       }
