@@ -97,6 +97,21 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    @keyframes aiMicPulse {
+      0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.55); }
+      70% { box-shadow: 0 0 0 18px rgba(225, 29, 72, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+    }
+    .ai-mic-recording {
+      animation: aiMicPulse 1.3s infinite;
+    }
+    @keyframes aiFilledFlash {
+      0% { box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.55); background-color: #ecfdf5; }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .ai-filled-flash {
+      animation: aiFilledFlash 1.8s ease-out;
+    }
     .print-avoid-break {
       break-inside: avoid;
       page-break-inside: avoid;
@@ -572,11 +587,15 @@
           <p class="text-xs sm:text-sm text-slate-500">Bước 1: Cân thô xe lên &rarr; Bước 2: Chiều cân bì chốt ký &rarr; Bước 3: Tính tiền &amp; trừ nợ</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button onclick="openAiAssistantModal('auto')" class="flex-1 sm:flex-none px-4 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-md shadow-violet-600/20 transition flex items-center justify-center gap-1.5" title="Đọc giọng nói để AI tự điền phiếu cân thô hoặc nhập bì">
+            <i data-lucide="mic" class="w-4 h-4"></i>
+            <span>Nói AI</span>
+          </button>
           <button onclick="openHarvestSummaryModal()" class="flex-1 sm:flex-none px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5">
             <i data-lucide="printer" class="w-4 h-4"></i>
             <span>In Sổ Thu Hoạch</span>
           </button>
-          <button onclick="openWeighingModal()" class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-lotus-600 hover:bg-lotus-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-md shadow-lotus-600/20 transition flex items-center justify-center gap-1.5">
+          <button onclick="openWeighingModal()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-lotus-600 hover:bg-lotus-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-md shadow-lotus-600/20 transition flex items-center justify-center gap-1.5">
             <i data-lucide="plus-circle" class="w-4 h-4"></i>
             <span>Cân Sen Mới</span>
           </button>
@@ -747,6 +766,15 @@
                 <i data-lucide="smartphone" class="w-4 h-4"></i> Cài App / Lối Tắt
               </button>
             </div>
+            <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs text-slate-600">
+                <b class="text-violet-900 flex items-center gap-1"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-violet-600"></i> Trợ Lý Giọng Nói AI (Cả nhà dùng chung)</b>
+                <p id="settings-ai-status-harvest" class="text-[11px] text-slate-500">Chưa gắn link Cloudflare Worker — dán 1 lần tự đồng bộ mọi máy.</p>
+              </div>
+              <button type="button" onclick="openAiSettingsModal()" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm shrink-0">
+                <i data-lucide="mic" class="w-4 h-4"></i> Cài đặt AI
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -885,7 +913,11 @@
             <i data-lucide="truck" class="w-4 h-4"></i>
             <span>HĐ Nhà Xe</span>
           </button>
-          <button onclick="openSalesOrderModal()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-lotus-600 hover:bg-lotus-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-md shadow-lotus-600/20 transition flex items-center justify-center gap-1.5">
+          <button onclick="openAiAssistantModal('sales_order')" class="flex-1 sm:flex-none px-4 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-md shadow-violet-600/20 transition flex items-center justify-center gap-1.5" title="Đọc giọng nói để AI tự lên đơn bán hàng">
+            <i data-lucide="mic" class="w-4 h-4"></i>
+            <span>Nói AI</span>
+          </button>
+          <button onclick="openSalesOrderModal()" class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-lotus-600 hover:bg-lotus-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-md shadow-lotus-600/20 transition flex items-center justify-center gap-1.5">
             <i data-lucide="plus-circle" class="w-4 h-4"></i>
             <span>Tạo Đơn Mới</span>
           </button>
@@ -1108,6 +1140,15 @@
               </div>
               <button type="button" id="btn-settings-install-sales" onclick="openInstallAppFlow()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm shrink-0">
                 <i data-lucide="smartphone" class="w-4 h-4"></i> Cài App / Lối Tắt
+              </button>
+            </div>
+            <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs text-slate-600">
+                <b class="text-violet-900 flex items-center gap-1"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-violet-600"></i> Trợ Lý Giọng Nói AI (Cả nhà dùng chung)</b>
+                <p id="settings-ai-status-sales" class="text-[11px] text-slate-500">Chưa gắn link Cloudflare Worker — dán 1 lần tự đồng bộ mọi máy.</p>
+              </div>
+              <button type="button" onclick="openAiSettingsModal()" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm shrink-0">
+                <i data-lucide="mic" class="w-4 h-4"></i> Cài đặt AI
               </button>
             </div>
           </div>
@@ -1400,11 +1441,16 @@
     </button>
   </nav>
 
-  <!-- ==================== MOBILE FLOATING ACTION BUTTON (FAB) ==================== -->
-  <button id="mobile-fab" onclick="onMobileFabClick()" class="lg:hidden fixed right-4 mob-fab-pos z-30 px-4 py-3 rounded-2xl bg-lotus-600 hover:bg-lotus-700 active:scale-95 text-white font-extrabold text-xs shadow-xl shadow-lotus-900/25 border border-emerald-400/40 flex items-center gap-1.5 transition no-print">
-    <i data-lucide="plus" class="w-5 h-5"></i>
-    <span id="mobile-fab-label">Cân mới</span>
-  </button>
+  <!-- ==================== MOBILE FLOATING ACTION BUTTONS (FAB + MIC AI) ==================== -->
+  <div id="mobile-fab-group" class="lg:hidden fixed right-4 mob-fab-pos z-30 flex items-center gap-2 no-print">
+    <button id="mobile-ai-fab" type="button" onclick="openAiAssistantModal()" aria-label="Nói AI nhập liệu" title="Bấm để nói AI nhập liệu" class="w-12 h-12 rounded-2xl bg-violet-600 hover:bg-violet-700 active:scale-95 text-white shadow-xl shadow-violet-900/30 border border-violet-300/40 flex items-center justify-center transition">
+      <i data-lucide="mic" class="w-5 h-5"></i>
+    </button>
+    <button id="mobile-fab" type="button" onclick="onMobileFabClick()" class="px-4 py-3 rounded-2xl bg-lotus-600 hover:bg-lotus-700 active:scale-95 text-white font-extrabold text-xs shadow-xl shadow-lotus-900/25 border border-emerald-400/40 flex items-center gap-1.5 transition">
+      <i data-lucide="plus" class="w-5 h-5"></i>
+      <span id="mobile-fab-label">Cân mới</span>
+    </button>
+  </div>
 
   <!-- ==================== MODALS ==================== -->
 
@@ -3333,6 +3379,142 @@
     </div>
   </div>
 
+  <!-- MODAL TRỢ LÝ GIỌNG NÓI AI (GIAI ĐOẠN 1: CÂN THÔ, NHẬP BÌ, ĐƠN BÁN) -->
+  <div id="modal-ai-assistant" class="fixed inset-0 z-[57] hidden bg-slate-900/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-xl max-h-[94dvh] sm:max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-violet-700 to-indigo-700 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5 text-amber-200"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-base font-extrabold truncate">Trợ Lý Giọng Nói AI</h3>
+            <p class="text-[11px] text-violet-100 truncate">Đọc tự nhiên • Thiếu đâu AI hỏi bổ sung • Kiểm tra rồi mới lưu</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" onclick="openAiSettingsModal()" title="Cài đặt cầu nối Cloudflare Worker" class="p-2 rounded-xl hover:bg-white/15">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </button>
+          <button type="button" onclick="closeModal('modal-ai-assistant')" class="p-2 rounded-xl hover:bg-white/15">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-scroll p-4 sm:p-5 overflow-y-auto flex-1 space-y-3.5">
+        <!-- Notice when Worker URL is not configured yet -->
+        <div id="ai-unconfigured-banner" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs space-y-2">
+          <div class="font-extrabold flex items-center gap-1.5">
+            <i data-lucide="alert-circle" class="w-4 h-4 text-amber-600 shrink-0"></i>
+            <span>Chưa gắn link cầu nối Cloudflare Worker</span>
+          </div>
+          <p class="text-amber-900 leading-relaxed">Chỉ cần dán link Worker <b>1 lần duy nhất</b> vào Cài đặt AI là cả nhà mở app lên dùng được ngay mà không cần nhập API Key.</p>
+          <button type="button" onclick="openAiSettingsModal()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs">
+            Mở Cài đặt AI ngay
+          </button>
+        </div>
+
+        <!-- Intent Mode Selector -->
+        <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
+          <button type="button" data-aimode="auto" onclick="setAiMode('auto')" class="ai-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition">Tự nhận</button>
+          <button type="button" data-aimode="weighing" onclick="setAiMode('weighing')" class="ai-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition">Cân thô</button>
+          <button type="button" data-aimode="tare" onclick="setAiMode('tare')" class="ai-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition">Nhập bì</button>
+          <button type="button" data-aimode="sales_order" onclick="setAiMode('sales_order')" class="ai-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition">Đơn bán</button>
+        </div>
+
+        <!-- Big Tactile Mic Recorder Box -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center text-center space-y-2.5">
+          <div class="flex items-center gap-3">
+            <button type="button" id="ai-mic-btn" onclick="toggleAiRecording()" class="w-16 h-16 rounded-full bg-violet-600 hover:bg-violet-700 active:scale-95 text-white shadow-lg shadow-violet-600/30 flex items-center justify-center transition">
+              <i id="ai-mic-icon" data-lucide="mic" class="w-7 h-7"></i>
+            </button>
+            <button type="button" id="ai-rec-cancel-btn" onclick="cancelAiRecording()" class="hidden px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs">
+              Hủy thu
+            </button>
+          </div>
+          <div class="space-y-0.5">
+            <div id="ai-mic-status" class="text-xs sm:text-sm font-extrabold text-slate-800">Chạm nút Micro để bắt đầu nói</div>
+            <div id="ai-rec-timer" class="hidden text-xs font-black text-rose-600 tabular-nums">00:00</div>
+            <div id="ai-mic-examples" class="text-[11px] text-slate-500">VD: "Anh Tuấn hầm Bảy Mẫu củ sen 35 cộng 42 ký rưỡi" hoặc "Đơn chị Hương 5 bọc 30 sen loại 1"</div>
+          </div>
+
+          <!-- Compact Text Input Fallback -->
+          <form onsubmit="handleAiTextSubmit(event)" class="w-full flex items-center gap-1.5 pt-1">
+            <input type="text" id="ai-text-input" autocomplete="off" placeholder="Hoặc gõ nhanh lệnh / câu trả lời bổ sung..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            <button type="submit" id="ai-text-send-btn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs shrink-0 flex items-center gap-1">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i> Gửi
+            </button>
+          </form>
+        </div>
+
+        <!-- Processing Indicator -->
+        <div id="ai-loading-box" class="hidden p-3.5 rounded-2xl bg-violet-50 border border-violet-200 flex items-center gap-3 text-xs font-bold text-violet-900">
+          <div class="w-5 h-5 rounded-full border-2 border-violet-600 border-t-transparent animate-spin shrink-0"></div>
+          <span id="ai-loading-text">AI đang nghe và đối chiếu danh mục kho...</span>
+        </div>
+
+        <!-- Error Box -->
+        <div id="ai-error-box" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold"></div>
+
+        <!-- Dynamic AI Conversation, Draft Preview & Follow-up Questions -->
+        <div id="ai-result-panel" class="hidden space-y-3"></div>
+      </div>
+
+      <div class="shrink-0 bg-white border-t border-slate-200 px-4 sm:px-5 py-3 flex items-center justify-between gap-2 safe-pb">
+        <button type="button" onclick="resetAiSession(true)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm flex items-center gap-1.5">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Nói lại
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeModal('modal-ai-assistant')" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm">Đóng</button>
+          <button type="button" id="btn-ai-apply" onclick="applyAiDraftToForm()" disabled class="px-5 py-2.5 rounded-xl bg-lotus-600 hover:bg-lotus-700 disabled:opacity-45 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center gap-1.5 transition">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i> <span id="btn-ai-apply-label">Điền vào phiếu</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CÀI ĐẶT CẦU NỐI CLOUDFLARE WORKER (ĐỒNG BỘ CẢ NHÀ) -->
+  <div id="modal-ai-settings" class="fixed inset-0 z-[59] hidden bg-slate-900/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-md max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-violet-800 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-extrabold flex items-center gap-1.5"><i data-lucide="sparkles" class="w-4 h-4 text-amber-200"></i> Cài Đặt Cầu Nối AI (Cloudflare)</h3>
+          <p class="text-xs text-violet-100 mt-0.5">Lưu 1 lần — Tự đồng bộ cho tất cả điện thoại trong kho</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-ai-settings')" class="p-1.5 rounded-xl hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="handleSaveAiConfig(event)" class="modal-scroll p-5 overflow-y-auto flex-1 space-y-3.5 safe-pb">
+        <div>
+          <label for="ai-cfg-url" class="block text-xs font-bold text-slate-700 mb-1">Đường dẫn Cloudflare Worker *</label>
+          <input type="url" id="ai-cfg-url" placeholder="https://kho-cu-sen-ai.ten-cua-ban.workers.dev" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          <p class="text-[11px] text-slate-500 mt-1">Link công khai của Worker (API Key nằm an toàn trong Secrets của Cloudflare, tuyệt đối không lưu trong web).</p>
+        </div>
+        <div>
+          <label for="ai-cfg-passcode" class="block text-xs font-bold text-slate-700 mb-1">Mã PIN nội bộ kho (không bắt buộc)</label>
+          <input type="password" id="ai-cfg-passcode" autocomplete="off" placeholder="Để trống nếu không đặt APP_PASSCODE trên Worker" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+        </div>
+        <div id="ai-cfg-test-result" class="hidden p-3 rounded-xl text-xs font-bold"></div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1 leading-relaxed">
+          <div class="font-extrabold text-slate-800">Tóm tắt 3 bước tạo cầu nối miễn phí:</div>
+          <div>1. Vào <b>dash.cloudflare.com</b> → Workers &amp; Pages → Create Worker → dán file <b>cloudflare-worker.js</b> rồi bấm <b>Deploy</b>.</div>
+          <div>2. Trong Settings → Variables &amp; Secrets → thêm Secret tên <b>GEMINI_API_KEY</b> (lấy miễn phí tại <b>aistudio.google.com</b>).</div>
+          <div>3. Dán link <b>*.workers.dev</b> vào ô trên → bấm <b>Kiểm tra</b> → bấm <b>Lưu &amp; Đồng bộ cả nhà</b>.</div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button type="button" id="btn-test-ai-cfg" onclick="testAiWorkerConnection()" class="px-3.5 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 font-extrabold text-xs flex items-center gap-1.5 border border-sky-200">
+            <i data-lucide="wifi" class="w-4 h-4"></i> Kiểm tra kết nối
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal('modal-ai-settings')" class="px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm">Đóng</button>
+            <button type="submit" id="btn-save-ai-cfg" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-xs sm:text-sm shadow-sm">Lưu &amp; Đồng bộ</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- CUSTOM CONFIRM DIALOG -->
   <div id="modal-confirm" class="fixed inset-0 z-[60] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
@@ -3447,6 +3629,8 @@
   appId: "1:122122307136:web:8d4b3c7f4fca9f04bf41a5"
 };
     const LOCAL_KEY = 'kho_cu_sen_shared_local_v3';
+    const AI_CFG_LOCAL_KEY = 'kho_cu_sen_ai_cfg_v1';
+    const DEFAULT_AI_WORKER_URL = ''; // Có thể điền sẵn link Cloudflare Worker tại đây hoặc dán 1 lần trong Cài đặt AI
 
     let db = null;
     let auth = null;
@@ -3589,6 +3773,7 @@
       weighings: [],
       debtLogs: [],
       settings: { cuSenPrice: 4000, senGiongPrice: 5000, initialized: false },
+      aiConfig: { workerUrl: DEFAULT_AI_WORKER_URL, passcode: '' },
       activeTab: 'operations',
       opStage: 'cho_can_bi',
       opDateFilter: 'all',
@@ -4081,7 +4266,7 @@
       'modal-weighing', 'modal-tare', 'modal-pay', 'modal-worker',
       'modal-debt-tx', 'modal-debt-history', 'modal-pond', 'modal-receipt',
       'modal-sales-order', 'modal-customer', 'modal-cust-pay',
-      'modal-cust-history', 'modal-vehicle', 'modal-sales-invoice', 'modal-sales-summary', 'modal-harvest-summary', 'modal-worker-statement', 'modal-veh-pay', 'modal-veh-history', 'modal-veh-statement', 'modal-clear-data', 'modal-ios-print', 'modal-install-app', 'modal-confirm'
+      'modal-cust-history', 'modal-vehicle', 'modal-sales-invoice', 'modal-sales-summary', 'modal-harvest-summary', 'modal-worker-statement', 'modal-veh-pay', 'modal-veh-history', 'modal-veh-statement', 'modal-clear-data', 'modal-ios-print', 'modal-install-app', 'modal-ai-assistant', 'modal-ai-settings', 'modal-confirm'
     ];
 
     function openModal(id) {
@@ -4097,6 +4282,7 @@
       if (el) el.classList.add('hidden');
       if (id === 'modal-weighing') closeSoloWorkerDropdown(false);
       if (id === 'modal-ios-print') releasePreparedIosPdf();
+      if (id === 'modal-ai-assistant') stopAiRecording(true);
       const anyOpen = ALL_MODAL_IDS.some(mid => {
         const m = document.getElementById(mid);
         return m && !m.classList.contains('hidden');
@@ -4972,7 +5158,8 @@
           salesOrders: state.salesOrders,
           customerPayments: state.customerPayments,
           vehiclePayments: state.vehiclePayments,
-          salesConfig: state.salesConfig
+          salesConfig: state.salesConfig,
+          aiConfig: state.aiConfig
         }));
       } catch (e) {
         console.error('LocalStorage save error:', e);
@@ -5005,6 +5192,12 @@
             shopPhone: parsed.salesConfig.shopPhone || '',
             bankInfo: parsed.salesConfig.bankInfo || '',
             salesInitialized: Boolean(parsed.salesConfig.salesInitialized)
+          };
+        }
+        if (parsed.aiConfig && typeof parsed.aiConfig === 'object') {
+          state.aiConfig = {
+            workerUrl: String(parsed.aiConfig.workerUrl || DEFAULT_AI_WORKER_URL || '').trim().replace(/\/+$/, ''),
+            passcode: String(parsed.aiConfig.passcode || '').trim()
           };
         }
         return true;
@@ -5090,6 +5283,12 @@
               ...data,
               prices: { ...DEFAULT_SALES_PRICES, ...(state.salesConfig.prices || {}), ...(data.prices || {}) }
             };
+          } else if (id === 'aiConfig') {
+            state.aiConfig = {
+              workerUrl: String(data.workerUrl || '').trim().replace(/\/+$/, ''),
+              passcode: String(data.passcode || '').trim()
+            };
+            saveAiConfigLocalCache();
           } else {
             state.settings = { ...state.settings, ...data };
           }
@@ -5415,6 +5614,7 @@
         handleSnapshotMeta(snap);
         const cfg = snap.docs.find(d => d.id === 'prices');
         const scfg = snap.docs.find(d => d.id === 'salesConfig');
+        const aicfg = snap.docs.find(d => d.id === 'aiConfig');
         const isFirst = !initializedCols.has('settings');
         const hasDataDelta = isFirst || snap.docChanges().length > 0;
 
@@ -5442,6 +5642,15 @@
               salesInitialized: Boolean(d.salesInitialized)
             };
             scheduleRefreshUI();
+          }
+          if (aicfg) {
+            const ad = aicfg.data();
+            state.aiConfig = {
+              workerUrl: String(ad.workerUrl || DEFAULT_AI_WORKER_URL || '').trim().replace(/\/+$/, ''),
+              passcode: String(ad.passcode || '').trim()
+            };
+            saveAiConfigLocalCache();
+            updateAiSettingsStatusUI();
           }
         }
 
@@ -5680,8 +5889,10 @@
           st === 'cho_can_bi' ? 'border-amber-500 bg-amber-50/70 ring-2 ring-amber-200' : 'border-slate-200 bg-white hover:bg-slate-50'
         }`;
       });
+      loadAiConfigLocalCache();
       switchModule('harvest', false);
       updateInstallAppUI();
+      updateAiSettingsStatusUI();
       refreshIcons();
 
       if (!firebaseConfig) {
@@ -5818,16 +6029,20 @@
 
     function updateMobileFab() {
       const fab = document.getElementById('mobile-fab');
+      const aiFab = document.getElementById('mobile-ai-fab');
       const lbl = document.getElementById('mobile-fab-label');
       if (!fab || !lbl) return;
       if (state.activeTab === 'operations') {
         lbl.textContent = 'Cân mới';
         fab.classList.remove('hidden');
+        if (aiFab) aiFab.classList.remove('hidden');
       } else if (state.activeTab === 'sales_orders') {
         lbl.textContent = 'Đơn mới';
         fab.classList.remove('hidden');
+        if (aiFab) aiFab.classList.remove('hidden');
       } else {
         fab.classList.add('hidden');
+        if (aiFab) aiFab.classList.add('hidden');
       }
     }
 
@@ -8987,8 +9202,9 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v53_prod',
+        version: 'v54_prod',
         settings: state.settings,
+        aiConfig: state.aiConfig,
         workers: state.workers,
         ponds: state.ponds,
         weighings: state.weighings,
@@ -9201,6 +9417,14 @@
               state.vehiclePayments = nextVehPayments;
               if (salesCfgData) state.salesConfig = salesCfgData;
             }
+            if (data.aiConfig && typeof data.aiConfig === 'object' && data.aiConfig.workerUrl) {
+              state.aiConfig = {
+                workerUrl: String(data.aiConfig.workerUrl || '').trim().replace(/\/+$/, ''),
+                passcode: String(data.aiConfig.passcode || '').trim()
+              };
+              saveAiConfigLocalCache();
+              updateAiSettingsStatusUI();
+            }
             markAllCollectionsDirty();
             saveLocalStore();
             refreshAllUI();
@@ -9226,8 +9450,16 @@
             }
             await runChunkedBatch(deleteOps);
 
+            const restoredAiCfg = (data.aiConfig && typeof data.aiConfig === 'object' && data.aiConfig.workerUrl)
+              ? {
+                  workerUrl: String(data.aiConfig.workerUrl || '').trim().replace(/\/+$/, ''),
+                  passcode: String(data.aiConfig.passcode || '').trim(),
+                  updatedAt: Date.now()
+                }
+              : null;
             const writeOps = [
               { type: 'set', ref: docRef('settings', 'prices'), data: settingsData, opts: { merge: true } },
+              ...(restoredAiCfg ? [{ type: 'set', ref: docRef('settings', 'aiConfig'), data: restoredAiCfg, opts: { merge: true } }] : []),
               ...nextPonds.map(({ id, ...rest }) => ({ type: 'set', ref: docRef('ponds', id), data: rest })),
               ...nextWorkers.map(({ id, ...rest }) => ({ type: 'set', ref: docRef('workers', id), data: rest })),
               ...nextWeighings.map(({ id, ...rest }) => ({ type: 'set', ref: docRef('weighings', id), data: rest })),
@@ -9256,6 +9488,11 @@
               state.customerPayments = nextCustPayments;
               state.vehiclePayments = nextVehPayments;
               if (salesCfgData) state.salesConfig = salesCfgData;
+            }
+            if (restoredAiCfg) {
+              state.aiConfig = { workerUrl: restoredAiCfg.workerUrl, passcode: restoredAiCfg.passcode };
+              saveAiConfigLocalCache();
+              updateAiSettingsStatusUI();
             }
             markAllCollectionsDirty();
             refreshAllUI();
@@ -19558,7 +19795,7 @@
           return;
         }
         // Đóng modal trên cùng trước đúng thứ bậc z-index (z-58 → z-56 → z-55 → z-50)
-        const topPriorityModals = ['modal-ios-print', 'modal-install-app', 'modal-cust-pay', 'modal-cust-history', 'modal-veh-pay', 'modal-vehicle', 'modal-worker-statement'];
+        const topPriorityModals = ['modal-ai-settings', 'modal-ios-print', 'modal-install-app', 'modal-ai-assistant', 'modal-cust-pay', 'modal-cust-history', 'modal-veh-pay', 'modal-vehicle', 'modal-worker-statement'];
         const orderedModals = [...topPriorityModals, ...ALL_MODAL_IDS.filter(id => id !== 'modal-confirm' && !topPriorityModals.includes(id))];
         for (const id of orderedModals) {
           const el = document.getElementById(id);
@@ -19569,6 +19806,1123 @@
         }
       }
     });
+
+    // ==================== TRỢ LÝ GIỌNG NÓI AI (GIAI ĐOẠN 1 - CLOUDFLARE WORKER) ====================
+    const aiSession = {
+      lockedIntent: 'auto',
+      intent: 'unknown',
+      draft: null,
+      transcript: '',
+      assistantSummary: '',
+      followUpQuestion: '',
+      missingFields: [],
+      quickReplies: [],
+      readyToFill: false,
+      warnings: [],
+      modelUsed: '',
+      history: [],
+      isRecording: false,
+      isProcessing: false,
+      mediaRecorder: null,
+      mediaStream: null,
+      audioChunks: [],
+      recTimerId: null,
+      recSeconds: 0,
+      cancelRecFlag: false
+    };
+
+    function loadAiConfigLocalCache() {
+      try {
+        const raw = localStorage.getItem(AI_CFG_LOCAL_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if (!state.aiConfig.workerUrl && parsed.workerUrl) {
+            state.aiConfig.workerUrl = String(parsed.workerUrl).trim().replace(/\/+$/, '');
+          }
+          if (!state.aiConfig.passcode && parsed.passcode) {
+            state.aiConfig.passcode = String(parsed.passcode).trim();
+          }
+        }
+      } catch (_) {}
+    }
+
+    function saveAiConfigLocalCache() {
+      try {
+        localStorage.setItem(AI_CFG_LOCAL_KEY, JSON.stringify({
+          workerUrl: state.aiConfig.workerUrl || '',
+          passcode: state.aiConfig.passcode || ''
+        }));
+      } catch (_) {}
+    }
+
+    function getActiveAiWorkerUrl() {
+      return String(state.aiConfig?.workerUrl || DEFAULT_AI_WORKER_URL || '').trim().replace(/\/+$/, '');
+    }
+
+    function updateAiSettingsStatusUI() {
+      const url = getActiveAiWorkerUrl();
+      const configured = Boolean(url);
+      let hostTxt = '';
+      if (configured) {
+        try { hostTxt = new URL(url).host; } catch (_) { hostTxt = url; }
+      }
+      ['harvest', 'sales'].forEach(k => {
+        const el = document.getElementById(`settings-ai-status-${k}`);
+        if (!el) return;
+        if (configured) {
+          el.textContent = `Đã kết nối cầu nối: ${hostTxt} (tự đồng bộ cả nhà ✓)`;
+          el.className = 'text-[11px] font-bold text-emerald-700';
+        } else {
+          el.textContent = 'Chưa gắn link Cloudflare Worker — dán 1 lần tự đồng bộ mọi máy.';
+          el.className = 'text-[11px] text-slate-500';
+        }
+      });
+      const unconf = document.getElementById('ai-unconfigured-banner');
+      if (unconf) unconf.classList.toggle('hidden', configured);
+    }
+
+    window.openAiSettingsModal = function() {
+      const urlEl = document.getElementById('ai-cfg-url');
+      const passEl = document.getElementById('ai-cfg-passcode');
+      const resEl = document.getElementById('ai-cfg-test-result');
+      if (urlEl) urlEl.value = getActiveAiWorkerUrl();
+      if (passEl) passEl.value = state.aiConfig?.passcode || '';
+      if (resEl) {
+        resEl.classList.add('hidden');
+        resEl.textContent = '';
+      }
+      openModal('modal-ai-settings');
+      refreshIcons();
+    };
+
+    window.testAiWorkerConnection = async function() {
+      const rawUrl = (document.getElementById('ai-cfg-url')?.value || '').trim().replace(/\/+$/, '');
+      const passcode = (document.getElementById('ai-cfg-passcode')?.value || '').trim();
+      const resEl = document.getElementById('ai-cfg-test-result');
+      if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) {
+        if (resEl) {
+          resEl.className = 'p-3 rounded-xl text-xs font-bold bg-rose-50 border border-rose-200 text-rose-700';
+          resEl.textContent = 'Vui lòng nhập đúng link Worker bắt đầu bằng https://...';
+          resEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      await withActionLock('test_ai_worker', 'btn-test-ai-cfg', async () => {
+        try {
+          const headers = {};
+          if (passcode) headers['X-App-Passcode'] = passcode;
+          const resp = await withTimeout(fetch(`${rawUrl}/health`, { method: 'GET', headers }), 9000, 'aiHealth');
+          const data = await resp.json().catch(() => null);
+          if (resp.ok && data?.ok) {
+            if (resEl) {
+              resEl.className = 'p-3 rounded-xl text-xs font-bold bg-emerald-50 border border-emerald-200 text-emerald-800';
+              resEl.textContent = `✓ Kết nối thành công! Model mặc định: ${data.model || 'Gemini Flash'} • Sẵn sàng sử dụng.`;
+              resEl.classList.remove('hidden');
+            }
+          } else {
+            const msg = data?.error || data?.message || `Máy chủ trả lỗi HTTP ${resp.status}`;
+            if (resEl) {
+              resEl.className = 'p-3 rounded-xl text-xs font-bold bg-rose-50 border border-rose-200 text-rose-700';
+              resEl.textContent = `✕ ${msg}`;
+              resEl.classList.remove('hidden');
+            }
+          }
+        } catch (err) {
+          if (resEl) {
+            resEl.className = 'p-3 rounded-xl text-xs font-bold bg-rose-50 border border-rose-200 text-rose-700';
+            resEl.textContent = '✕ Không kết nối được link Worker này (kiểm tra lại đường dẫn, mạng hoặc ALLOWED_ORIGINS trên Cloudflare).';
+            resEl.classList.remove('hidden');
+          }
+        }
+      });
+    };
+
+    window.handleSaveAiConfig = async function(e) {
+      e.preventDefault();
+      const rawUrl = (document.getElementById('ai-cfg-url')?.value || '').trim().replace(/\/+$/, '');
+      const passcode = (document.getElementById('ai-cfg-passcode')?.value || '').trim();
+      if (rawUrl && !/^https?:\/\//i.test(rawUrl)) {
+        showToast('Đường dẫn Worker phải bắt đầu bằng https://', 'error');
+        return;
+      }
+      await withActionLock('save_ai_cfg', 'btn-save-ai-cfg', async () => {
+        await dbSet('settings', 'aiConfig', {
+          workerUrl: rawUrl,
+          passcode,
+          updatedAt: Date.now()
+        });
+        updateAiSettingsStatusUI();
+        closeModal('modal-ai-settings');
+        showToast(rawUrl
+          ? 'Đã lưu cầu nối AI & tự đồng bộ cho cả nhà!'
+          : 'Đã gỡ đường dẫn cầu nối AI!', rawUrl ? 'success' : 'info');
+      });
+    };
+
+    window.openAiAssistantModal = function(presetMode = null) {
+      const targetMode = presetMode || (state.activeModule === 'sales' ? 'sales_order' : 'auto');
+      aiSession.lockedIntent = targetMode;
+      resetAiSession(false);
+      updateAiModeButtonsUI();
+      updateAiSettingsStatusUI();
+      openModal('modal-ai-assistant');
+      refreshIcons();
+    };
+
+    window.setAiMode = function(mode) {
+      aiSession.lockedIntent = mode;
+      if (mode !== 'auto' && aiSession.intent !== 'unknown' && aiSession.intent !== mode) {
+        resetAiSession(false);
+        aiSession.lockedIntent = mode;
+      }
+      updateAiModeButtonsUI();
+    };
+
+    function updateAiModeButtonsUI() {
+      document.querySelectorAll('.ai-mode-btn').forEach(btn => {
+        const active = btn.dataset.aimode === aiSession.lockedIntent;
+        btn.className = `ai-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition ${
+          active ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'
+        }`;
+      });
+      const exEl = document.getElementById('ai-mic-examples');
+      if (exEl) {
+        if (aiSession.lockedIntent === 'weighing') {
+          exEl.textContent = 'VD: "Anh Tuấn hầm Bảy Mẫu, củ sen 35 cộng 42 ký rưỡi, sen giống 18 ký"';
+        } else if (aiSession.lockedIntent === 'tare') {
+          exEl.textContent = 'VD: "Trừ bì phiếu Anh Tuấn hôm nay 2 ký rưỡi cộng 2 ký"';
+        } else if (aiSession.lockedIntent === 'sales_order') {
+          exEl.textContent = 'VD: "Lên đơn chị Hương 5 bọc 30 sen loại 1 với 2 bọc 20 sen bào"';
+        } else {
+          exEl.textContent = 'VD: "Anh Tuấn hầm Bảy Mẫu củ sen 35+42.5kg" hoặc "Đơn chị Hương 5 bọc 30 sen loại 1"';
+        }
+      }
+    }
+
+    window.resetAiSession = function(keepToast = false) {
+      stopAiRecording(true);
+      aiSession.intent = 'unknown';
+      aiSession.draft = null;
+      aiSession.transcript = '';
+      aiSession.assistantSummary = '';
+      aiSession.followUpQuestion = '';
+      aiSession.missingFields = [];
+      aiSession.quickReplies = [];
+      aiSession.readyToFill = false;
+      aiSession.warnings = [];
+      aiSession.modelUsed = '';
+      aiSession.history = [];
+      const txtEl = document.getElementById('ai-text-input');
+      if (txtEl) txtEl.value = '';
+      const errEl = document.getElementById('ai-error-box');
+      if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+      const loadEl = document.getElementById('ai-loading-box');
+      if (loadEl) loadEl.classList.add('hidden');
+      renderAiResultPanel();
+      if (keepToast) showToast('Đã làm mới, mời bạn đọc lệnh mới!', 'info');
+    };
+
+    function pickBestAudioMimeType() {
+      if (typeof MediaRecorder === 'undefined') return '';
+      const candidates = isIOSDevice()
+        ? ['audio/mp4', 'audio/aac', 'audio/webm;codecs=opus', 'audio/webm']
+        : ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
+      for (const m of candidates) {
+        try {
+          if (MediaRecorder.isTypeSupported(m)) return m;
+        } catch (_) {}
+      }
+      return '';
+    }
+
+    function updateAiMicVisuals() {
+      const btn = document.getElementById('ai-mic-btn');
+      const icon = document.getElementById('ai-mic-icon');
+      const statusEl = document.getElementById('ai-mic-status');
+      const timerEl = document.getElementById('ai-rec-timer');
+      const cancelBtn = document.getElementById('ai-rec-cancel-btn');
+      if (!btn || !statusEl) return;
+
+      if (aiSession.isRecording) {
+        btn.className = 'w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-700 active:scale-95 text-white shadow-lg flex items-center justify-center transition ai-mic-recording';
+        if (icon) icon.setAttribute('data-lucide', 'square');
+        statusEl.textContent = 'Đang nghe... Chạm lại nút đỏ để gửi AI';
+        statusEl.className = 'text-xs sm:text-sm font-extrabold text-rose-600';
+        if (timerEl) timerEl.classList.remove('hidden');
+        if (cancelBtn) cancelBtn.classList.remove('hidden');
+      } else if (aiSession.isProcessing) {
+        btn.className = 'w-16 h-16 rounded-full bg-slate-400 text-white shadow flex items-center justify-center transition cursor-not-allowed';
+        if (icon) icon.setAttribute('data-lucide', 'mic');
+        statusEl.textContent = 'Đang xử lý giọng nói...';
+        statusEl.className = 'text-xs sm:text-sm font-extrabold text-violet-700';
+        if (timerEl) timerEl.classList.add('hidden');
+        if (cancelBtn) cancelBtn.classList.add('hidden');
+      } else {
+        btn.className = 'w-16 h-16 rounded-full bg-violet-600 hover:bg-violet-700 active:scale-95 text-white shadow-lg shadow-violet-600/30 flex items-center justify-center transition';
+        if (icon) icon.setAttribute('data-lucide', 'mic');
+        statusEl.textContent = aiSession.draft
+          ? 'Chạm Micro để nói bổ sung hoặc đính chính'
+          : 'Chạm nút Micro để bắt đầu nói';
+        statusEl.className = 'text-xs sm:text-sm font-extrabold text-slate-800';
+        if (timerEl) timerEl.classList.add('hidden');
+        if (cancelBtn) cancelBtn.classList.add('hidden');
+      }
+      refreshIcons();
+    }
+
+    function releaseAiMediaStream() {
+      if (aiSession.recTimerId) {
+        clearInterval(aiSession.recTimerId);
+        aiSession.recTimerId = null;
+      }
+      if (aiSession.mediaStream) {
+        try {
+          aiSession.mediaStream.getTracks().forEach(t => t.stop());
+        } catch (_) {}
+        aiSession.mediaStream = null;
+      }
+      aiSession.mediaRecorder = null;
+      aiSession.isRecording = false;
+      updateAiMicVisuals();
+    }
+
+    function stopAiRecording(cancel = false) {
+      aiSession.cancelRecFlag = Boolean(cancel);
+      if (aiSession.mediaRecorder && aiSession.mediaRecorder.state !== 'inactive') {
+        try {
+          aiSession.mediaRecorder.stop();
+        } catch (_) {
+          releaseAiMediaStream();
+        }
+      } else {
+        releaseAiMediaStream();
+      }
+    }
+
+    window.cancelAiRecording = function() {
+      stopAiRecording(true);
+      showToast('Đã hủy đoạn ghi âm.', 'info');
+    };
+
+    window.toggleAiRecording = async function() {
+      if (aiSession.isProcessing) return;
+      if (aiSession.isRecording) {
+        stopAiRecording(false);
+        return;
+      }
+
+      if (!getActiveAiWorkerUrl()) {
+        openAiSettingsModal();
+        showToast('Hãy dán link Cloudflare Worker trước khi dùng giọng nói AI!', 'info');
+        return;
+      }
+      if (!navigator.onLine) {
+        showToast('Đang mất mạng — tính năng AI cần kết nối 4G/Wi-Fi!', 'error');
+        return;
+      }
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function' || typeof MediaRecorder === 'undefined') {
+        showToast('Trình duyệt này chưa hỗ trợ ghi âm trực tiếp — hãy dùng ô gõ nhanh bên dưới hoặc mở bằng Safari/Chrome!', 'error');
+        return;
+      }
+
+      const errEl = document.getElementById('ai-error-box');
+      if (errEl) errEl.classList.add('hidden');
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        });
+        aiSession.mediaStream = stream;
+        aiSession.audioChunks = [];
+        aiSession.cancelRecFlag = false;
+        aiSession.recSeconds = 0;
+
+        const mimeType = pickBestAudioMimeType();
+        const opts = mimeType ? { mimeType } : {};
+        const recorder = new MediaRecorder(stream, opts);
+        aiSession.mediaRecorder = recorder;
+
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) aiSession.audioChunks.push(ev.data);
+        };
+
+        recorder.onstop = async () => {
+          const wasCancelled = aiSession.cancelRecFlag;
+          const actualMime = recorder.mimeType || mimeType || 'audio/webm';
+          const chunks = [...aiSession.audioChunks];
+          releaseAiMediaStream();
+
+          if (wasCancelled || chunks.length === 0) return;
+          const blob = new Blob(chunks, { type: actualMime });
+          if (blob.size < 600) {
+            showToast('Đoạn ghi âm quá ngắn, hãy chạm Micro và nói rõ hơn nhé!', 'info');
+            return;
+          }
+          await sendAiParseRequest({ audioBlob: blob, audioMimeType: actualMime });
+        };
+
+        recorder.start(250);
+        aiSession.isRecording = true;
+        const timerEl = document.getElementById('ai-rec-timer');
+        if (timerEl) timerEl.textContent = '00:00';
+        aiSession.recTimerId = setInterval(() => {
+          aiSession.recSeconds++;
+          const mm = String(Math.floor(aiSession.recSeconds / 60)).padStart(2, '0');
+          const ss = String(aiSession.recSeconds % 60).padStart(2, '0');
+          const tEl = document.getElementById('ai-rec-timer');
+          if (tEl) tEl.textContent = `${mm}:${ss}`;
+          if (aiSession.recSeconds >= 35) {
+            stopAiRecording(false);
+          }
+        }, 1000);
+        updateAiMicVisuals();
+      } catch (err) {
+        releaseAiMediaStream();
+        console.error('Mic permission error:', err);
+        const msg = err?.name === 'NotAllowedError'
+          ? 'Bạn chưa cấp quyền Micro cho trình duyệt. Hãy bật quyền Micro trong cài đặt Safari/Chrome rồi thử lại!'
+          : 'Không mở được Micro trên thiết bị này. Bạn vẫn có thể gõ nhanh ở ô bên dưới.';
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.classList.remove('hidden');
+        }
+      }
+    };
+
+    window.handleAiTextSubmit = async function(e) {
+      e.preventDefault();
+      if (aiSession.isProcessing) return;
+      const inp = document.getElementById('ai-text-input');
+      const text = (inp?.value || '').trim();
+      if (!text) return;
+      if (!getActiveAiWorkerUrl()) {
+        openAiSettingsModal();
+        showToast('Hãy dán link Cloudflare Worker trước khi dùng AI!', 'info');
+        return;
+      }
+      if (inp) inp.value = '';
+      await sendAiParseRequest({ text });
+    };
+
+    window.sendAiQuickReply = async function(replyText) {
+      if (aiSession.isProcessing) return;
+      const clean = String(replyText || '').trim();
+      if (!clean) return;
+      await sendAiParseRequest({ text: clean });
+    };
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const dataUrl = String(reader.result || '');
+          const commaIdx = dataUrl.indexOf(',');
+          resolve(commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function buildAiWarehouseContext() {
+      const pendingTareSlips = state.weighings
+        .filter(s => s.status === 'cho_can_bi' || s.status === 'cho_tra_tien')
+        .sort((a, b) => {
+          if (a.status !== b.status) return a.status === 'cho_can_bi' ? -1 : 1;
+          return cmpDateDesc(a, b);
+        })
+        .slice(0, 35)
+        .map(s => ({
+          id: s.id,
+          date: s.date,
+          status: s.status,
+          workers: getSlipWorkerNames(s),
+          pondName: getPondDisplayName(s),
+          cuSenGross: roundKg(s.cuSenGross || 0),
+          senGiongGross: roundKg(s.senGiongGross || 0)
+        }));
+
+      return {
+        todayDate: getDateStr(0),
+        yesterdayDate: getDateStr(-1),
+        defaultPrices: {
+          cuSenPrice: state.settings.cuSenPrice,
+          senGiongPrice: state.settings.senGiongPrice
+        },
+        workers: state.workers.map(w => ({ id: w.id, name: w.name })),
+        ponds: state.ponds.map(p => ({ id: p.id, name: p.name, defaultFuel: p.defaultFuel || 0 })),
+        pendingTareSlips,
+        customers: state.customers.map(c => ({
+          id: c.id,
+          name: c.name,
+          defaultVehicle: c.defaultVehicle || '',
+          referrerName: c.referrerName || ''
+        })),
+        vehicles: state.vehicles.map(v => ({
+          name: v.name,
+          isOwnVehicle: Boolean(v.isOwnVehicle),
+          defaultRatePerKg: v.defaultRatePerKg || 0,
+          defaultFlatFee: v.defaultFlatFee || 0
+        })),
+        products: SALES_PRODUCTS.map(p => ({
+          key: p.key,
+          name: p.name,
+          defaultPack: p.defaultPack,
+          defaultPrice: getDefaultSalePrice(p.key)
+        }))
+      };
+    }
+
+    function fuzzyFindSingle(list, rawName, getNameFn) {
+      const q = normalizeVN(rawName);
+      if (!q) return { match: null, ambiguous: [] };
+      const exact = list.filter(x => normalizeVN(getNameFn(x)) === q);
+      if (exact.length === 1) return { match: exact[0], ambiguous: [] };
+      const sub = list.filter(x => {
+        const nm = normalizeVN(getNameFn(x));
+        return nm.includes(q) || q.includes(nm);
+      });
+      if (sub.length === 1) return { match: sub[0], ambiguous: [] };
+      if (sub.length > 1) return { match: null, ambiguous: sub.slice(0, 5) };
+      return { match: null, ambiguous: [] };
+    }
+
+    // Kiểm tra và chuẩn hóa lại toàn bộ dữ liệu AI trả về theo dữ liệu sống của kho (chống bịa ID / chống bì > thô)
+    function validateAndNormalizeAiResult(rawResult) {
+      const intent = ['weighing', 'tare', 'sales_order'].includes(rawResult?.intent)
+        ? rawResult.intent
+        : (aiSession.lockedIntent !== 'auto' ? aiSession.lockedIntent : 'unknown');
+      const draft = rawResult?.draft && typeof rawResult.draft === 'object' ? { ...rawResult.draft } : {};
+      const missing = Array.isArray(rawResult?.missingFields) ? [...rawResult.missingFields].filter(Boolean) : [];
+      const quickReplies = Array.isArray(rawResult?.quickReplies) ? [...rawResult.quickReplies].filter(Boolean) : [];
+      const warnings = [];
+      let followUp = String(rawResult?.followUpQuestion || '').trim();
+      let ready = Boolean(rawResult?.readyToFill);
+
+      const pushUnique = (arr, val) => {
+        if (val && !arr.includes(val)) arr.push(val);
+      };
+
+      if (intent === 'weighing') {
+        if (!draft.date || !/^\d{4}-\d{2}-\d{2}$/.test(draft.date)) draft.date = getDateStr(0);
+        const validWids = [];
+        const rawIds = Array.isArray(draft.workerIds) ? draft.workerIds : [];
+        const rawNames = Array.isArray(draft.workerNames) ? draft.workerNames : [];
+        for (const id of rawIds) {
+          if (state.workers.some(w => w.id === id) && !validWids.includes(id)) validWids.push(id);
+        }
+        if (validWids.length === 0 && rawNames.length > 0) {
+          for (const nm of rawNames) {
+            const f = fuzzyFindSingle(state.workers, nm, w => w.name);
+            if (f.match && !validWids.includes(f.match.id)) validWids.push(f.match.id);
+            else if (f.ambiguous.length > 1) {
+              ready = false;
+              pushUnique(missing, 'Chọn đúng người đào');
+              f.ambiguous.forEach(w => pushUnique(quickReplies, w.name));
+              if (!followUp) followUp = `Có nhiều người trùng tên "${nm}", bạn chọn ai?`;
+            }
+          }
+        }
+        draft.workerIds = validWids;
+        draft.workerNames = validWids.map(id => state.workers.find(w => w.id === id)?.name || '');
+        if (validWids.length > 1) draft.digMode = 'group';
+        else draft.digMode = draft.digMode === 'group' ? 'group' : 'solo';
+
+        if (!draft.pondId || !state.ponds.some(p => p.id === draft.pondId)) {
+          const fp = fuzzyFindSingle(state.ponds, draft.pondName || '', p => p.name);
+          if (fp.match) {
+            draft.pondId = fp.match.id;
+            draft.pondName = fp.match.name;
+          } else {
+            draft.pondId = null;
+          }
+        } else {
+          draft.pondName = state.ponds.find(p => p.id === draft.pondId)?.name || draft.pondName;
+        }
+
+        const cuInfo = parseWeightDetails(draft.cuSenGrossExpr || '');
+        const giInfo = parseWeightDetails(draft.senGiongGrossExpr || '');
+        if (cuInfo.hasInvalid || giInfo.hasInvalid) {
+          ready = false;
+          warnings.push('Biểu thức số ký thô chưa hợp lệ, vui lòng đọc lại số ký.');
+        }
+
+        if (draft.digMode === 'group' && validWids.length < 2) {
+          ready = false;
+          pushUnique(missing, 'Đủ ít nhất 2 người đào chung');
+          if (!followUp) followUp = 'Đào chung gồm những ai nữa bạn đọc thêm tên nhé?';
+        } else if (validWids.length === 0) {
+          ready = false;
+          pushUnique(missing, 'Người đào');
+          if (quickReplies.length === 0) state.workers.slice(0, 4).forEach(w => pushUnique(quickReplies, w.name));
+          if (!followUp) followUp = 'Phiếu này của người đào nào vậy bạn?';
+        }
+        if (!draft.pondId) {
+          ready = false;
+          pushUnique(missing, 'Hầm sen');
+          if (quickReplies.length === 0) state.ponds.slice(0, 4).forEach(p => pushUnique(quickReplies, p.name));
+          if (!followUp) followUp = 'Chuyến này đào ở hầm sen nào vậy bạn?';
+        }
+        if (cuInfo.total <= 0 && giInfo.total <= 0) {
+          ready = false;
+          pushUnique(missing, 'Số ký cân thô');
+          if (!followUp) followUp = 'Cân thô được bao nhiêu ký củ sen hoặc sen giống?';
+        }
+        if (validWids.length >= (draft.digMode === 'group' ? 2 : 1) && draft.pondId && (cuInfo.total > 0 || giInfo.total > 0) && warnings.length === 0 && !followUp) {
+          ready = true;
+        }
+      } else if (intent === 'tare') {
+        let slip = draft.slipId ? state.weighings.find(s => s.id === draft.slipId && s.status !== 'da_tra') : null;
+        if (!slip && draft.workerNameHint) {
+          const cand = state.weighings.filter(s => s.status === 'cho_can_bi' && normalizeVN(getSlipWorkerNames(s).join(' ')).includes(normalizeVN(draft.workerNameHint)));
+          if (cand.length === 1) slip = cand[0];
+          else if (cand.length > 1) {
+            ready = false;
+            pushUnique(missing, 'Chọn đúng phiếu chờ cân bì');
+            cand.slice(0, 4).forEach(c => pushUnique(quickReplies, `Phiếu ${getSlipWorkerNames(c).join('+')} ${getPondDisplayName(c)} ngày ${fmtShortDate(c.date)}`));
+            if (!followUp) followUp = `${draft.workerNameHint} đang có ${cand.length} phiếu chờ cân bì, bạn nhập bì cho phiếu nào?`;
+          }
+        }
+        draft.slipId = slip ? slip.id : null;
+        if (!slip) {
+          ready = false;
+          pushUnique(missing, 'Phiếu chờ cân bì');
+          const topPending = state.weighings.filter(s => s.status === 'cho_can_bi').slice(0, 4);
+          if (quickReplies.length === 0) {
+            topPending.forEach(c => pushUnique(quickReplies, `${getSlipWorkerNames(c).join('+')} (${getPondDisplayName(c)})`));
+          }
+          if (!followUp) {
+            followUp = topPending.length === 0
+              ? 'Hiện không còn phiếu nào đang chờ cân bì.'
+              : 'Bạn muốn nhập bì cho phiếu của người đào nào?';
+          }
+        } else {
+          const cuHas = (Number(slip.cuSenGross) || 0) > 0;
+          const giHas = (Number(slip.senGiongGross) || 0) > 0;
+          const cuT = cuHas ? parseWeightDetails(draft.cuSenTareExpr ?? '') : { total: 0, count: 0, hasInvalid: false };
+          const giT = giHas ? parseWeightDetails(draft.senGiongTareExpr ?? '') : { total: 0, count: 0, hasInvalid: false };
+          if (cuT.hasInvalid || giT.hasInvalid) {
+            ready = false;
+            warnings.push('Số ký bì chứa ký tự không hợp lệ.');
+          }
+          if (cuHas && cuT.total > slip.cuSenGross) {
+            ready = false;
+            warnings.push(`Bì củ sen (${fmtKg(cuT.total)} kg) đang lớn hơn cân thô (${fmtKg(slip.cuSenGross)} kg)!`);
+            followUp = `Bì củ sen ${fmtKg(cuT.total)}kg lớn hơn cân thô ${fmtKg(slip.cuSenGross)}kg — bạn đọc lại số bì nhé?`;
+          }
+          if (giHas && giT.total > slip.senGiongGross) {
+            ready = false;
+            warnings.push(`Bì sen giống (${fmtKg(giT.total)} kg) đang lớn hơn cân thô (${fmtKg(slip.senGiongGross)} kg)!`);
+            followUp = `Bì sen giống ${fmtKg(giT.total)}kg lớn hơn cân thô ${fmtKg(slip.senGiongGross)}kg — bạn đọc lại số bì nhé?`;
+          }
+          const cuProvided = !cuHas || String(draft.cuSenTareExpr ?? '').trim() !== '';
+          const giProvided = !giHas || String(draft.senGiongTareExpr ?? '').trim() !== '';
+          if (!cuProvided) {
+            ready = false;
+            pushUnique(missing, 'Bì củ sen');
+            if (!followUp) followUp = `Bì củ sen của ${getSlipWorkerNames(slip).join(' + ')} nặng bao nhiêu ký?`;
+          }
+          if (!giProvided) {
+            ready = false;
+            pushUnique(missing, 'Bì sen giống');
+            if (!followUp) followUp = `Bì sen giống của ${getSlipWorkerNames(slip).join(' + ')} nặng bao nhiêu ký?`;
+          }
+          if (cuProvided && giProvided && warnings.length === 0 && !followUp) ready = true;
+        }
+      } else if (intent === 'sales_order') {
+        if (!draft.date || !/^\d{4}-\d{2}-\d{2}$/.test(draft.date)) draft.date = getDateStr(0);
+        if (!draft.customerId || !state.customers.some(c => c.id === draft.customerId)) {
+          const fc = fuzzyFindSingle(state.customers, draft.customerName || '', c => c.name);
+          if (fc.match) {
+            draft.customerId = fc.match.id;
+            draft.customerName = fc.match.name;
+          } else if (fc.ambiguous.length > 1) {
+            draft.customerId = null;
+            ready = false;
+            pushUnique(missing, 'Chọn đúng mối mua');
+            fc.ambiguous.forEach(c => pushUnique(quickReplies, c.name));
+            if (!followUp) followUp = `Có nhiều khách trùng tên "${draft.customerName}", bạn chọn mối nào?`;
+          } else {
+            draft.customerId = null;
+          }
+        } else {
+          draft.customerName = state.customers.find(c => c.id === draft.customerId)?.name || draft.customerName;
+        }
+
+        const validProdKeys = new Set(SALES_PRODUCTS.map(p => p.key));
+        const normItems = [];
+        let hasUnconfirmedPack = false;
+        for (const rawIt of (Array.isArray(draft.items) ? draft.items : [])) {
+          let pk = String(rawIt.productKey || '').trim();
+          if (!validProdKeys.has(pk)) {
+            const fp = fuzzyFindSingle(SALES_PRODUCTS, rawIt.productName || pk, p => p.name);
+            if (fp.match) pk = fp.match.key;
+            else continue;
+          }
+          const pInfo = getProductInfo(pk);
+          const packType = ['20', '30', '35', 'le'].includes(String(rawIt.packType)) ? String(rawIt.packType) : (pInfo.defaultPack || '30');
+          const bagCount = packType === 'le' ? 0 : Math.max(0, Math.floor(Number(rawIt.bagCount) || 0));
+          const looseKgExpr = String(rawIt.looseKgExpr || '').trim();
+          const unitPrice = (rawIt.unitPrice !== null && rawIt.unitPrice !== undefined && Number(rawIt.unitPrice) >= 0)
+            ? Math.round(Number(rawIt.unitPrice))
+            : null;
+          const packConfirmed = rawIt.packConfirmed !== false;
+          if (!packConfirmed && packType !== 'le' && bagCount > 0) hasUnconfirmedPack = true;
+          if (bagCount > 0 || parseWeightDetails(looseKgExpr).total > 0) {
+            normItems.push({ productKey: pk, packType, bagCount, looseKgExpr, unitPrice, packConfirmed });
+          }
+        }
+        draft.items = normItems;
+
+        if (!draft.customerId) {
+          ready = false;
+          pushUnique(missing, 'Khách hàng / Mối mua');
+          if (quickReplies.length === 0) state.customers.slice(0, 4).forEach(c => pushUnique(quickReplies, c.name));
+          if (!followUp) followUp = 'Đơn này giao cho mối mua nào vậy bạn?';
+        }
+        if (normItems.length === 0) {
+          ready = false;
+          pushUnique(missing, 'Loại sen & số lượng');
+          if (!followUp) followUp = 'Khách lấy loại sen nào và bao nhiêu bọc / ký?';
+        }
+        if (hasUnconfirmedPack) {
+          ready = false;
+          pushUnique(missing, 'Cỡ bọc (20/30/35kg)');
+          if (quickReplies.length === 0) ['Bọc 30kg', 'Bọc 20kg', 'Bọc 35kg'].forEach(q => pushUnique(quickReplies, q));
+          if (!followUp) followUp = 'Đơn này đóng bọc cỡ bao nhiêu ký (20kg, 30kg hay 35kg)?';
+        }
+        if (draft.customerId && normItems.length > 0 && !hasUnconfirmedPack && warnings.length === 0 && !followUp) {
+          ready = true;
+        }
+      } else {
+        ready = false;
+        if (!followUp) followUp = 'Mình chưa rõ bạn muốn Cân thô, Nhập bì hay Lên đơn bán hàng — bạn đọc lại rõ hơn nhé!';
+      }
+
+      return {
+        transcript: String(rawResult?.transcript || '').trim(),
+        intent,
+        readyToFill: ready,
+        assistantSummary: String(rawResult?.assistantSummary || '').trim(),
+        followUpQuestion: followUp,
+        missingFields: missing,
+        quickReplies: quickReplies.slice(0, 5),
+        warnings,
+        draft
+      };
+    }
+
+    async function sendAiParseRequest({ audioBlob = null, audioMimeType = '', text = '' }) {
+      const workerUrl = getActiveAiWorkerUrl();
+      if (!workerUrl) {
+        openAiSettingsModal();
+        return;
+      }
+
+      aiSession.isProcessing = true;
+      updateAiMicVisuals();
+      const loadBox = document.getElementById('ai-loading-box');
+      const loadTxt = document.getElementById('ai-loading-text');
+      const errBox = document.getElementById('ai-error-box');
+      if (errBox) errBox.classList.add('hidden');
+      if (loadBox) loadBox.classList.remove('hidden');
+      if (loadTxt) loadTxt.textContent = audioBlob ? 'AI đang nghe giọng nói & đối chiếu sổ kho...' : 'AI đang phân tích nội dung bổ sung...';
+
+      try {
+        const audioBase64 = audioBlob ? await blobToBase64(audioBlob) : '';
+        const payload = {
+          audioBase64,
+          audioMimeType: audioMimeType || (audioBlob?.type || 'audio/webm'),
+          text,
+          activeModule: state.activeModule,
+          lockedIntent: aiSession.lockedIntent,
+          currentDraft: aiSession.draft ? { intent: aiSession.intent, ...aiSession.draft } : null,
+          history: aiSession.history.slice(-6),
+          context: buildAiWarehouseContext()
+        };
+
+        const headers = { 'Content-Type': 'application/json' };
+        if (state.aiConfig?.passcode) headers['X-App-Passcode'] = state.aiConfig.passcode;
+
+        const resp = await withTimeout(
+          fetch(`${workerUrl}/parse`, { method: 'POST', headers, body: JSON.stringify(payload) }),
+          28000,
+          'aiParse'
+        );
+        const data = await resp.json().catch(() => null);
+        if (!resp.ok || !data?.ok || !data?.result) {
+          throw new Error(data?.error || `Cầu nối AI trả lỗi HTTP ${resp.status}`);
+        }
+
+        const norm = validateAndNormalizeAiResult(data.result);
+        aiSession.intent = norm.intent;
+        aiSession.draft = norm.draft;
+        aiSession.transcript = norm.transcript || text || '';
+        aiSession.assistantSummary = norm.assistantSummary;
+        aiSession.followUpQuestion = norm.followUpQuestion;
+        aiSession.missingFields = norm.missingFields;
+        aiSession.quickReplies = norm.quickReplies;
+        aiSession.readyToFill = norm.readyToFill;
+        aiSession.warnings = norm.warnings;
+        aiSession.modelUsed = data.model || '';
+
+        if (aiSession.transcript) {
+          aiSession.history.push({ role: 'user', text: aiSession.transcript });
+        }
+        if (norm.followUpQuestion || norm.assistantSummary) {
+          aiSession.history.push({ role: 'assistant', text: norm.followUpQuestion || norm.assistantSummary });
+        }
+
+        renderAiResultPanel();
+      } catch (err) {
+        console.error('AI parse error:', err);
+        if (errBox) {
+          errBox.textContent = err?.code === 'app/timeout'
+            ? 'Kết nối AI bị chậm quá 28 giây — hãy kiểm tra sóng 4G/Wi-Fi rồi thử nói lại!'
+            : (err?.message || 'Có lỗi khi gọi cầu nối AI, vui lòng thử lại!');
+          errBox.classList.remove('hidden');
+        }
+      } finally {
+        aiSession.isProcessing = false;
+        if (loadBox) loadBox.classList.add('hidden');
+        updateAiMicVisuals();
+      }
+    }
+
+    function renderAiResultPanel() {
+      const panel = document.getElementById('ai-result-panel');
+      const applyBtn = document.getElementById('btn-ai-apply');
+      const applyLbl = document.getElementById('btn-ai-apply-label');
+      if (!panel) return;
+
+      if (!aiSession.draft && !aiSession.transcript && !aiSession.followUpQuestion) {
+        panel.classList.add('hidden');
+        panel.innerHTML = '';
+        if (applyBtn) applyBtn.disabled = true;
+        if (applyLbl) applyLbl.textContent = 'Điền vào phiếu';
+        return;
+      }
+
+      panel.classList.remove('hidden');
+      const d = aiSession.draft || {};
+      const intentLabels = {
+        weighing: { label: 'Bước 1: Cân Thô Mới', cls: 'bg-emerald-100 text-emerald-800', btn: 'Điền vào Phiếu Cân Thô' },
+        tare: { label: 'Bước 2: Nhập Bì Chốt Ký', cls: 'bg-amber-100 text-amber-800', btn: 'Điền vào Phiếu Nhập Bì' },
+        sales_order: { label: 'Đơn Bán Hàng Mới', cls: 'bg-sky-100 text-sky-800', btn: 'Điền vào Đơn Bán Hàng' },
+        unknown: { label: 'Chưa rõ nghiệp vụ', cls: 'bg-slate-200 text-slate-700', btn: 'Điền vào phiếu' }
+      };
+      const meta = intentLabels[aiSession.intent] || intentLabels.unknown;
+
+      let previewRowsHtml = '';
+      if (aiSession.intent === 'weighing') {
+        const pond = state.ponds.find(p => p.id === d.pondId);
+        const fuelPer = d.fuelPerPerson !== null && d.fuelPerPerson !== undefined
+          ? Math.max(0, Math.round(Number(d.fuelPerPerson) || 0))
+          : (pond?.defaultFuel || 0);
+        const cuInfo = parseWeightDetails(d.cuSenGrossExpr || '');
+        const giInfo = parseWeightDetails(d.senGiongGrossExpr || '');
+        const wNames = (d.workerIds || []).map(id => state.workers.find(w => w.id === id)?.name).filter(Boolean);
+        previewRowsHtml = `
+          <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+            <div><span class="text-slate-500">Ngày cân:</span> <b>${fmtDateVN(d.date || getDateStr(0))}</b></div>
+            <div><span class="text-slate-500">Hình thức:</span> <b>${d.digMode === 'group' ? 'Đào chung' : '1 người'}</b></div>
+            <div class="col-span-2"><span class="text-slate-500">Người đào:</span> <b class="${wNames.length ? 'text-slate-900' : 'text-rose-600'}">${wNames.length ? escapeHtml(wNames.join(' + ')) : 'Chưa rõ'}</b></div>
+            <div><span class="text-slate-500">Hầm sen:</span> <b class="${pond ? 'text-lotus-700' : 'text-rose-600'}">${pond ? escapeHtml(pond.name) : 'Chưa rõ'}</b></div>
+            <div><span class="text-slate-500">Tiền xăng:</span> <b class="text-amber-700">${fmtMoney(fuelPer)}/người</b></div>
+            ${cuInfo.total > 0 ? `<div class="col-span-2"><span class="text-slate-500">Củ sen (thô):</span> <b class="text-emerald-700">${escapeHtml(d.cuSenGrossExpr)} = ${fmtKg(cuInfo.total)} kg</b> <span class="text-slate-400">(${fmtMoney(d.cuSenPrice ?? state.settings.cuSenPrice)}/kg)</span></div>` : ''}
+            ${giInfo.total > 0 ? `<div class="col-span-2"><span class="text-slate-500">Sen giống (thô):</span> <b class="text-teal-700">${escapeHtml(d.senGiongGrossExpr)} = ${fmtKg(giInfo.total)} kg</b> <span class="text-slate-400">(${fmtMoney(d.senGiongPrice ?? state.settings.senGiongPrice)}/kg)</span></div>` : ''}
+            ${d.note ? `<div class="col-span-2 text-slate-600 italic">Ghi chú: ${escapeHtml(d.note)}</div>` : ''}
+          </div>`;
+      } else if (aiSession.intent === 'tare') {
+        const slip = d.slipId ? state.weighings.find(s => s.id === d.slipId) : null;
+        if (slip) {
+          const cuT = parseWeightDetails(d.cuSenTareExpr || '').total;
+          const giT = parseWeightDetails(d.senGiongTareExpr || '').total;
+          const cuNet = calcNetKg(slip.cuSenGross, cuT);
+          const giNet = calcNetKg(slip.senGiongGross, giT);
+          const estPay = calcLineMoney(cuNet, slip.cuSenPrice) + calcLineMoney(giNet, slip.senGiongPrice) + (slip.fuelTotal || 0);
+          previewRowsHtml = `
+            <div class="space-y-1.5 text-xs">
+              <div><span class="text-slate-500">Phiếu khớp:</span> <b class="text-slate-900">${escapeHtml(getSlipWorkerNames(slip).join(' + '))}</b> • <b class="text-lotus-700">${escapeHtml(getPondDisplayName(slip))}</b> (${fmtDateVN(slip.date)})</div>
+              ${slip.cuSenGross > 0 ? `<div><span class="text-slate-500">Củ sen:</span> Thô ${fmtKg(slip.cuSenGross)} − Bì <b class="text-amber-700">${escapeHtml(d.cuSenTareExpr || '0')} (${fmtKg(cuT)} kg)</b> = <b class="text-emerald-700">${fmtKg(cuNet)} kg</b></div>` : ''}
+              ${slip.senGiongGross > 0 ? `<div><span class="text-slate-500">Sen giống:</span> Thô ${fmtKg(slip.senGiongGross)} − Bì <b class="text-amber-700">${escapeHtml(d.senGiongTareExpr || '0')} (${fmtKg(giT)} kg)</b> = <b class="text-teal-700">${fmtKg(giNet)} kg</b></div>` : ''}
+              <div class="pt-1 border-t border-slate-200 font-extrabold text-slate-900">Tổng công dự kiến: <span class="text-lotus-700">${fmtMoney(estPay)}</span></div>
+            </div>`;
+        } else {
+          previewRowsHtml = `<p class="text-xs font-bold text-rose-600">Chưa xác định được phiếu chờ cân bì cụ thể.</p>`;
+        }
+      } else if (aiSession.intent === 'sales_order') {
+        const cust = state.customers.find(c => c.id === d.customerId);
+        const items = Array.isArray(d.items) ? d.items : [];
+        let estKg = 0, estMoney = 0;
+        const itemsLines = items.map(it => {
+          const pInfo = getProductInfo(it.productKey);
+          const price = it.unitPrice !== null && it.unitPrice !== undefined
+            ? it.unitPrice
+            : ((cust ? getLastCustomerProductPrice(cust.id, it.productKey) : null) ?? getDefaultSalePrice(it.productKey));
+          const m = computeOrderItemMetrics({ ...it, unitPrice: price });
+          estKg = roundKg(estKg + m.totalKg);
+          estMoney += m.subtotal;
+          const packWarn = it.packConfirmed === false ? ' <span class="text-amber-700 font-extrabold">(chưa rõ cỡ bọc)</span>' : '';
+          return `<div class="flex justify-between gap-2"><span>• <b>${escapeHtml(pInfo.name)}</b>: ${escapeHtml(formatOrderItemPackText(m))}${packWarn}</span><b class="shrink-0">${fmtMoney(m.subtotal)}</b></div>`;
+        }).join('');
+        previewRowsHtml = `
+          <div class="space-y-1.5 text-xs">
+            <div class="flex flex-wrap justify-between gap-1">
+              <span><span class="text-slate-500">Mối mua:</span> <b class="${cust ? 'text-slate-900' : 'text-rose-600'}">${cust ? escapeHtml(cust.name) : (d.customerName ? escapeHtml(d.customerName) + ' (chưa có trong sổ)' : 'Chưa rõ')}</b></span>
+              <span><span class="text-slate-500">Ngày:</span> <b>${fmtDateVN(d.date || getDateStr(0))}</b></span>
+            </div>
+            <div class="space-y-1 bg-white rounded-xl p-2 border border-slate-200">
+              ${itemsLines || '<span class="text-rose-600 font-bold">Chưa có mặt hàng nào</span>'}
+            </div>
+            <div class="flex flex-wrap justify-between gap-2 pt-1 font-extrabold text-slate-900">
+              <span>Tổng: ${fmtKg(estKg)} kg</span>
+              <span class="text-lotus-700">Tiền hàng: ${fmtMoney(estMoney)}</span>
+            </div>
+            ${d.note ? `<div class="text-slate-600 italic">Ghi chú: ${escapeHtml(d.note)}</div>` : ''}
+          </div>`;
+      }
+
+      const quickChipsHtml = aiSession.quickReplies.length > 0
+        ? `<div class="flex flex-wrap gap-1.5 pt-1">
+            ${aiSession.quickReplies.map(qr => {
+              const enc = escapeJsUri(qr);
+              return `<button type="button" onclick="sendAiQuickReply(decodeURIComponent('${enc}'))" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-amber-950 text-xs font-extrabold shadow-sm active:scale-95 transition">${escapeHtml(qr)}</button>`;
+            }).join('')}
+          </div>`
+        : '';
+
+      panel.innerHTML = `
+        ${aiSession.transcript ? `
+          <div class="p-3 rounded-2xl bg-violet-50 border border-violet-200 text-xs text-violet-950">
+            <span class="font-extrabold text-violet-700 uppercase text-[10px] block mb-0.5">Bạn vừa nói:</span>
+            <p class="font-semibold leading-relaxed">"${escapeHtml(aiSession.transcript)}"</p>
+          </div>` : ''}
+
+        ${aiSession.warnings.length > 0 ? `
+          <div class="p-3 rounded-2xl bg-rose-50 border border-rose-300 text-rose-700 text-xs font-extrabold space-y-1">
+            ${aiSession.warnings.map(w => `<div>⚠ ${escapeHtml(w)}</div>`).join('')}
+          </div>` : ''}
+
+        ${aiSession.followUpQuestion ? `
+          <div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-300 space-y-2">
+            <div class="flex items-start gap-2 text-xs text-amber-950">
+              <i data-lucide="help-circle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+              <div class="space-y-0.5">
+                <div class="font-extrabold uppercase text-[10px] text-amber-700">AI hỏi bổ sung (chạm gợi ý hoặc bấm Micro trả lời tiếp):</div>
+                <div class="font-bold text-xs sm:text-sm leading-snug">${escapeHtml(aiSession.followUpQuestion)}</div>
+              </div>
+            </div>
+            ${quickChipsHtml}
+          </div>` : ''}
+
+        ${aiSession.intent !== 'unknown' ? `
+          <div class="p-3.5 rounded-2xl bg-slate-50 border ${aiSession.readyToFill ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-slate-200'} space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold ${meta.cls}">${meta.label}</span>
+              <span class="text-[11px] font-extrabold ${aiSession.readyToFill ? 'text-emerald-700' : 'text-amber-700'}">
+                ${aiSession.readyToFill ? '✓ Đủ thông tin — Sẵn sàng điền vào phiếu' : `Còn thiếu: ${escapeHtml(aiSession.missingFields.join(', ') || 'thông tin')}`}
+              </span>
+            </div>
+            ${previewRowsHtml}
+          </div>` : ''}
+      `;
+
+      const canApply = aiSession.intent !== 'unknown' && aiSession.warnings.length === 0 && (
+        aiSession.intent !== 'tare' || Boolean(d.slipId)
+      );
+      if (applyBtn) {
+        applyBtn.disabled = !canApply;
+        applyBtn.className = aiSession.readyToFill
+          ? 'px-5 py-2.5 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center gap-1.5 transition'
+          : 'px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-45 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center gap-1.5 transition';
+      }
+      if (applyLbl) {
+        applyLbl.textContent = aiSession.readyToFill ? meta.btn : 'Mở phiếu để bổ sung tay';
+      }
+      refreshIcons();
+    }
+
+    function flashAiFilledIds(ids) {
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        el.classList.remove('ai-filled-flash');
+        void el.offsetWidth;
+        el.classList.add('ai-filled-flash');
+      }
+    }
+
+    window.applyAiDraftToForm = function() {
+      const intent = aiSession.intent;
+      const d = aiSession.draft;
+      if (!d || intent === 'unknown') return;
+
+      closeModal('modal-ai-assistant');
+
+      if (intent === 'weighing') {
+        if (state.activeModule !== 'harvest' || state.activeTab !== 'operations') {
+          switchModule('harvest', false);
+        }
+        openWeighingModal(null);
+        if (document.getElementById('modal-weighing')?.classList.contains('hidden')) return;
+
+        const filled = [];
+        if (d.date) { document.getElementById('w-date').value = d.date; filled.push('w-date'); }
+        if (d.pondId && state.ponds.some(p => p.id === d.pondId)) {
+          document.getElementById('w-pond').value = d.pondId;
+          onWeighingPondChange();
+          filled.push('w-pond');
+        }
+        if (d.fuelPerPerson !== null && d.fuelPerPerson !== undefined) {
+          setMoneyInputVal('w-fuel-per-person', d.fuelPerPerson);
+          filled.push('w-fuel-per-person');
+        }
+        const validWids = (Array.isArray(d.workerIds) ? d.workerIds : []).filter(id => state.workers.some(w => w.id === id));
+        if (d.digMode === 'group' || validWids.length > 1) {
+          state.selectedGroupWorkerIds = validWids;
+          state.soloWorkerId = '';
+          setDigMode('group');
+        } else {
+          state.selectedGroupWorkerIds = [];
+          state.soloWorkerId = validWids[0] || '';
+          setDigMode('solo');
+          filled.push('w-worker-solo-search');
+        }
+        if (d.cuSenGrossExpr) {
+          document.getElementById('w-cu-gross').value = String(d.cuSenGrossExpr).trim();
+          filled.push('w-cu-gross');
+        }
+        if (d.cuSenPrice !== null && d.cuSenPrice !== undefined) {
+          setMoneyInputVal('w-cu-price', d.cuSenPrice);
+          filled.push('w-cu-price');
+        }
+        if (d.senGiongGrossExpr) {
+          document.getElementById('w-giong-gross').value = String(d.senGiongGrossExpr).trim();
+          filled.push('w-giong-gross');
+        }
+        if (d.senGiongPrice !== null && d.senGiongPrice !== undefined) {
+          setMoneyInputVal('w-giong-price', d.senGiongPrice);
+          filled.push('w-giong-price');
+        }
+        if (d.note) {
+          document.getElementById('w-note').value = String(d.note).trim();
+          filled.push('w-note');
+        }
+        closeSoloWorkerDropdown(false);
+        syncSoloWorkerUI(true);
+        renderGroupWorkerChips();
+        updateWeighingPreview();
+        setTimeout(() => flashAiFilledIds(filled), 80);
+        showToast('AI đã điền sẵn Phiếu Cân Thô — kiểm tra số rồi bấm Lưu nhé!');
+        return;
+      }
+
+      if (intent === 'tare') {
+        if (!d.slipId || !state.weighings.some(s => s.id === d.slipId && s.status !== 'da_tra')) {
+          showToast('Phiếu chờ cân bì không còn tồn tại hoặc đã trả tiền!', 'error');
+          return;
+        }
+        if (state.activeModule !== 'harvest' || state.activeTab !== 'operations') {
+          switchModule('harvest', false);
+        }
+        openTareModal(d.slipId);
+        const slip = state.weighings.find(s => s.id === d.slipId);
+        const filled = [];
+        if (slip?.cuSenGross > 0 && d.cuSenTareExpr !== undefined && d.cuSenTareExpr !== null && String(d.cuSenTareExpr).trim() !== '') {
+          document.getElementById('tare-cu-input').value = String(d.cuSenTareExpr).trim();
+          filled.push('tare-cu-input');
+        }
+        if (slip?.senGiongGross > 0 && d.senGiongTareExpr !== undefined && d.senGiongTareExpr !== null && String(d.senGiongTareExpr).trim() !== '') {
+          document.getElementById('tare-giong-input').value = String(d.senGiongTareExpr).trim();
+          filled.push('tare-giong-input');
+        }
+        updateTarePreview();
+        setTimeout(() => flashAiFilledIds(filled), 80);
+        showToast('AI đã điền sẵn trọng lượng bì — kiểm tra ký thực tế rồi bấm Chốt nhé!');
+        return;
+      }
+
+      if (intent === 'sales_order') {
+        if (state.activeModule !== 'sales' || state.activeTab !== 'sales_orders') {
+          switchModule('sales', false);
+        }
+        openSalesOrderModal(null, null, {
+          date: d.date || getDateStr(0),
+          customerId: d.customerId || ''
+        });
+        if (document.getElementById('modal-sales-order')?.classList.contains('hidden')) return;
+
+        const filled = [];
+        if (d.date) { document.getElementById('so-date').value = d.date; filled.push('so-date'); }
+        if (d.customerId && state.customers.some(c => c.id === d.customerId)) {
+          document.getElementById('so-customer').value = d.customerId;
+          onSalesOrderCustomerChange();
+          filled.push('so-customer');
+        }
+        if (d.orderSource === 'khach_dat' || d.orderSource === 'kho_chia') {
+          setSalesOrderSource(d.orderSource);
+        }
+        if (d.referrerName !== null && d.referrerName !== undefined) {
+          setSalesOrderReferrer(String(d.referrerName).trim());
+        }
+        if (d.vehicleName) {
+          document.getElementById('so-vehicle').value = String(d.vehicleName).trim();
+          onSalesVehicleInput(true, false);
+          filled.push('so-vehicle');
+        }
+        if (['nha', 'khach', 'khach_tu_tra', 'xe_nha'].includes(d.shippingPayer)) {
+          setSalesShippingPayer(d.shippingPayer);
+        }
+        if (d.shippingCalcMode === 'per_kg' || d.shippingCalcMode === 'flat') {
+          setSalesShippingMode(d.shippingCalcMode);
+        }
+        if (d.shippingRatePerKg !== null && d.shippingRatePerKg !== undefined) {
+          setMoneyInputVal('so-ship-rate', d.shippingRatePerKg);
+          filled.push('so-ship-rate');
+        }
+        if (d.shippingFlatFee !== null && d.shippingFlatFee !== undefined) {
+          setSalesShippingMode('flat');
+          setMoneyInputVal('so-ship-flat', d.shippingFlatFee);
+          filled.push('so-ship-flat');
+        }
+        if (d.note) {
+          document.getElementById('so-note').value = String(d.note).trim();
+          filled.push('so-note');
+        }
+
+        const custId = document.getElementById('so-customer')?.value || '';
+        const aiItems = Array.isArray(d.items) ? d.items : [];
+        if (aiItems.length > 0) {
+          state.soItems = aiItems.map(it => {
+            const p = getProductInfo(it.productKey);
+            const fallbackPrice = (custId ? getLastCustomerProductPrice(custId, p.key) : null) ?? getDefaultSalePrice(p.key);
+            return {
+              productKey: p.key,
+              packType: ['20', '30', '35', 'le'].includes(String(it.packType)) ? String(it.packType) : (p.defaultPack || '30'),
+              bagCount: String(it.packType) === 'le' ? 0 : Math.max(0, Math.floor(Number(it.bagCount) || 0)),
+              looseKgExpr: String(it.looseKgExpr || '').trim(),
+              unitPrice: (it.unitPrice !== null && it.unitPrice !== undefined) ? Math.max(0, Math.round(Number(it.unitPrice))) : fallbackPrice
+            };
+          });
+        }
+
+        renderSalesOrderProductChips();
+        renderSalesOrderItems();
+        updateSalesOrderPreview();
+        setTimeout(() => flashAiFilledIds(filled), 80);
+        const hintBtn = d.targetStatus === 'cho_thu'
+          ? ' (bấm "Chốt Lên Xe Giao" nếu đã chuẩn)'
+          : (d.targetStatus === 'dat_hang' ? ' (bấm "Lưu Đặt" nếu đã chuẩn)' : '');
+        showToast(`AI đã điền sẵn Đơn Bán Hàng — kiểm tra lại số rồi lưu${hintBtn}!`);
+      }
+    };
 
     // ==================== CÀI ĐẶT ỨNG DỤNG (PWA - ANDROID, IPHONE & MÁY TÍNH) ====================
     let deferredInstallPrompt = window.__deferredInstallPrompt || null;
