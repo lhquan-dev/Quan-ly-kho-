@@ -3379,7 +3379,7 @@
     </div>
   </div>
 
-  <!-- MODAL TRỢ LÝ GIỌNG NÓI AI (GIAI ĐOẠN 1: CÂN THÔ, NHẬP BÌ, ĐƠN BÁN) -->
+  <!-- MODAL TRỢ LÝ GIỌNG NÓI AI SIÊU TỐC & TRỌN GÓI (V55) -->
   <div id="modal-ai-assistant" class="fixed inset-0 z-[57] hidden bg-slate-900/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-xl max-h-[94dvh] sm:max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-violet-700 to-indigo-700 text-white flex items-center justify-between shrink-0">
@@ -3388,8 +3388,8 @@
             <i data-lucide="sparkles" class="w-5 h-5 text-amber-200"></i>
           </div>
           <div class="min-w-0">
-            <h3 class="text-base font-extrabold truncate">Trợ Lý Giọng Nói AI</h3>
-            <p class="text-[11px] text-violet-100 truncate">Đọc tự nhiên • Thiếu đâu AI hỏi bổ sung • Kiểm tra rồi mới lưu</p>
+            <h3 class="text-base font-extrabold truncate">Trợ Lý Giọng Nói AI (Siêu Tốc)</h3>
+            <p class="text-[11px] text-violet-100 truncate">Gộp Cân + Bì + Tính tiền trừ nợ 1 câu • Đơn bán • Sổ nợ • Hỏi nhanh</p>
           </div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
@@ -3418,7 +3418,7 @@
         <!-- Intent Mode Selector -->
         <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
           <button type="button" data-aimode="auto" onclick="setAiMode('auto')" class="ai-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition">Tự nhận</button>
-          <button type="button" data-aimode="weighing" onclick="setAiMode('weighing')" class="ai-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition">Cân thô</button>
+          <button type="button" data-aimode="harvest_complete" onclick="setAiMode('harvest_complete')" class="ai-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition">Thu hoạch</button>
           <button type="button" data-aimode="tare" onclick="setAiMode('tare')" class="ai-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition">Nhập bì</button>
           <button type="button" data-aimode="sales_order" onclick="setAiMode('sales_order')" class="ai-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition">Đơn bán</button>
         </div>
@@ -3436,7 +3436,7 @@
           <div class="space-y-0.5">
             <div id="ai-mic-status" class="text-xs sm:text-sm font-extrabold text-slate-800">Chạm nút Micro để bắt đầu nói</div>
             <div id="ai-rec-timer" class="hidden text-xs font-black text-rose-600 tabular-nums">00:00</div>
-            <div id="ai-mic-examples" class="text-[11px] text-slate-500">VD: "Anh Tuấn hầm Bảy Mẫu củ sen 35 cộng 42 ký rưỡi" hoặc "Đơn chị Hương 5 bọc 30 sen loại 1"</div>
+            <div id="ai-mic-examples" class="text-[11px] text-slate-500">VD: "Bữa nay Thành đào hầm Huệ 30 kí, trừ bì 4 kí, tính tiền trừ nợ 37 nghìn"</div>
           </div>
 
           <!-- Compact Text Input Fallback -->
@@ -3451,7 +3451,7 @@
         <!-- Processing Indicator -->
         <div id="ai-loading-box" class="hidden p-3.5 rounded-2xl bg-violet-50 border border-violet-200 flex items-center gap-3 text-xs font-bold text-violet-900">
           <div class="w-5 h-5 rounded-full border-2 border-violet-600 border-t-transparent animate-spin shrink-0"></div>
-          <span id="ai-loading-text">AI đang nghe và đối chiếu danh mục kho...</span>
+          <span id="ai-loading-text">AI đang nghe siêu tốc &amp; đối chiếu sổ kho...</span>
         </div>
 
         <!-- Error Box -->
@@ -3461,13 +3461,16 @@
         <div id="ai-result-panel" class="hidden space-y-3"></div>
       </div>
 
-      <div class="shrink-0 bg-white border-t border-slate-200 px-4 sm:px-5 py-3 flex items-center justify-between gap-2 safe-pb">
-        <button type="button" onclick="resetAiSession(true)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm flex items-center gap-1.5">
+      <div class="shrink-0 bg-white border-t border-slate-200 px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 safe-pb">
+        <button type="button" onclick="resetAiSession(true)" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm flex items-center gap-1.5">
           <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Nói lại
         </button>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="closeModal('modal-ai-assistant')" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm">Đóng</button>
-          <button type="button" id="btn-ai-apply" onclick="applyAiDraftToForm()" disabled class="px-5 py-2.5 rounded-xl bg-lotus-600 hover:bg-lotus-700 disabled:opacity-45 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center gap-1.5 transition">
+        <div class="flex flex-wrap items-center gap-1.5 ml-auto">
+          <button type="button" id="btn-ai-edit-form" onclick="openAiDraftInManualForm()" class="hidden px-3 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 font-extrabold text-xs sm:text-sm">
+            Mở sửa tay
+          </button>
+          <button type="button" onclick="closeModal('modal-ai-assistant')" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm">Đóng</button>
+          <button type="button" id="btn-ai-apply" onclick="applyAiDraftToForm()" disabled class="px-4 sm:px-5 py-2.5 rounded-xl bg-lotus-600 hover:bg-lotus-700 disabled:opacity-45 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center gap-1.5 transition">
             <i data-lucide="check-circle-2" class="w-4 h-4"></i> <span id="btn-ai-apply-label">Điền vào phiếu</span>
           </button>
         </div>
@@ -3475,32 +3478,37 @@
     </div>
   </div>
 
-  <!-- MODAL CÀI ĐẶT CẦU NỐI CLOUDFLARE WORKER (ĐỒNG BỘ CẢ NHÀ) -->
+  <!-- MODAL CÀI ĐẶT CẦU NỐI AI (VERCEL SINGAPORE / CLOUDFLARE — ĐỒNG BỘ CẢ NHÀ) -->
   <div id="modal-ai-settings" class="fixed inset-0 z-[59] hidden bg-slate-900/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-md max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-violet-800 text-white flex items-center justify-between shrink-0">
         <div>
-          <h3 class="text-base font-extrabold flex items-center gap-1.5"><i data-lucide="sparkles" class="w-4 h-4 text-amber-200"></i> Cài Đặt Cầu Nối AI (Cloudflare)</h3>
+          <h3 class="text-base font-extrabold flex items-center gap-1.5"><i data-lucide="sparkles" class="w-4 h-4 text-amber-200"></i> Cài Đặt Cầu Nối AI (Vercel SG)</h3>
           <p class="text-xs text-violet-100 mt-0.5">Lưu 1 lần — Tự đồng bộ cho tất cả điện thoại trong kho</p>
         </div>
         <button type="button" onclick="closeModal('modal-ai-settings')" class="p-1.5 rounded-xl hover:bg-white/15"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="handleSaveAiConfig(event)" class="modal-scroll p-5 overflow-y-auto flex-1 space-y-3.5 safe-pb">
         <div>
-          <label for="ai-cfg-url" class="block text-xs font-bold text-slate-700 mb-1">Đường dẫn Cloudflare Worker *</label>
-          <input type="url" id="ai-cfg-url" placeholder="https://kho-cu-sen-ai.ten-cua-ban.workers.dev" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
-          <p class="text-[11px] text-slate-500 mt-1">Link công khai của Worker (API Key nằm an toàn trong Secrets của Cloudflare, tuyệt đối không lưu trong web).</p>
+          <label for="ai-cfg-url" class="block text-xs font-bold text-slate-700 mb-1">Đường dẫn cầu nối AI (Vercel Singapore / Cloudflare) *</label>
+          <input type="url" id="ai-cfg-url" placeholder="https://kho-cu-sen-ai.vercel.app" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          <p class="text-[11px] text-slate-500 mt-1">Dán link <b>*.vercel.app</b> (ghim cứng Singapore ổn định 100% trên 4G) hoặc <b>*.workers.dev</b>. API Key nằm kín trên máy chủ.</p>
+        </div>
+        <div>
+          <label for="ai-cfg-aliases" class="block text-xs font-bold text-slate-700 mb-1">Từ điển biệt danh / gọi tắt của kho (giúp AI hiểu cực chuẩn)</label>
+          <textarea id="ai-cfg-aliases" rows="2" placeholder="VD: Huệ = Hầm Huệ, Bảy = Hầm Bảy Mẫu, Hương = Chị Hương Chợ Bình Điền" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 resize-y"></textarea>
+          <p class="text-[11px] text-slate-500 mt-1">Ghi các tên hay đọc tắt ở kho — cả nhà dùng chung, AI sẽ tự khớp đúng 100%.</p>
         </div>
         <div>
           <label for="ai-cfg-passcode" class="block text-xs font-bold text-slate-700 mb-1">Mã PIN nội bộ kho (không bắt buộc)</label>
-          <input type="password" id="ai-cfg-passcode" autocomplete="off" placeholder="Để trống nếu không đặt APP_PASSCODE trên Worker" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          <input type="password" id="ai-cfg-passcode" autocomplete="off" placeholder="Để trống nếu không đặt APP_PASSCODE trên máy chủ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
         </div>
-        <div id="ai-cfg-test-result" class="hidden p-3 rounded-xl text-xs font-bold"></div>
+        <div id="ai-cfg-test-result" class="hidden p-3 rounded-xl text-xs font-bold leading-relaxed"></div>
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1 leading-relaxed">
-          <div class="font-extrabold text-slate-800">Tóm tắt 3 bước tạo cầu nối miễn phí:</div>
-          <div>1. Vào <b>dash.cloudflare.com</b> → Workers &amp; Pages → Create Worker → dán file <b>cloudflare-worker.js</b> rồi bấm <b>Deploy</b>.</div>
-          <div>2. Trong Settings → Variables &amp; Secrets → thêm Secret tên <b>GEMINI_API_KEY</b> (lấy miễn phí tại <b>aistudio.google.com</b>).</div>
-          <div>3. Dán link <b>*.workers.dev</b> vào ô trên → bấm <b>Kiểm tra</b> → bấm <b>Lưu &amp; Đồng bộ cả nhà</b>.</div>
+          <div class="font-extrabold text-slate-800">Tóm tắt 3 bước cài Vercel Singapore (0đ, 5 phút):</div>
+          <div>1. Tải 3 file trong <b>KhoCuSen-AI-Vercel-SG.zip</b> lên 1 kho GitHub mới.</div>
+          <div>2. Vào <b>vercel.com</b> → Add New Project → Import kho đó → thêm biến <b>GEMINI_API_KEY</b> → bấm <b>Deploy</b>.</div>
+          <div>3. Dán link <b>*.vercel.app</b> vào ô trên → bấm <b>Kiểm tra</b> (sẽ hiện <b>sin1</b>) → bấm <b>Lưu &amp; Đồng bộ</b>.</div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
           <button type="button" id="btn-test-ai-cfg" onclick="testAiWorkerConnection()" class="px-3.5 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 font-extrabold text-xs flex items-center gap-1.5 border border-sky-200">
@@ -3773,7 +3781,7 @@
       weighings: [],
       debtLogs: [],
       settings: { cuSenPrice: 4000, senGiongPrice: 5000, initialized: false },
-      aiConfig: { workerUrl: DEFAULT_AI_WORKER_URL, passcode: '' },
+      aiConfig: { workerUrl: DEFAULT_AI_WORKER_URL, passcode: '', aliases: '' },
       activeTab: 'operations',
       opStage: 'cho_can_bi',
       opDateFilter: 'all',
@@ -5197,7 +5205,8 @@
         if (parsed.aiConfig && typeof parsed.aiConfig === 'object') {
           state.aiConfig = {
             workerUrl: String(parsed.aiConfig.workerUrl || DEFAULT_AI_WORKER_URL || '').trim().replace(/\/+$/, ''),
-            passcode: String(parsed.aiConfig.passcode || '').trim()
+            passcode: String(parsed.aiConfig.passcode || '').trim(),
+            aliases: String(parsed.aiConfig.aliases || '').trim()
           };
         }
         return true;
@@ -5286,7 +5295,8 @@
           } else if (id === 'aiConfig') {
             state.aiConfig = {
               workerUrl: String(data.workerUrl || '').trim().replace(/\/+$/, ''),
-              passcode: String(data.passcode || '').trim()
+              passcode: String(data.passcode || '').trim(),
+              aliases: String(data.aliases || '').trim()
             };
             saveAiConfigLocalCache();
           } else {
@@ -5647,7 +5657,8 @@
             const ad = aicfg.data();
             state.aiConfig = {
               workerUrl: String(ad.workerUrl || DEFAULT_AI_WORKER_URL || '').trim().replace(/\/+$/, ''),
-              passcode: String(ad.passcode || '').trim()
+              passcode: String(ad.passcode || '').trim(),
+              aliases: String(ad.aliases || '').trim()
             };
             saveAiConfigLocalCache();
             updateAiSettingsStatusUI();
@@ -9202,7 +9213,7 @@
     window.exportBackupJSON = function() {
       const data = {
         exportedAt: new Date().toISOString(),
-        version: 'v54_prod',
+        version: 'v56_prod',
         settings: state.settings,
         aiConfig: state.aiConfig,
         workers: state.workers,
@@ -9420,7 +9431,8 @@
             if (data.aiConfig && typeof data.aiConfig === 'object' && data.aiConfig.workerUrl) {
               state.aiConfig = {
                 workerUrl: String(data.aiConfig.workerUrl || '').trim().replace(/\/+$/, ''),
-                passcode: String(data.aiConfig.passcode || '').trim()
+                passcode: String(data.aiConfig.passcode || '').trim(),
+                aliases: String(data.aiConfig.aliases || '').trim()
               };
               saveAiConfigLocalCache();
               updateAiSettingsStatusUI();
@@ -9454,6 +9466,7 @@
               ? {
                   workerUrl: String(data.aiConfig.workerUrl || '').trim().replace(/\/+$/, ''),
                   passcode: String(data.aiConfig.passcode || '').trim(),
+                  aliases: String(data.aiConfig.aliases || '').trim(),
                   updatedAt: Date.now()
                 }
               : null;
@@ -9490,7 +9503,7 @@
               if (salesCfgData) state.salesConfig = salesCfgData;
             }
             if (restoredAiCfg) {
-              state.aiConfig = { workerUrl: restoredAiCfg.workerUrl, passcode: restoredAiCfg.passcode };
+              state.aiConfig = { workerUrl: restoredAiCfg.workerUrl, passcode: restoredAiCfg.passcode, aliases: restoredAiCfg.aliases };
               saveAiConfigLocalCache();
               updateAiSettingsStatusUI();
             }
@@ -19807,19 +19820,25 @@
       }
     });
 
-    // ==================== TRỢ LÝ GIỌNG NÓI AI (GIAI ĐOẠN 1 - CLOUDFLARE WORKER) ====================
+    // ==================== TRỢ LÝ GIỌNG NÓI AI SIÊU TỐC & TRỌN GÓI (V56 - VERCEL SG) ====================
     const aiSession = {
       lockedIntent: 'auto',
       intent: 'unknown',
       draft: null,
+      bundleCalc: null,
+      payPendingCalc: null,
       transcript: '',
       assistantSummary: '',
       followUpQuestion: '',
+      queryAnswer: '',
       missingFields: [],
       quickReplies: [],
       readyToFill: false,
       warnings: [],
       modelUsed: '',
+      serverRegion: '',
+      latencyMs: 0,
+      lastPrewarmAt: 0,
       history: [],
       isRecording: false,
       isProcessing: false,
@@ -19843,6 +19862,9 @@
           if (!state.aiConfig.passcode && parsed.passcode) {
             state.aiConfig.passcode = String(parsed.passcode).trim();
           }
+          if (!state.aiConfig.aliases && parsed.aliases) {
+            state.aiConfig.aliases = String(parsed.aliases).trim();
+          }
         }
       } catch (_) {}
     }
@@ -19851,13 +19873,26 @@
       try {
         localStorage.setItem(AI_CFG_LOCAL_KEY, JSON.stringify({
           workerUrl: state.aiConfig.workerUrl || '',
-          passcode: state.aiConfig.passcode || ''
+          passcode: state.aiConfig.passcode || '',
+          aliases: state.aiConfig.aliases || ''
         }));
       } catch (_) {}
     }
 
     function getActiveAiWorkerUrl() {
       return String(state.aiConfig?.workerUrl || DEFAULT_AI_WORKER_URL || '').trim().replace(/\/+$/, '');
+    }
+
+    // Làm ấm kết nối TLS + cụm Vercel Singapore ngầm ngay khi bấm mở Micro để giảm độ trễ
+    function prewarmAiWorker() {
+      const workerUrl = getActiveAiWorkerUrl();
+      if (!workerUrl || !navigator.onLine) return;
+      const now = Date.now();
+      if (now - aiSession.lastPrewarmAt < 25000) return;
+      aiSession.lastPrewarmAt = now;
+      const headers = {};
+      if (state.aiConfig?.passcode) headers['X-App-Passcode'] = state.aiConfig.passcode;
+      fetch(`${workerUrl}/health`, { method: 'GET', headers }).catch(() => {});
     }
 
     function updateAiSettingsStatusUI() {
@@ -19874,7 +19909,7 @@
           el.textContent = `Đã kết nối cầu nối: ${hostTxt} (tự đồng bộ cả nhà ✓)`;
           el.className = 'text-[11px] font-bold text-emerald-700';
         } else {
-          el.textContent = 'Chưa gắn link Cloudflare Worker — dán 1 lần tự đồng bộ mọi máy.';
+          el.textContent = 'Chưa gắn link cầu nối AI — dán 1 lần tự đồng bộ mọi máy.';
           el.className = 'text-[11px] text-slate-500';
         }
       });
@@ -19885,9 +19920,11 @@
     window.openAiSettingsModal = function() {
       const urlEl = document.getElementById('ai-cfg-url');
       const passEl = document.getElementById('ai-cfg-passcode');
+      const aliasEl = document.getElementById('ai-cfg-aliases');
       const resEl = document.getElementById('ai-cfg-test-result');
       if (urlEl) urlEl.value = getActiveAiWorkerUrl();
       if (passEl) passEl.value = state.aiConfig?.passcode || '';
+      if (aliasEl) aliasEl.value = state.aiConfig?.aliases || '';
       if (resEl) {
         resEl.classList.add('hidden');
         resEl.textContent = '';
@@ -19903,7 +19940,7 @@
       if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) {
         if (resEl) {
           resEl.className = 'p-3 rounded-xl text-xs font-bold bg-rose-50 border border-rose-200 text-rose-700';
-          resEl.textContent = 'Vui lòng nhập đúng link Worker bắt đầu bằng https://...';
+          resEl.textContent = 'Vui lòng nhập đúng link bắt đầu bằng https://...';
           resEl.classList.remove('hidden');
         }
         return;
@@ -19915,24 +19952,44 @@
           if (passcode) headers['X-App-Passcode'] = passcode;
           const resp = await withTimeout(fetch(`${rawUrl}/health`, { method: 'GET', headers }), 9000, 'aiHealth');
           const data = await resp.json().catch(() => null);
-          if (resp.ok && data?.ok) {
-            if (resEl) {
-              resEl.className = 'p-3 rounded-xl text-xs font-bold bg-emerald-50 border border-emerald-200 text-emerald-800';
-              resEl.textContent = `✓ Kết nối thành công! Model mặc định: ${data.model || 'Gemini Flash'} • Sẵn sàng sử dụng.`;
-              resEl.classList.remove('hidden');
-            }
-          } else {
+          if (!resp.ok || !data?.ok) {
             const msg = data?.error || data?.message || `Máy chủ trả lỗi HTTP ${resp.status}`;
             if (resEl) {
               resEl.className = 'p-3 rounded-xl text-xs font-bold bg-rose-50 border border-rose-200 text-rose-700';
               resEl.textContent = `✕ ${msg}`;
               resEl.classList.remove('hidden');
             }
+            return;
+          }
+          // Thử gọi luôn /test-gemini (có sẵn trên Vercel SG) để xác nhận 100% không bị chặn vùng địa lý trên 4G!
+          let geminiTxt = '';
+          let geminiFailed = '';
+          try {
+            const tResp = await withTimeout(fetch(`${rawUrl}/test-gemini`, { method: 'GET', headers }), 12000, 'aiTestGemini');
+            const tData = await tResp.json().catch(() => null);
+            if (tResp.ok && tData?.ok) {
+              geminiTxt = ` • Gemini thật: OK (${tData.ms || '?'}ms)`;
+            } else if (tResp.status !== 404 && tData?.error) {
+              geminiFailed = tData.error;
+            }
+          } catch (_) {}
+
+          const regionTag = data.region ? ` • Cụm: ${data.region}` : (data.edgeColo ? ` • Trạm: ${data.edgeColo}` : '');
+          if (geminiFailed) {
+            if (resEl) {
+              resEl.className = 'p-3 rounded-xl text-xs font-bold bg-amber-50 border border-amber-300 text-amber-900';
+              resEl.textContent = `⚠ Đã nối được cầu nối (${data.version || 'OK'}${regionTag}) nhưng gọi Gemini báo lỗi: ${geminiFailed}`;
+              resEl.classList.remove('hidden');
+            }
+          } else if (resEl) {
+            resEl.className = 'p-3 rounded-xl text-xs font-bold bg-emerald-50 border border-emerald-200 text-emerald-800';
+            resEl.textContent = `✓ Kết nối thành công (${data.version || 'v56'}${regionTag}) • Model: ${data.model || 'gemini-3.5-flash-lite'}${geminiTxt}`;
+            resEl.classList.remove('hidden');
           }
         } catch (err) {
           if (resEl) {
             resEl.className = 'p-3 rounded-xl text-xs font-bold bg-rose-50 border border-rose-200 text-rose-700';
-            resEl.textContent = '✕ Không kết nối được link Worker này (kiểm tra lại đường dẫn, mạng hoặc ALLOWED_ORIGINS trên Cloudflare).';
+            resEl.textContent = '✕ Không kết nối được đường dẫn này (kiểm tra lại link, mạng hoặc ALLOWED_ORIGINS).';
             resEl.classList.remove('hidden');
           }
         }
@@ -19943,20 +20000,22 @@
       e.preventDefault();
       const rawUrl = (document.getElementById('ai-cfg-url')?.value || '').trim().replace(/\/+$/, '');
       const passcode = (document.getElementById('ai-cfg-passcode')?.value || '').trim();
+      const aliases = (document.getElementById('ai-cfg-aliases')?.value || '').trim();
       if (rawUrl && !/^https?:\/\//i.test(rawUrl)) {
-        showToast('Đường dẫn Worker phải bắt đầu bằng https://', 'error');
+        showToast('Đường dẫn cầu nối AI phải bắt đầu bằng https://', 'error');
         return;
       }
       await withActionLock('save_ai_cfg', 'btn-save-ai-cfg', async () => {
         await dbSet('settings', 'aiConfig', {
           workerUrl: rawUrl,
           passcode,
+          aliases,
           updatedAt: Date.now()
         });
         updateAiSettingsStatusUI();
         closeModal('modal-ai-settings');
         showToast(rawUrl
-          ? 'Đã lưu cầu nối AI & tự đồng bộ cho cả nhà!'
+          ? 'Đã lưu cầu nối AI & từ điển kho — tự đồng bộ cho cả nhà!'
           : 'Đã gỡ đường dẫn cầu nối AI!', rawUrl ? 'success' : 'info');
       });
     };
@@ -19968,14 +20027,17 @@
       updateAiModeButtonsUI();
       updateAiSettingsStatusUI();
       openModal('modal-ai-assistant');
+      prewarmAiWorker();
       refreshIcons();
     };
 
     window.setAiMode = function(mode) {
       aiSession.lockedIntent = mode;
       if (mode !== 'auto' && aiSession.intent !== 'unknown' && aiSession.intent !== mode) {
-        resetAiSession(false);
-        aiSession.lockedIntent = mode;
+        if (!(mode === 'harvest_complete' && (aiSession.intent === 'weighing' || aiSession.intent === 'pay_pending'))) {
+          resetAiSession(false);
+          aiSession.lockedIntent = mode;
+        }
       }
       updateAiModeButtonsUI();
     };
@@ -19989,14 +20051,14 @@
       });
       const exEl = document.getElementById('ai-mic-examples');
       if (exEl) {
-        if (aiSession.lockedIntent === 'weighing') {
-          exEl.textContent = 'VD: "Anh Tuấn hầm Bảy Mẫu, củ sen 35 cộng 42 ký rưỡi, sen giống 18 ký"';
+        if (aiSession.lockedIntent === 'harvest_complete') {
+          exEl.textContent = 'VD: "Bữa nay Thành đào hầm Huệ 30 kí, trừ bì 4 kí, tính tiền trừ nợ 37 nghìn"';
         } else if (aiSession.lockedIntent === 'tare') {
-          exEl.textContent = 'VD: "Trừ bì phiếu Anh Tuấn hôm nay 2 ký rưỡi cộng 2 ký"';
+          exEl.textContent = 'VD: "Trừ bì phiếu Thành 4 kí, tính tiền trả chẵn trăm luôn"';
         } else if (aiSession.lockedIntent === 'sales_order') {
-          exEl.textContent = 'VD: "Lên đơn chị Hương 5 bọc 30 sen loại 1 với 2 bọc 20 sen bào"';
+          exEl.textContent = 'VD: "Đơn chị Hương 5 bọc 30 sen loại 1" hoặc "Chị Hương chuyển khoản 10 triệu"';
         } else {
-          exEl.textContent = 'VD: "Anh Tuấn hầm Bảy Mẫu củ sen 35+42.5kg" hoặc "Đơn chị Hương 5 bọc 30 sen loại 1"';
+          exEl.textContent = 'VD: "Thành đào hầm Huệ 30 kí, trừ bì 4 kí, trừ nợ 37 nghìn" • "Tính tiền cho Thành" • "Hương nợ mấy triệu?"';
         }
       }
     }
@@ -20005,14 +20067,19 @@
       stopAiRecording(true);
       aiSession.intent = 'unknown';
       aiSession.draft = null;
+      aiSession.bundleCalc = null;
+      aiSession.payPendingCalc = null;
       aiSession.transcript = '';
       aiSession.assistantSummary = '';
       aiSession.followUpQuestion = '';
+      aiSession.queryAnswer = '';
       aiSession.missingFields = [];
       aiSession.quickReplies = [];
       aiSession.readyToFill = false;
       aiSession.warnings = [];
       aiSession.modelUsed = '';
+      aiSession.serverRegion = '';
+      aiSession.latencyMs = 0;
       aiSession.history = [];
       const txtEl = document.getElementById('ai-text-input');
       if (txtEl) txtEl.value = '';
@@ -20115,7 +20182,7 @@
 
       if (!getActiveAiWorkerUrl()) {
         openAiSettingsModal();
-        showToast('Hãy dán link Cloudflare Worker trước khi dùng giọng nói AI!', 'info');
+        showToast('Hãy dán link cầu nối AI trước khi dùng giọng nói AI!', 'info');
         return;
       }
       if (!navigator.onLine) {
@@ -20129,10 +20196,12 @@
 
       const errEl = document.getElementById('ai-error-box');
       if (errEl) errEl.classList.add('hidden');
+      prewarmAiWorker();
 
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: {
+            channelCount: 1,
             echoCancellation: true,
             noiseSuppression: true,
             autoGainControl: true
@@ -20143,9 +20212,16 @@
         aiSession.cancelRecFlag = false;
         aiSession.recSeconds = 0;
 
+        // Nén âm thanh giọng nói 24kbps mono (nhẹ gấp 5 lần -> gửi qua 4G cực nhanh, vẫn rõ nét cho AI nghe)
         const mimeType = pickBestAudioMimeType();
-        const opts = mimeType ? { mimeType } : {};
-        const recorder = new MediaRecorder(stream, opts);
+        let recorder = null;
+        try {
+          const fastOpts = { audioBitsPerSecond: 24000 };
+          if (mimeType) fastOpts.mimeType = mimeType;
+          recorder = new MediaRecorder(stream, fastOpts);
+        } catch (_) {
+          recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+        }
         aiSession.mediaRecorder = recorder;
 
         recorder.ondataavailable = (ev) => {
@@ -20160,7 +20236,7 @@
 
           if (wasCancelled || chunks.length === 0) return;
           const blob = new Blob(chunks, { type: actualMime });
-          if (blob.size < 600) {
+          if (blob.size < 450) {
             showToast('Đoạn ghi âm quá ngắn, hãy chạm Micro và nói rõ hơn nhé!', 'info');
             return;
           }
@@ -20203,7 +20279,7 @@
       if (!text) return;
       if (!getActiveAiWorkerUrl()) {
         openAiSettingsModal();
-        showToast('Hãy dán link Cloudflare Worker trước khi dùng AI!', 'info');
+        showToast('Hãy dán link cầu nối AI trước khi dùng!', 'info');
         return;
       }
       if (inp) inp.value = '';
@@ -20215,6 +20291,31 @@
       const clean = String(replyText || '').trim();
       if (!clean) return;
       await sendAiParseRequest({ text: clean });
+    };
+
+    // Chỉnh nhanh chế độ trừ nợ / giữ lẻ 0ms ngay trên bản xem trước (không cần gọi lại AI)
+    window.applyAiQuickDeductMode = function(mode) {
+      if (!aiSession.draft) return;
+      aiSession.draft.payNow = true;
+      aiSession.draft.deductMode = mode;
+      aiSession.draft.deductions = [];
+      aiSession.warnings = [];
+
+      if (aiSession.intent === 'harvest_complete') {
+        aiSession.bundleCalc = computeAiHarvestBundle(aiSession.draft, null);
+        if (aiSession.bundleCalc.errors.length > 0) aiSession.warnings = [...aiSession.bundleCalc.errors];
+      } else if (aiSession.intent === 'tare') {
+        const slip = state.weighings.find(s => s.id === aiSession.draft.slipId);
+        if (slip) {
+          aiSession.bundleCalc = computeAiHarvestBundle(aiSession.draft, slip);
+          if (aiSession.bundleCalc.errors.length > 0) aiSession.warnings = [...aiSession.bundleCalc.errors];
+        }
+      } else if (aiSession.intent === 'pay_pending') {
+        const slips = (aiSession.draft.slipIds || []).map(id => state.weighings.find(s => s.id === id && s.status === 'cho_tra_tien')).filter(Boolean);
+        aiSession.payPendingCalc = computeAiPayPendingBundle(aiSession.draft, slips);
+        if (aiSession.payPendingCalc.errors.length > 0) aiSession.warnings = [...aiSession.payPendingCalc.errors];
+      }
+      renderAiResultPanel();
     };
 
     function blobToBase64(blob) {
@@ -20230,53 +20331,90 @@
       });
     }
 
+    // Ngữ cảnh nén thông minh theo chế độ (tự cắt bỏ phần không liên quan để giảm ~55% token & tăng tốc)
     function buildAiWarehouseContext() {
-      const pendingTareSlips = state.weighings
-        .filter(s => s.status === 'cho_can_bi' || s.status === 'cho_tra_tien')
-        .sort((a, b) => {
-          if (a.status !== b.status) return a.status === 'cho_can_bi' ? -1 : 1;
-          return cmpDateDesc(a, b);
-        })
-        .slice(0, 35)
-        .map(s => ({
-          id: s.id,
-          date: s.date,
-          status: s.status,
-          workers: getSlipWorkerNames(s),
-          pondName: getPondDisplayName(s),
-          cuSenGross: roundKg(s.cuSenGross || 0),
-          senGiongGross: roundKg(s.senGiongGross || 0)
-        }));
+      const today = getDateStr(0);
+      const lock = aiSession.lockedIntent || 'auto';
+      const needHarvest = lock !== 'sales_order';
+      const needSales = lock !== 'harvest_complete' && lock !== 'tare';
 
-      return {
-        todayDate: getDateStr(0),
-        yesterdayDate: getDateStr(-1),
-        defaultPrices: {
-          cuSenPrice: state.settings.cuSenPrice,
-          senGiongPrice: state.settings.senGiongPrice
-        },
-        workers: state.workers.map(w => ({ id: w.id, name: w.name })),
-        ponds: state.ponds.map(p => ({ id: p.id, name: p.name, defaultFuel: p.defaultFuel || 0 })),
-        pendingTareSlips,
-        customers: state.customers.map(c => ({
-          id: c.id,
-          name: c.name,
-          defaultVehicle: c.defaultVehicle || '',
-          referrerName: c.referrerName || ''
-        })),
-        vehicles: state.vehicles.map(v => ({
-          name: v.name,
-          isOwnVehicle: Boolean(v.isOwnVehicle),
-          defaultRatePerKg: v.defaultRatePerKg || 0,
-          defaultFlatFee: v.defaultFlatFee || 0
-        })),
-        products: SALES_PRODUCTS.map(p => ({
-          key: p.key,
-          name: p.name,
-          defaultPack: p.defaultPack,
-          defaultPrice: getDefaultSalePrice(p.key)
-        }))
+      const ctx = {
+        td: today,
+        yd: getDateStr(-1),
+        dp: { cu: state.settings.cuSenPrice, gi: state.settings.senGiongPrice }
       };
+      if (state.aiConfig?.aliases) {
+        ctx.al = String(state.aiConfig.aliases).trim().slice(0, 600);
+      }
+
+      if (needHarvest) {
+        ctx.w = state.workers.map(w => ({ id: w.id, n: w.name, d: Math.round(Number(w.debt) || 0) }));
+        ctx.p = state.ponds.map(p => ({ id: p.id, n: p.name, f: Math.round(Number(p.defaultFuel) || 0) }));
+        ctx.s = state.weighings
+          .filter(s => s.status === 'cho_can_bi')
+          .sort(cmpDateDesc)
+          .slice(0, 30)
+          .map(s => ({
+            id: s.id, dt: s.date, w: getSlipWorkerNames(s), p: getPondDisplayName(s),
+            cu: roundKg(s.cuSenGross || 0), gi: roundKg(s.senGiongGross || 0)
+          }));
+        ctx.sp = state.weighings
+          .filter(s => s.status === 'cho_tra_tien')
+          .sort(cmpDateDesc)
+          .slice(0, 30)
+          .map(s => ({
+            id: s.id, dt: s.date, w: getSlipWorkerNames(s), p: getPondDisplayName(s),
+            pay: Math.round(Number(s.totalPay) || 0)
+          }));
+      }
+
+      if (needSales) {
+        const custDebtMap = buildCustomerDebtMap();
+        ctx.c = state.customers.map(c => ({
+          id: c.id,
+          n: c.name,
+          d: custDebtMap.get(c.id)?.totalDebt || 0,
+          v: c.defaultVehicle || '',
+          r: c.referrerName || ''
+        }));
+        ctx.v = state.vehicles.map(v => ({
+          n: v.name,
+          own: Boolean(v.isOwnVehicle),
+          rk: Math.round(Number(v.defaultRatePerKg) || 0),
+          fl: Math.round(Number(v.defaultFlatFee) || 0)
+        }));
+        ctx.pr = SALES_PRODUCTS.map(p => ({
+          k: p.key, n: p.name, pk: p.defaultPack, p: getDefaultSalePrice(p.key)
+        }));
+      }
+
+      if (lock === 'auto') {
+        let todayHKg = 0, todayHSlips = 0, todayHPending = 0, todaySKg = 0, todaySOrders = 0;
+        for (const s of state.weighings) {
+          if (s.date === today) {
+            todayHSlips++;
+            if (s.status !== 'cho_can_bi') todayHKg = roundKg(todayHKg + (Number(s.cuSenNet) || 0) + (Number(s.senGiongNet) || 0));
+          }
+          if (s.status === 'cho_tra_tien') todayHPending += (Number(s.totalPay) || 0);
+        }
+        for (const o of state.salesOrders) {
+          if (o.date === today && o.status !== 'dat_hang') {
+            todaySOrders++;
+            todaySKg = roundKg(todaySKg + (Number(o.totalKg) || 0));
+          }
+        }
+        ctx.st = {
+          hKg: todayHKg,
+          hSlips: todayHSlips,
+          hPending: todayHPending,
+          sKg: todaySKg,
+          sOrders: todaySOrders,
+          custDebt: getTotalCustomerDebtAll().totalDebt,
+          wkDebt: state.workers.reduce((sum, w) => sum + getWorkerDebtAmount(w), 0)
+        };
+      }
+
+      return ctx;
     }
 
     function fuzzyFindSingle(list, rawName, getNameFn) {
@@ -20293,9 +20431,215 @@
       return { match: null, ambiguous: [] };
     }
 
-    // Kiểm tra và chuẩn hóa lại toàn bộ dữ liệu AI trả về theo dữ liệu sống của kho (chống bịa ID / chống bì > thô)
+    function computeDeductionsForTotalPay(workerIds, workerNames, totalPay, deductMode, rawDeds) {
+      const errors = [];
+      const slipDeductions = [];
+      const workerDebtDelta = {};
+      const workerPreviewList = [];
+      let totalDebtSum = 0, totalHoldSum = 0, totalPayoutSum = 0;
+
+      const desiredByWid = {};
+      const dedsArr = Array.isArray(rawDeds) ? rawDeds : [];
+
+      if (deductMode === 'odd_100k' || deductMode === 'odd_50k' || deductMode === 'odd_10k') {
+        const unit = deductMode === 'odd_100k' ? 100000 : (deductMode === 'odd_50k' ? 50000 : 10000);
+        const oddAmt = totalPay % unit;
+        if (oddAmt > 0 && workerIds[0]) desiredByWid[workerIds[0]] = { amount: oddAmt, kind: 'auto' };
+      } else if (deductMode === 'full_debt') {
+        let cap = totalPay;
+        for (const wid of workerIds) {
+          const wObj = state.workers.find(x => x.id === wid);
+          const owed = getWorkerDebtAmount(wObj);
+          if (owed > 0 && cap > 0) {
+            const take = Math.min(owed, cap);
+            desiredByWid[wid] = { amount: take, kind: 'auto' };
+            cap -= take;
+          }
+        }
+      } else if (deductMode !== 'none' && dedsArr.length > 0) {
+        for (const rd of dedsArr) {
+          const amt = Math.max(0, Math.round(Number(rd.amount) || 0));
+          if (amt <= 0) continue;
+          let wid = rd.workerId && workerIds.includes(rd.workerId) ? rd.workerId : null;
+          if (!wid && rd.workerName) {
+            const matchIdx = workerNames.findIndex(nm => normalizeVN(nm).includes(normalizeVN(rd.workerName)) || normalizeVN(rd.workerName).includes(normalizeVN(nm)));
+            if (matchIdx >= 0) wid = workerIds[matchIdx];
+          }
+          if (!wid) wid = workerIds[0];
+          const kind = ['auto', 'debt', 'hold', 'payout'].includes(rd.kind) ? rd.kind : 'auto';
+          if (!desiredByWid[wid]) desiredByWid[wid] = { amount: amt, kind };
+          else desiredByWid[wid].amount += amt;
+        }
+      }
+
+      for (const wid of workerIds) {
+        const wObj = state.workers.find(x => x.id === wid);
+        const wName = wObj?.name || 'Nhân công';
+        const curDebt = Math.round(Number(wObj?.debt) || 0);
+        const want = desiredByWid[wid];
+        if (!want || want.amount <= 0) {
+          workerPreviewList.push({ wid, wName, curDebt, nextDebt: curDebt, debtPart: 0, holdPart: 0, payoutPart: 0 });
+          continue;
+        }
+        if (want.kind === 'payout') {
+          const held = Math.max(0, -curDebt);
+          if (want.amount > held) {
+            errors.push(`Kho chỉ đang giữ ${fmtMoney(held)} tiền lẻ của ${wName}, không thể trả kèm ${fmtMoney(want.amount)}!`);
+            continue;
+          }
+          slipDeductions.push({ workerId: wid, workerName: wName, amount: want.amount, kind: 'payout' });
+          totalPayoutSum += want.amount;
+          workerDebtDelta[wid] = (workerDebtDelta[wid] || 0) + want.amount;
+          workerPreviewList.push({ wid, wName, curDebt, nextDebt: curDebt + want.amount, debtPart: 0, holdPart: 0, payoutPart: want.amount });
+        } else {
+          const debtOwed = Math.max(0, curDebt);
+          const debtPart = want.kind === 'hold' ? 0 : Math.min(want.amount, debtOwed);
+          const holdPart = want.amount - debtPart;
+          if (debtPart > 0) {
+            slipDeductions.push({ workerId: wid, workerName: wName, amount: debtPart, kind: 'debt' });
+            totalDebtSum += debtPart;
+          }
+          if (holdPart > 0) {
+            slipDeductions.push({ workerId: wid, workerName: wName, amount: holdPart, kind: 'hold' });
+            totalHoldSum += holdPart;
+          }
+          workerDebtDelta[wid] = (workerDebtDelta[wid] || 0) - want.amount;
+          workerPreviewList.push({ wid, wName, curDebt, nextDebt: curDebt - want.amount, debtPart, holdPart, payoutPart: 0 });
+        }
+      }
+
+      if (totalDebtSum + totalHoldSum > totalPay + totalPayoutSum) {
+        errors.push(`Tổng trừ nợ / giữ lẻ (${fmtMoney(totalDebtSum + totalHoldSum)}) đang vượt quá tổng tiền công (${fmtMoney(totalPay + totalPayoutSum)})!`);
+      }
+
+      return {
+        slipDeductions,
+        workerDebtDelta,
+        workerPreviewList,
+        totalDebtSum,
+        totalHoldSum,
+        totalPayoutSum,
+        finalCashPaid: Math.max(0, totalPay - totalDebtSum - totalHoldSum + totalPayoutSum),
+        errors
+      };
+    }
+
+    // Tính toán trọn gói Thu Hoạch (100% công thức chuẩn của App — tuyệt đối không tin số AI nhẩm)
+    function computeAiHarvestBundle(d, existingSlip = null) {
+      const isExisting = Boolean(existingSlip);
+      const workerIds = isExisting
+        ? [...(existingSlip.workerIds || [])]
+        : (Array.isArray(d.workerIds) ? d.workerIds.filter(id => state.workers.some(w => w.id === id)) : []);
+      const workerNames = workerIds.map(id => state.workers.find(w => w.id === id)?.name || 'Nhân công');
+      const pond = isExisting
+        ? (state.ponds.find(p => p.id === existingSlip.pondId) || { id: existingSlip.pondId, name: getPondDisplayName(existingSlip), defaultFuel: existingSlip.fuelPerPerson || 0 })
+        : (state.ponds.find(p => p.id === d.pondId) || null);
+
+      const cuGrossExpr = isExisting ? (existingSlip.cuSenGrossExpr || String(existingSlip.cuSenGross || '')) : String(d.cuSenGrossExpr || '').trim();
+      const giongGrossExpr = isExisting ? (existingSlip.senGiongGrossExpr || String(existingSlip.senGiongGross || '')) : String(d.senGiongGrossExpr || '').trim();
+      const cuGrossInfo = isExisting ? { total: roundKg(existingSlip.cuSenGross || 0), hasInvalid: false } : parseWeightDetails(cuGrossExpr);
+      const giongGrossInfo = isExisting ? { total: roundKg(existingSlip.senGiongGross || 0), hasInvalid: false } : parseWeightDetails(giongGrossExpr);
+      const cuGross = cuGrossInfo.total;
+      const giongGross = giongGrossInfo.total;
+
+      const cuTareExpr = cuGross > 0 ? String(d.cuSenTareExpr ?? '').trim() : '';
+      const giongTareExpr = giongGross > 0 ? String(d.senGiongTareExpr ?? '').trim() : '';
+      const cuTareInfo = cuGross > 0 ? parseWeightDetails(cuTareExpr) : { total: 0, count: 0, hasInvalid: false };
+      const giongTareInfo = giongGross > 0 ? parseWeightDetails(giongTareExpr) : { total: 0, count: 0, hasInvalid: false };
+      const cuTare = cuTareInfo.total;
+      const giongTare = giongTareInfo.total;
+
+      const cuNet = calcNetKg(cuGross, cuTare);
+      const giongNet = calcNetKg(giongGross, giongTare);
+
+      const cuPrice = isExisting
+        ? Math.max(0, Math.round(Number(existingSlip.cuSenPrice) || 0))
+        : ((d.cuSenPrice !== null && d.cuSenPrice !== undefined && Number(d.cuSenPrice) >= 0) ? Math.round(Number(d.cuSenPrice)) : state.settings.cuSenPrice);
+      const giongPrice = isExisting
+        ? Math.max(0, Math.round(Number(existingSlip.senGiongPrice) || 0))
+        : ((d.senGiongPrice !== null && d.senGiongPrice !== undefined && Number(d.senGiongPrice) >= 0) ? Math.round(Number(d.senGiongPrice)) : state.settings.senGiongPrice);
+
+      const fuelPerPerson = isExisting
+        ? Math.max(0, Math.round(Number(existingSlip.fuelPerPerson) || 0))
+        : ((d.fuelPerPerson !== null && d.fuelPerPerson !== undefined && Number(d.fuelPerPerson) >= 0) ? Math.round(Number(d.fuelPerPerson)) : (pond?.defaultFuel || 0));
+      const fuelTotal = isExisting ? Math.max(0, Math.round(Number(existingSlip.fuelTotal) || 0)) : (fuelPerPerson * Math.max(1, workerIds.length));
+
+      const cuMoney = calcLineMoney(cuNet, cuPrice);
+      const giongMoney = calcLineMoney(giongNet, giongPrice);
+      const senTotal = cuMoney + giongMoney;
+      const totalPay = senTotal + fuelTotal;
+
+      const payNow = Boolean(d.payNow);
+      const errors = [];
+      if (cuGrossInfo.hasInvalid || giongGrossInfo.hasInvalid || cuTareInfo.hasInvalid || giongTareInfo.hasInvalid) {
+        errors.push('Biểu thức số ký thô hoặc bì chưa hợp lệ.');
+      }
+      if (cuGross > 0 && cuTare > cuGross) errors.push(`Bì củ sen (${fmtKg(cuTare)} kg) lớn hơn cân thô (${fmtKg(cuGross)} kg)!`);
+      if (giongGross > 0 && giongTare > giongGross) errors.push(`Bì sen giống (${fmtKg(giongTare)} kg) lớn hơn cân thô (${fmtKg(giongGross)} kg)!`);
+
+      let payCalc = {
+        slipDeductions: [], workerDebtDelta: {}, workerPreviewList: [],
+        totalDebtSum: 0, totalHoldSum: 0, totalPayoutSum: 0, finalCashPaid: 0, errors: []
+      };
+      if (payNow && workerIds.length > 0 && errors.length === 0) {
+        payCalc = computeDeductionsForTotalPay(workerIds, workerNames, totalPay, String(d.deductMode || 'none'), d.deductions);
+        errors.push(...payCalc.errors);
+      }
+
+      return {
+        isExisting,
+        slipId: existingSlip?.id || null,
+        date: d.date || existingSlip?.date || getDateStr(0),
+        digMode: workerIds.length > 1 ? 'group' : 'solo',
+        workerIds,
+        workerNames,
+        pondId: pond?.id || '',
+        pondName: pond?.name || '',
+        cuGrossExpr, cuGross, cuTareExpr, cuTare, cuNet, cuPrice, cuMoney,
+        giongGrossExpr, giongGross, giongTareExpr, giongTare, giongNet, giongPrice, giongMoney,
+        fuelPerPerson, fuelTotal, senTotal, totalPay,
+        payNow,
+        slipDeductions: payCalc.slipDeductions,
+        totalDebtSum: payCalc.totalDebtSum,
+        totalHoldSum: payCalc.totalHoldSum,
+        totalPayoutSum: payCalc.totalPayoutSum,
+        finalCashPaid: payCalc.finalCashPaid,
+        workerDebtDelta: payCalc.workerDebtDelta,
+        workerPreviewList: payCalc.workerPreviewList,
+        note: String(d.note || existingSlip?.note || '').trim(),
+        errors
+      };
+    }
+
+    // Tính toán thanh toán cho 1 hoặc nhiều phiếu đang ở trạng thái "cho_tra_tien" (Bước 3 bằng giọng nói)
+    function computeAiPayPendingBundle(d, slips) {
+      const sorted = [...slips].sort(cmpDateAsc);
+      const uniqueWids = [];
+      const uniqueNames = [];
+      for (const s of sorted) {
+        const wNames = getSlipWorkerNames(s);
+        (s.workerIds || []).forEach((wid, idx) => {
+          if (!uniqueWids.includes(wid)) {
+            uniqueWids.push(wid);
+            uniqueNames.push(wNames[idx] || state.workers.find(x => x.id === wid)?.name || 'Nhân công');
+          }
+        });
+      }
+      const totalPay = sorted.reduce((sum, s) => sum + (Number(s.totalPay) || 0), 0);
+      const payCalc = computeDeductionsForTotalPay(uniqueWids, uniqueNames, totalPay, String(d.deductMode || 'none'), d.deductions);
+      return {
+        slips: sorted,
+        workerIds: uniqueWids,
+        workerNames: uniqueNames,
+        totalPay,
+        ...payCalc
+      };
+    }
+
+    // Kiểm tra và chuẩn hóa toàn bộ dữ liệu AI trả về theo dữ liệu sống của kho
     function validateAndNormalizeAiResult(rawResult) {
-      const intent = ['weighing', 'tare', 'sales_order'].includes(rawResult?.intent)
+      const allowedIntents = ['weighing', 'tare', 'harvest_complete', 'pay_pending', 'sales_order', 'worker_debt_tx', 'customer_payment', 'query'];
+      const intent = allowedIntents.includes(rawResult?.intent)
         ? rawResult.intent
         : (aiSession.lockedIntent !== 'auto' ? aiSession.lockedIntent : 'unknown');
       const draft = rawResult?.draft && typeof rawResult.draft === 'object' ? { ...rawResult.draft } : {};
@@ -20304,12 +20648,15 @@
       const warnings = [];
       let followUp = String(rawResult?.followUpQuestion || '').trim();
       let ready = Boolean(rawResult?.readyToFill);
+      let bundleCalc = null;
+      let payPendingCalc = null;
+      const queryAnswer = String(rawResult?.queryAnswer || rawResult?.assistantSummary || '').trim();
 
       const pushUnique = (arr, val) => {
         if (val && !arr.includes(val)) arr.push(val);
       };
 
-      if (intent === 'weighing') {
+      const resolveWorkersAndPond = () => {
         if (!draft.date || !/^\d{4}-\d{2}-\d{2}$/.test(draft.date)) draft.date = getDateStr(0);
         const validWids = [];
         const rawIds = Array.isArray(draft.workerIds) ? draft.workerIds : [];
@@ -20339,13 +20686,23 @@
           if (fp.match) {
             draft.pondId = fp.match.id;
             draft.pondName = fp.match.name;
+          } else if (fp.ambiguous.length > 1) {
+            draft.pondId = null;
+            ready = false;
+            pushUnique(missing, 'Chọn đúng hầm sen');
+            fp.ambiguous.forEach(p => pushUnique(quickReplies, p.name));
+            if (!followUp) followUp = `Có nhiều hầm trùng tên "${draft.pondName}", bạn chọn hầm nào?`;
           } else {
             draft.pondId = null;
           }
         } else {
           draft.pondName = state.ponds.find(p => p.id === draft.pondId)?.name || draft.pondName;
         }
+        return validWids;
+      };
 
+      if (intent === 'weighing' || intent === 'harvest_complete') {
+        const validWids = resolveWorkersAndPond();
         const cuInfo = parseWeightDetails(draft.cuSenGrossExpr || '');
         const giInfo = parseWeightDetails(draft.senGiongGrossExpr || '');
         if (cuInfo.hasInvalid || giInfo.hasInvalid) {
@@ -20374,8 +20731,35 @@
           pushUnique(missing, 'Số ký cân thô');
           if (!followUp) followUp = 'Cân thô được bao nhiêu ký củ sen hoặc sen giống?';
         }
-        if (validWids.length >= (draft.digMode === 'group' ? 2 : 1) && draft.pondId && (cuInfo.total > 0 || giInfo.total > 0) && warnings.length === 0 && !followUp) {
-          ready = true;
+
+        if (intent === 'harvest_complete') {
+          const cuHas = cuInfo.total > 0;
+          const giHas = giInfo.total > 0;
+          const cuTareProvided = !cuHas || String(draft.cuSenTareExpr ?? '').trim() !== '';
+          const giTareProvided = !giHas || String(draft.senGiongTareExpr ?? '').trim() !== '';
+          if (!cuTareProvided) {
+            ready = false;
+            pushUnique(missing, 'Trọng lượng bì củ sen');
+            if (!followUp) followUp = 'Bì củ sen nặng bao nhiêu ký (nói "0" nếu không trừ bì)?';
+          }
+          if (!giTareProvided) {
+            ready = false;
+            pushUnique(missing, 'Trọng lượng bì sen giống');
+            if (!followUp) followUp = 'Bì sen giống nặng bao nhiêu ký (nói "0" nếu không trừ bì)?';
+          }
+          bundleCalc = computeAiHarvestBundle(draft, null);
+          if (bundleCalc.errors.length > 0) {
+            ready = false;
+            bundleCalc.errors.forEach(e => pushUnique(warnings, e));
+            if (!followUp) followUp = bundleCalc.errors[0];
+          }
+          if (validWids.length >= (draft.digMode === 'group' ? 2 : 1) && draft.pondId && (cuHas || giHas) && cuTareProvided && giTareProvided && warnings.length === 0 && !followUp) {
+            ready = true;
+          }
+        } else {
+          if (validWids.length >= (draft.digMode === 'group' ? 2 : 1) && draft.pondId && (cuInfo.total > 0 || giInfo.total > 0) && warnings.length === 0 && !followUp) {
+            ready = true;
+          }
         }
       } else if (intent === 'tare') {
         let slip = draft.slipId ? state.weighings.find(s => s.id === draft.slipId && s.status !== 'da_tra') : null;
@@ -20405,22 +20789,6 @@
         } else {
           const cuHas = (Number(slip.cuSenGross) || 0) > 0;
           const giHas = (Number(slip.senGiongGross) || 0) > 0;
-          const cuT = cuHas ? parseWeightDetails(draft.cuSenTareExpr ?? '') : { total: 0, count: 0, hasInvalid: false };
-          const giT = giHas ? parseWeightDetails(draft.senGiongTareExpr ?? '') : { total: 0, count: 0, hasInvalid: false };
-          if (cuT.hasInvalid || giT.hasInvalid) {
-            ready = false;
-            warnings.push('Số ký bì chứa ký tự không hợp lệ.');
-          }
-          if (cuHas && cuT.total > slip.cuSenGross) {
-            ready = false;
-            warnings.push(`Bì củ sen (${fmtKg(cuT.total)} kg) đang lớn hơn cân thô (${fmtKg(slip.cuSenGross)} kg)!`);
-            followUp = `Bì củ sen ${fmtKg(cuT.total)}kg lớn hơn cân thô ${fmtKg(slip.cuSenGross)}kg — bạn đọc lại số bì nhé?`;
-          }
-          if (giHas && giT.total > slip.senGiongGross) {
-            ready = false;
-            warnings.push(`Bì sen giống (${fmtKg(giT.total)} kg) đang lớn hơn cân thô (${fmtKg(slip.senGiongGross)} kg)!`);
-            followUp = `Bì sen giống ${fmtKg(giT.total)}kg lớn hơn cân thô ${fmtKg(slip.senGiongGross)}kg — bạn đọc lại số bì nhé?`;
-          }
           const cuProvided = !cuHas || String(draft.cuSenTareExpr ?? '').trim() !== '';
           const giProvided = !giHas || String(draft.senGiongTareExpr ?? '').trim() !== '';
           if (!cuProvided) {
@@ -20433,7 +20801,45 @@
             pushUnique(missing, 'Bì sen giống');
             if (!followUp) followUp = `Bì sen giống của ${getSlipWorkerNames(slip).join(' + ')} nặng bao nhiêu ký?`;
           }
+          bundleCalc = computeAiHarvestBundle(draft, slip);
+          if (bundleCalc.errors.length > 0) {
+            ready = false;
+            bundleCalc.errors.forEach(e => pushUnique(warnings, e));
+            if (!followUp) followUp = bundleCalc.errors[0];
+          }
           if (cuProvided && giProvided && warnings.length === 0 && !followUp) ready = true;
+        }
+      } else if (intent === 'pay_pending') {
+        const rawIds = Array.isArray(draft.slipIds) ? draft.slipIds : (draft.slipId ? [draft.slipId] : []);
+        let matchedSlips = rawIds
+          .map(id => state.weighings.find(s => s.id === id && s.status === 'cho_tra_tien'))
+          .filter(Boolean);
+        if (matchedSlips.length === 0 && (draft.workerNameHint || draft.workerName || (draft.workerNames || [])[0])) {
+          const nm = draft.workerNameHint || draft.workerName || draft.workerNames[0];
+          matchedSlips = state.weighings.filter(s => s.status === 'cho_tra_tien' && normalizeVN(getSlipWorkerNames(s).join(' ')).includes(normalizeVN(nm)));
+        }
+        draft.slipIds = matchedSlips.map(s => s.id);
+        if (matchedSlips.length === 0) {
+          ready = false;
+          pushUnique(missing, 'Phiếu chờ trả tiền');
+          const topWait = state.weighings.filter(s => s.status === 'cho_tra_tien').slice(0, 4);
+          if (quickReplies.length === 0) {
+            topWait.forEach(c => pushUnique(quickReplies, `Tính tiền cho ${getSlipWorkerNames(c).join('+')} (${fmtShortDate(c.date)})`));
+          }
+          if (!followUp) {
+            followUp = topWait.length === 0
+              ? 'Hiện không có phiếu nào đang chờ trả tiền.'
+              : 'Bạn muốn tính tiền cho phiếu chờ trả của người đào nào?';
+          }
+        } else {
+          payPendingCalc = computeAiPayPendingBundle(draft, matchedSlips);
+          if (payPendingCalc.errors.length > 0) {
+            ready = false;
+            payPendingCalc.errors.forEach(e => pushUnique(warnings, e));
+            if (!followUp) followUp = payPendingCalc.errors[0];
+          } else if (!followUp) {
+            ready = true;
+          }
         }
       } else if (intent === 'sales_order') {
         if (!draft.date || !/^\d{4}-\d{2}-\d{2}$/.test(draft.date)) draft.date = getDateStr(0);
@@ -20500,9 +20906,92 @@
         if (draft.customerId && normItems.length > 0 && !hasUnconfirmedPack && warnings.length === 0 && !followUp) {
           ready = true;
         }
+      } else if (intent === 'worker_debt_tx') {
+        if (!draft.date || !/^\d{4}-\d{2}-\d{2}$/.test(draft.date)) draft.date = getDateStr(0);
+        if (!draft.workerId || !state.workers.some(w => w.id === draft.workerId)) {
+          const fw = fuzzyFindSingle(state.workers, draft.workerName || '', w => w.name);
+          if (fw.match) {
+            draft.workerId = fw.match.id;
+            draft.workerName = fw.match.name;
+          } else if (fw.ambiguous.length > 1) {
+            draft.workerId = null;
+            ready = false;
+            fw.ambiguous.forEach(w => pushUnique(quickReplies, w.name));
+            if (!followUp) followUp = `Có nhiều thợ trùng tên "${draft.workerName}", bạn chọn ai?`;
+          } else {
+            draft.workerId = null;
+          }
+        }
+        const allowedTx = ['muon', 'tra_rieng', 'chi_tien_le', 'giu_tien_le_cu'];
+        if (!allowedTx.includes(draft.txType)) draft.txType = 'muon';
+        draft.amount = Math.max(0, Math.round(Number(draft.amount) || 0));
+        if (!draft.workerId) {
+          ready = false;
+          pushUnique(missing, 'Tên thợ đào');
+          if (!followUp) followUp = 'Giao dịch sổ nợ này của người đào nào vậy bạn?';
+        }
+        if (draft.amount <= 0) {
+          ready = false;
+          pushUnique(missing, 'Số tiền');
+          if (!followUp) followUp = 'Số tiền ứng / trả nợ là bao nhiêu vậy bạn?';
+        }
+        const wLive = state.workers.find(x => x.id === draft.workerId);
+        if (wLive && draft.amount > 0) {
+          const owed = getWorkerDebtAmount(wLive);
+          const held = getWorkerChangeHeld(wLive);
+          if (draft.txType === 'tra_rieng' && draft.amount > owed) {
+            ready = false;
+            warnings.push(`${wLive.name} hiện chỉ nợ ${fmtMoney(owed)}, không thể trả riêng ${fmtMoney(draft.amount)}!`);
+          }
+          if (draft.txType === 'chi_tien_le' && draft.amount > held) {
+            ready = false;
+            warnings.push(`Kho hiện chỉ giữ ${fmtMoney(held)} tiền lẻ của ${wLive.name}!`);
+          }
+        }
+        if (draft.workerId && draft.amount > 0 && warnings.length === 0 && !followUp) ready = true;
+      } else if (intent === 'customer_payment') {
+        if (!draft.date || !/^\d{4}-\d{2}-\d{2}$/.test(draft.date)) draft.date = getDateStr(0);
+        if (!draft.customerId || !state.customers.some(c => c.id === draft.customerId)) {
+          const fc = fuzzyFindSingle(state.customers, draft.customerName || '', c => c.name);
+          if (fc.match) {
+            draft.customerId = fc.match.id;
+            draft.customerName = fc.match.name;
+          } else if (fc.ambiguous.length > 1) {
+            draft.customerId = null;
+            ready = false;
+            fc.ambiguous.forEach(c => pushUnique(quickReplies, c.name));
+            if (!followUp) followUp = `Có nhiều khách trùng tên "${draft.customerName}", bạn chọn mối nào?`;
+          } else {
+            draft.customerId = null;
+          }
+        }
+        draft.method = draft.method === 'tien_mat' ? 'tien_mat' : 'chuyen_khoan';
+        draft.amount = Math.max(0, Math.round(Number(draft.amount) || 0));
+        if (!draft.customerId) {
+          ready = false;
+          pushUnique(missing, 'Tên khách hàng');
+          if (!followUp) followUp = 'Khách hàng nào vừa chuyển khoản / trả tiền?';
+        } else {
+          const cDebt = getCustomerDebtStats(draft.customerId).totalDebt;
+          if (cDebt <= 0) {
+            ready = false;
+            warnings.push(`${draft.customerName || 'Khách này'} hiện đang có công nợ 0đ!`);
+          } else if (draft.amount > cDebt) {
+            ready = false;
+            warnings.push(`Số tiền thu (${fmtMoney(draft.amount)}) đang lớn hơn tổng nợ hiện tại (${fmtMoney(cDebt)})!`);
+          }
+        }
+        if (draft.amount <= 0) {
+          ready = false;
+          pushUnique(missing, 'Số tiền khách trả');
+          if (!followUp) followUp = 'Khách chuyển khoản / trả bao nhiêu tiền vậy bạn?';
+        }
+        if (draft.customerId && draft.amount > 0 && warnings.length === 0 && !followUp) ready = true;
+      } else if (intent === 'query') {
+        ready = false;
       } else {
         ready = false;
-        if (!followUp) followUp = 'Mình chưa rõ bạn muốn Cân thô, Nhập bì hay Lên đơn bán hàng — bạn đọc lại rõ hơn nhé!';
+        if (!followUp) followUp = 'Mình chưa rõ ý bạn — thử đọc lại cụ thể tên người, số ký hoặc số tiền nhé!';
       }
 
       return {
@@ -20511,10 +21000,13 @@
         readyToFill: ready,
         assistantSummary: String(rawResult?.assistantSummary || '').trim(),
         followUpQuestion: followUp,
+        queryAnswer,
         missingFields: missing,
         quickReplies: quickReplies.slice(0, 5),
         warnings,
-        draft
+        draft,
+        bundleCalc,
+        payPendingCalc
       };
     }
 
@@ -20525,6 +21017,7 @@
         return;
       }
 
+      const tStart = performance.now();
       aiSession.isProcessing = true;
       updateAiMicVisuals();
       const loadBox = document.getElementById('ai-loading-box');
@@ -20532,7 +21025,7 @@
       const errBox = document.getElementById('ai-error-box');
       if (errBox) errBox.classList.add('hidden');
       if (loadBox) loadBox.classList.remove('hidden');
-      if (loadTxt) loadTxt.textContent = audioBlob ? 'AI đang nghe giọng nói & đối chiếu sổ kho...' : 'AI đang phân tích nội dung bổ sung...';
+      if (loadTxt) loadTxt.textContent = audioBlob ? 'AI đang nghe siêu tốc & tính toán đối chiếu...' : 'AI đang xử lý bổ sung...';
 
       try {
         const audioBase64 = audioBlob ? await blobToBase64(audioBlob) : '';
@@ -20543,7 +21036,7 @@
           activeModule: state.activeModule,
           lockedIntent: aiSession.lockedIntent,
           currentDraft: aiSession.draft ? { intent: aiSession.intent, ...aiSession.draft } : null,
-          history: aiSession.history.slice(-6),
+          history: aiSession.history.slice(-4),
           context: buildAiWarehouseContext()
         };
 
@@ -20552,7 +21045,7 @@
 
         const resp = await withTimeout(
           fetch(`${workerUrl}/parse`, { method: 'POST', headers, body: JSON.stringify(payload) }),
-          28000,
+          25000,
           'aiParse'
         );
         const data = await resp.json().catch(() => null);
@@ -20563,20 +21056,25 @@
         const norm = validateAndNormalizeAiResult(data.result);
         aiSession.intent = norm.intent;
         aiSession.draft = norm.draft;
+        aiSession.bundleCalc = norm.bundleCalc;
+        aiSession.payPendingCalc = norm.payPendingCalc;
         aiSession.transcript = norm.transcript || text || '';
         aiSession.assistantSummary = norm.assistantSummary;
         aiSession.followUpQuestion = norm.followUpQuestion;
+        aiSession.queryAnswer = norm.queryAnswer;
         aiSession.missingFields = norm.missingFields;
         aiSession.quickReplies = norm.quickReplies;
         aiSession.readyToFill = norm.readyToFill;
         aiSession.warnings = norm.warnings;
         aiSession.modelUsed = data.model || '';
+        aiSession.serverRegion = data.region || '';
+        aiSession.latencyMs = Math.round(performance.now() - tStart);
 
         if (aiSession.transcript) {
           aiSession.history.push({ role: 'user', text: aiSession.transcript });
         }
-        if (norm.followUpQuestion || norm.assistantSummary) {
-          aiSession.history.push({ role: 'assistant', text: norm.followUpQuestion || norm.assistantSummary });
+        if (norm.followUpQuestion || norm.queryAnswer || norm.assistantSummary) {
+          aiSession.history.push({ role: 'assistant', text: norm.followUpQuestion || norm.queryAnswer || norm.assistantSummary });
         }
 
         renderAiResultPanel();
@@ -20584,7 +21082,7 @@
         console.error('AI parse error:', err);
         if (errBox) {
           errBox.textContent = err?.code === 'app/timeout'
-            ? 'Kết nối AI bị chậm quá 28 giây — hãy kiểm tra sóng 4G/Wi-Fi rồi thử nói lại!'
+            ? 'Kết nối AI bị chậm quá 25 giây — hãy kiểm tra sóng 4G/Wi-Fi rồi thử nói lại!'
             : (err?.message || 'Có lỗi khi gọi cầu nối AI, vui lòng thử lại!');
           errBox.classList.remove('hidden');
         }
@@ -20595,32 +21093,77 @@
       }
     }
 
+    function buildAiQuickDeductChipsHtml(curMode) {
+      const chips = [
+        { k: 'odd_100k', lbl: 'Chẵn trăm' },
+        { k: 'odd_50k', lbl: 'Chẵn 50k' },
+        { k: 'full_debt', lbl: 'Trừ hết nợ' },
+        { k: 'none', lbl: 'Trả đủ (0đ trừ)' }
+      ];
+      return `
+        <div class="flex flex-wrap items-center gap-1 pt-1">
+          <span class="text-[10px] font-bold text-slate-500 mr-0.5">Đổi nhanh:</span>
+          ${chips.map(ch => `
+            <button type="button" onclick="applyAiQuickDeductMode('${ch.k}')" class="px-2 py-1 rounded-lg text-[10.5px] font-extrabold border transition ${
+              curMode === ch.k
+                ? 'bg-lotus-600 text-white border-lotus-600'
+                : 'bg-white hover:bg-emerald-50 text-slate-700 border-slate-200'
+            }">${ch.lbl}</button>`).join('')}
+        </div>`;
+    }
+
     function renderAiResultPanel() {
       const panel = document.getElementById('ai-result-panel');
       const applyBtn = document.getElementById('btn-ai-apply');
       const applyLbl = document.getElementById('btn-ai-apply-label');
+      const editBtn = document.getElementById('btn-ai-edit-form');
       if (!panel) return;
 
-      if (!aiSession.draft && !aiSession.transcript && !aiSession.followUpQuestion) {
+      if (!aiSession.draft && !aiSession.transcript && !aiSession.followUpQuestion && !aiSession.queryAnswer) {
         panel.classList.add('hidden');
         panel.innerHTML = '';
         if (applyBtn) applyBtn.disabled = true;
         if (applyLbl) applyLbl.textContent = 'Điền vào phiếu';
+        if (editBtn) editBtn.classList.add('hidden');
         return;
       }
 
       panel.classList.remove('hidden');
       const d = aiSession.draft || {};
+      const bc = aiSession.bundleCalc;
+      const ppc = aiSession.payPendingCalc;
+      const isBundleDirectSave = (
+        (aiSession.intent === 'harvest_complete' && aiSession.readyToFill && bc && bc.errors.length === 0) ||
+        (aiSession.intent === 'tare' && d.payNow && aiSession.readyToFill && bc && bc.errors.length === 0) ||
+        (aiSession.intent === 'pay_pending' && aiSession.readyToFill && ppc && ppc.errors.length === 0 && ppc.slips.length > 0)
+      );
+
       const intentLabels = {
         weighing: { label: 'Bước 1: Cân Thô Mới', cls: 'bg-emerald-100 text-emerald-800', btn: 'Điền vào Phiếu Cân Thô' },
-        tare: { label: 'Bước 2: Nhập Bì Chốt Ký', cls: 'bg-amber-100 text-amber-800', btn: 'Điền vào Phiếu Nhập Bì' },
+        tare: { label: d.payNow ? 'Gộp Bì + Tính Tiền Ngay' : 'Bước 2: Nhập Bì Chốt Ký', cls: 'bg-amber-100 text-amber-800', btn: d.payNow ? 'Xác nhận Chốt & Trả Tiền' : 'Điền vào Phiếu Nhập Bì' },
+        harvest_complete: { label: d.payNow ? 'Trọn Gói 3 Bước (Cân + Bì + Trả Tiền)' : 'Gộp 2 Bước (Cân + Bì → Chờ Trả)', cls: 'bg-lotus-100 text-lotus-900', btn: d.payNow ? 'Lưu Trọn Gói & Trả Tiền' : 'Lưu Chốt Bì (Chờ Trả)' },
+        pay_pending: { label: `Bước 3: Trả Tiền (${ppc?.slips?.length || 0} phiếu chờ)`, cls: 'bg-sky-100 text-sky-900', btn: 'Xác Nhận Đã Trả Tiền' },
         sales_order: { label: 'Đơn Bán Hàng Mới', cls: 'bg-sky-100 text-sky-800', btn: 'Điền vào Đơn Bán Hàng' },
+        worker_debt_tx: { label: 'Sổ Nợ / Tiền Lẻ Thợ', cls: 'bg-rose-100 text-rose-800', btn: 'Mở Phiếu Sổ Nợ' },
+        customer_payment: { label: 'Thu Tiền Khách Hàng', cls: 'bg-emerald-100 text-emerald-800', btn: 'Mở Phiếu Thu Tiền' },
+        query: { label: 'Tra Cứu Nhanh Kho', cls: 'bg-indigo-100 text-indigo-800', btn: 'Đóng' },
         unknown: { label: 'Chưa rõ nghiệp vụ', cls: 'bg-slate-200 text-slate-700', btn: 'Điền vào phiếu' }
       };
       const meta = intentLabels[aiSession.intent] || intentLabels.unknown;
+      const speedParts = [];
+      if (aiSession.serverRegion) speedParts.push(aiSession.serverRegion);
+      if (aiSession.latencyMs > 0) speedParts.push(`⚡ ${(aiSession.latencyMs / 1000).toFixed(1)}s`);
+      const speedBadge = speedParts.length > 0
+        ? `<span class="px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-600 text-[10px] font-bold shrink-0">${escapeHtml(speedParts.join(' • '))}</span>`
+        : '';
 
       let previewRowsHtml = '';
-      if (aiSession.intent === 'weighing') {
+      if (aiSession.intent === 'query') {
+        previewRowsHtml = `
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-xs sm:text-sm font-bold leading-relaxed whitespace-pre-line">
+            ${escapeHtml(aiSession.queryAnswer || aiSession.assistantSummary || 'Không tìm thấy số liệu phù hợp.')}
+          </div>`;
+      } else if (aiSession.intent === 'weighing') {
         const pond = state.ponds.find(p => p.id === d.pondId);
         const fuelPer = d.fuelPerPerson !== null && d.fuelPerPerson !== undefined
           ? Math.max(0, Math.round(Number(d.fuelPerPerson) || 0))
@@ -20639,24 +21182,80 @@
             ${giInfo.total > 0 ? `<div class="col-span-2"><span class="text-slate-500">Sen giống (thô):</span> <b class="text-teal-700">${escapeHtml(d.senGiongGrossExpr)} = ${fmtKg(giInfo.total)} kg</b> <span class="text-slate-400">(${fmtMoney(d.senGiongPrice ?? state.settings.senGiongPrice)}/kg)</span></div>` : ''}
             ${d.note ? `<div class="col-span-2 text-slate-600 italic">Ghi chú: ${escapeHtml(d.note)}</div>` : ''}
           </div>`;
-      } else if (aiSession.intent === 'tare') {
-        const slip = d.slipId ? state.weighings.find(s => s.id === d.slipId) : null;
-        if (slip) {
-          const cuT = parseWeightDetails(d.cuSenTareExpr || '').total;
-          const giT = parseWeightDetails(d.senGiongTareExpr || '').total;
-          const cuNet = calcNetKg(slip.cuSenGross, cuT);
-          const giNet = calcNetKg(slip.senGiongGross, giT);
-          const estPay = calcLineMoney(cuNet, slip.cuSenPrice) + calcLineMoney(giNet, slip.senGiongPrice) + (slip.fuelTotal || 0);
-          previewRowsHtml = `
-            <div class="space-y-1.5 text-xs">
-              <div><span class="text-slate-500">Phiếu khớp:</span> <b class="text-slate-900">${escapeHtml(getSlipWorkerNames(slip).join(' + '))}</b> • <b class="text-lotus-700">${escapeHtml(getPondDisplayName(slip))}</b> (${fmtDateVN(slip.date)})</div>
-              ${slip.cuSenGross > 0 ? `<div><span class="text-slate-500">Củ sen:</span> Thô ${fmtKg(slip.cuSenGross)} − Bì <b class="text-amber-700">${escapeHtml(d.cuSenTareExpr || '0')} (${fmtKg(cuT)} kg)</b> = <b class="text-emerald-700">${fmtKg(cuNet)} kg</b></div>` : ''}
-              ${slip.senGiongGross > 0 ? `<div><span class="text-slate-500">Sen giống:</span> Thô ${fmtKg(slip.senGiongGross)} − Bì <b class="text-amber-700">${escapeHtml(d.senGiongTareExpr || '0')} (${fmtKg(giT)} kg)</b> = <b class="text-teal-700">${fmtKg(giNet)} kg</b></div>` : ''}
-              <div class="pt-1 border-t border-slate-200 font-extrabold text-slate-900">Tổng công dự kiến: <span class="text-lotus-700">${fmtMoney(estPay)}</span></div>
+      } else if ((aiSession.intent === 'harvest_complete' || aiSession.intent === 'tare') && bc) {
+        const adjRowsHtml = bc.payNow
+          ? bc.workerPreviewList.map(wp => {
+              const parts = [];
+              if (wp.debtPart > 0) parts.push(`<span class="text-amber-700 font-extrabold">Trừ nợ -${fmtMoney(wp.debtPart)}</span>`);
+              if (wp.holdPart > 0) parts.push(`<span class="text-indigo-700 font-extrabold">Giữ tiền lẻ -${fmtMoney(wp.holdPart)}</span>`);
+              if (wp.payoutPart > 0) parts.push(`<span class="text-sky-700 font-extrabold">Trả kèm lẻ cũ +${fmtMoney(wp.payoutPart)}</span>`);
+              const actTxt = parts.length > 0 ? parts.join(' • ') : '<span class="text-slate-500">Không trừ nợ/giữ lẻ</span>';
+              return `
+                <div class="p-2 rounded-xl bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-1 text-[11.5px]">
+                  <div><b>${escapeHtml(wp.wName)}</b>: ${actTxt}</div>
+                  <div class="text-slate-500">${formatWorkerBalanceShort(wp.curDebt)} → <b class="${wp.nextDebt > 0 ? 'text-rose-700' : (wp.nextDebt < 0 ? 'text-indigo-700' : 'text-emerald-700')}">${formatWorkerBalanceShort(wp.nextDebt)}</b></div>
+                </div>`;
+            }).join('')
+          : '';
+
+        previewRowsHtml = `
+          <div class="space-y-2 text-xs">
+            <div class="grid grid-cols-2 gap-x-3 gap-y-1">
+              <div class="col-span-2"><span class="text-slate-500">Người đào:</span> <b class="${bc.workerNames.length ? 'text-slate-900' : 'text-rose-600'}">${bc.workerNames.length ? escapeHtml(bc.workerNames.join(' + ')) : 'Chưa rõ'}</b></div>
+              <div><span class="text-slate-500">Hầm sen:</span> <b class="${bc.pondName ? 'text-lotus-700' : 'text-rose-600'}">${bc.pondName ? escapeHtml(bc.pondName) : 'Chưa rõ'}</b></div>
+              <div><span class="text-slate-500">Ngày:</span> <b>${fmtDateVN(bc.date)}</b></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1">
+              ${bc.cuGross > 0 ? `<div class="flex justify-between gap-2"><span>Củ sen: Thô ${fmtKg(bc.cuGross)} − Bì ${fmtKg(bc.cuTare)} = <b class="text-emerald-700">${fmtKg(bc.cuNet)} kg</b> × ${fmtMoney(bc.cuPrice)}</span><b class="shrink-0">${fmtMoney(bc.cuMoney)}</b></div>` : ''}
+              ${bc.giongGross > 0 ? `<div class="flex justify-between gap-2"><span>Sen giống: Thô ${fmtKg(bc.giongGross)} − Bì ${fmtKg(bc.giongTare)} = <b class="text-teal-700">${fmtKg(bc.giongNet)} kg</b> × ${fmtMoney(bc.giongPrice)}</span><b class="shrink-0">${fmtMoney(bc.giongMoney)}</b></div>` : ''}
+              <div class="flex justify-between gap-2 text-amber-800"><span>Tiền xăng (${bc.workerIds.length || 1} người × ${fmtMoney(bc.fuelPerPerson)})</span><b>+ ${fmtMoney(bc.fuelTotal)}</b></div>
+              <div class="flex justify-between gap-2 pt-1 border-t border-slate-200 font-extrabold text-slate-900"><span>Tổng tiền công:</span><span>${fmtMoney(bc.totalPay)}</span></div>
+            </div>
+            ${bc.payNow ? `
+              ${adjRowsHtml}
+              <div class="p-2.5 rounded-xl bg-emerald-900 text-white flex items-center justify-between">
+                <span class="text-[11px] font-extrabold uppercase text-emerald-200">TIỀN MẶT THỰC CHI:</span>
+                <span class="text-lg font-black">${fmtMoney(bc.finalCashPaid)}</span>
+              </div>
+              ${buildAiQuickDeductChipsHtml(d.deductMode || 'none')}` : `
+              <div class="text-[11px] font-bold text-sky-800 bg-sky-50 border border-sky-200 rounded-xl px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-1.5">
+                <span>Phiếu sẽ lưu sang mục <b>2. Chờ trả tiền</b>.</span>
+                <button type="button" onclick="applyAiQuickDeductMode('none')" class="px-2 py-0.5 rounded-lg bg-lotus-600 hover:bg-lotus-700 text-white text-[10.5px] font-extrabold">Tính tiền luôn</button>
+              </div>`}
+            ${bc.note ? `<div class="text-slate-600 italic">Ghi chú: ${escapeHtml(bc.note)}</div>` : ''}
+          </div>`;
+      } else if (aiSession.intent === 'pay_pending' && ppc) {
+        const slipLines = ppc.slips.map(s => `
+          <div class="flex justify-between gap-2">
+            <span>• ${fmtShortDate(s.date)} • <b>${escapeHtml(getPondDisplayName(s))}</b> (${fmtKg((Number(s.cuSenNet) || 0) + (Number(s.senGiongNet) || 0))} kg)</span>
+            <b class="shrink-0">${fmtMoney(s.totalPay)}</b>
+          </div>`).join('');
+        const adjRowsHtml = ppc.workerPreviewList.map(wp => {
+          const parts = [];
+          if (wp.debtPart > 0) parts.push(`<span class="text-amber-700 font-extrabold">Trừ nợ -${fmtMoney(wp.debtPart)}</span>`);
+          if (wp.holdPart > 0) parts.push(`<span class="text-indigo-700 font-extrabold">Giữ lẻ -${fmtMoney(wp.holdPart)}</span>`);
+          if (wp.payoutPart > 0) parts.push(`<span class="text-sky-700 font-extrabold">Trả kèm lẻ cũ +${fmtMoney(wp.payoutPart)}</span>`);
+          const actTxt = parts.length > 0 ? parts.join(' • ') : '<span class="text-slate-500">Không trừ nợ/giữ lẻ</span>';
+          return `
+            <div class="p-2 rounded-xl bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-1 text-[11.5px]">
+              <div><b>${escapeHtml(wp.wName)}</b>: ${actTxt}</div>
+              <div class="text-slate-500">${formatWorkerBalanceShort(wp.curDebt)} → <b class="${wp.nextDebt > 0 ? 'text-rose-700' : (wp.nextDebt < 0 ? 'text-indigo-700' : 'text-emerald-700')}">${formatWorkerBalanceShort(wp.nextDebt)}</b></div>
             </div>`;
-        } else {
-          previewRowsHtml = `<p class="text-xs font-bold text-rose-600">Chưa xác định được phiếu chờ cân bì cụ thể.</p>`;
-        }
+        }).join('');
+        previewRowsHtml = `
+          <div class="space-y-2 text-xs">
+            <div><span class="text-slate-500">Người đào:</span> <b class="text-slate-900">${escapeHtml(ppc.workerNames.join(' + '))}</b></div>
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1">
+              ${slipLines}
+              <div class="flex justify-between gap-2 pt-1 border-t border-slate-200 font-extrabold text-slate-900"><span>Tổng công (${ppc.slips.length} phiếu):</span><span>${fmtMoney(ppc.totalPay)}</span></div>
+            </div>
+            ${adjRowsHtml}
+            <div class="p-2.5 rounded-xl bg-emerald-900 text-white flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase text-emerald-200">TIỀN MẶT THỰC CHI:</span>
+              <span class="text-lg font-black">${fmtMoney(ppc.finalCashPaid)}</span>
+            </div>
+            ${buildAiQuickDeductChipsHtml(d.deductMode || 'none')}
+          </div>`;
       } else if (aiSession.intent === 'sales_order') {
         const cust = state.customers.find(c => c.id === d.customerId);
         const items = Array.isArray(d.items) ? d.items : [];
@@ -20687,6 +21286,26 @@
             </div>
             ${d.note ? `<div class="text-slate-600 italic">Ghi chú: ${escapeHtml(d.note)}</div>` : ''}
           </div>`;
+      } else if (aiSession.intent === 'worker_debt_tx') {
+        const w = state.workers.find(x => x.id === d.workerId);
+        const txLabels = { muon: 'Mượn / Ứng tiền', tra_rieng: 'Trả nợ riêng', chi_tien_le: 'Chi trả tiền lẻ', giu_tien_le_cu: 'Nhập tiền lẻ cũ' };
+        previewRowsHtml = `
+          <div class="space-y-1.5 text-xs">
+            <div class="flex justify-between"><span>Thợ đào: <b class="${w ? 'text-slate-900' : 'text-rose-600'}">${w ? escapeHtml(w.name) : 'Chưa rõ'}</b></span><span>Ngày: <b>${fmtDateVN(d.date)}</b></span></div>
+            <div class="flex justify-between"><span>Loại: <b class="text-rose-700">${txLabels[d.txType] || d.txType}</b></span><span>Số tiền: <b class="text-base text-slate-900">${fmtMoney(d.amount)}</b></span></div>
+            ${w ? `<div class="text-[11px] text-slate-500">Số dư hiện tại: <b>${formatWorkerBalanceShort(w.debt)}</b></div>` : ''}
+            ${d.note ? `<div class="text-slate-600 italic">Ghi chú: ${escapeHtml(d.note)}</div>` : ''}
+          </div>`;
+      } else if (aiSession.intent === 'customer_payment') {
+        const c = state.customers.find(x => x.id === d.customerId);
+        const cDebt = c ? getCustomerDebtStats(c.id).totalDebt : 0;
+        previewRowsHtml = `
+          <div class="space-y-1.5 text-xs">
+            <div class="flex justify-between"><span>Mối mua: <b class="${c ? 'text-slate-900' : 'text-rose-600'}">${c ? escapeHtml(c.name) : 'Chưa rõ'}</b></span><span>Ngày: <b>${fmtDateVN(d.date)}</b></span></div>
+            <div class="flex justify-between"><span>Hình thức: <b>${d.method === 'tien_mat' ? 'Tiền mặt' : 'Chuyển khoản'}</b></span><span>Số tiền: <b class="text-base text-emerald-700">${fmtMoney(d.amount)}</b></span></div>
+            ${c ? `<div class="text-[11px] text-slate-500">Tổng nợ hiện tại: <b>${fmtMoney(cDebt)}</b> → Còn sau thu: <b class="text-rose-700">${fmtMoney(Math.max(0, cDebt - (d.amount || 0)))}</b></div>` : ''}
+            ${d.note ? `<div class="text-slate-600 italic">Ghi chú: ${escapeHtml(d.note)}</div>` : ''}
+          </div>`;
       }
 
       const quickChipsHtml = aiSession.quickReplies.length > 0
@@ -20700,9 +21319,12 @@
 
       panel.innerHTML = `
         ${aiSession.transcript ? `
-          <div class="p-3 rounded-2xl bg-violet-50 border border-violet-200 text-xs text-violet-950">
-            <span class="font-extrabold text-violet-700 uppercase text-[10px] block mb-0.5">Bạn vừa nói:</span>
-            <p class="font-semibold leading-relaxed">"${escapeHtml(aiSession.transcript)}"</p>
+          <div class="p-3 rounded-2xl bg-violet-50 border border-violet-200 text-xs text-violet-950 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <span class="font-extrabold text-violet-700 uppercase text-[10px] block mb-0.5">Bạn vừa nói:</span>
+              <p class="font-semibold leading-relaxed">"${escapeHtml(aiSession.transcript)}"</p>
+            </div>
+            ${speedBadge}
           </div>` : ''}
 
         ${aiSession.warnings.length > 0 ? `
@@ -20726,25 +21348,32 @@
           <div class="p-3.5 rounded-2xl bg-slate-50 border ${aiSession.readyToFill ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-slate-200'} space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
               <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold ${meta.cls}">${meta.label}</span>
-              <span class="text-[11px] font-extrabold ${aiSession.readyToFill ? 'text-emerald-700' : 'text-amber-700'}">
-                ${aiSession.readyToFill ? '✓ Đủ thông tin — Sẵn sàng điền vào phiếu' : `Còn thiếu: ${escapeHtml(aiSession.missingFields.join(', ') || 'thông tin')}`}
-              </span>
+              ${aiSession.intent !== 'query' ? `<span class="text-[11px] font-extrabold ${aiSession.readyToFill ? 'text-emerald-700' : 'text-amber-700'}">
+                ${aiSession.readyToFill ? '✓ Đủ thông tin — Kiểm tra rồi xác nhận' : `Còn thiếu: ${escapeHtml(aiSession.missingFields.join(', ') || 'thông tin')}`}
+              </span>` : ''}
             </div>
             ${previewRowsHtml}
           </div>` : ''}
       `;
 
-      const canApply = aiSession.intent !== 'unknown' && aiSession.warnings.length === 0 && (
+      const canApply = aiSession.intent !== 'unknown' && aiSession.intent !== 'query' && aiSession.warnings.length === 0 && (
         aiSession.intent !== 'tare' || Boolean(d.slipId)
+      ) && (
+        aiSession.intent !== 'pay_pending' || Boolean((d.slipIds || []).length > 0)
       );
       if (applyBtn) {
         applyBtn.disabled = !canApply;
-        applyBtn.className = aiSession.readyToFill
-          ? 'px-5 py-2.5 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center gap-1.5 transition'
-          : 'px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-45 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center gap-1.5 transition';
+        applyBtn.className = (aiSession.readyToFill && canApply)
+          ? 'px-4 sm:px-5 py-2.5 rounded-xl bg-lotus-600 hover:bg-lotus-700 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center gap-1.5 transition'
+          : 'px-4 sm:px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-45 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center gap-1.5 transition';
       }
       if (applyLbl) {
-        applyLbl.textContent = aiSession.readyToFill ? meta.btn : 'Mở phiếu để bổ sung tay';
+        applyLbl.textContent = aiSession.intent === 'query'
+          ? 'Đã trả lời'
+          : (aiSession.readyToFill ? meta.btn : 'Mở phiếu bổ sung tay');
+      }
+      if (editBtn) {
+        editBtn.classList.toggle('hidden', !isBundleDirectSave);
       }
       refreshIcons();
     }
@@ -20759,14 +21388,287 @@
       }
     }
 
-    window.applyAiDraftToForm = function() {
+    // Lưu trọn gói nguyên tử (Bước 1+2, Bước 1+2+3, hoặc Bước 2+3) — dùng chung 100% chuẩn dữ liệu với confirmPayment()
+    async function saveAiHarvestBundleNow() {
+      const d = aiSession.draft;
+      if (!d) return;
+
+      await withActionLock('ai_save_bundle', 'btn-ai-apply', async () => {
+        const existingSlip = aiSession.intent === 'tare'
+          ? state.weighings.find(s => s.id === d.slipId)
+          : null;
+        if (aiSession.intent === 'tare' && (!existingSlip || existingSlip.status === 'da_tra')) {
+          showToast('Phiếu này đã được trả tiền hoặc bị xóa trên thiết bị khác!', 'error');
+          closeModal('modal-ai-assistant');
+          return;
+        }
+
+        const calc = computeAiHarvestBundle(d, existingSlip);
+        if (calc.errors.length > 0 || calc.workerIds.length === 0 || !calc.pondId || (calc.cuGross <= 0 && calc.giongGross <= 0)) {
+          showToast(calc.errors[0] || 'Thiếu thông tin bắt buộc để lưu trọn gói!', 'error');
+          return;
+        }
+
+        const now = Date.now();
+        const paidDate = calc.payNow ? getDateStr(0) : '';
+        const targetStatus = calc.payNow ? 'da_tra' : 'cho_tra_tien';
+        let slipId = existingSlip ? existingSlip.id : null;
+        const slipDocData = existingSlip
+          ? {
+              cuSenTareExpr: calc.cuTareExpr,
+              cuSenTare: calc.cuTare,
+              cuSenNet: calc.cuNet,
+              senGiongTareExpr: calc.giongTareExpr,
+              senGiongTare: calc.giongTare,
+              senGiongNet: calc.giongNet,
+              senTotal: calc.senTotal,
+              totalPay: calc.totalPay,
+              status: targetStatus,
+              paidDate,
+              deductions: calc.payNow ? calc.slipDeductions : [],
+              totalDeducted: calc.payNow ? calc.totalDebtSum : 0,
+              totalChangeHeld: calc.payNow ? calc.totalHoldSum : 0,
+              totalChangePaid: calc.payNow ? calc.totalPayoutSum : 0,
+              finalCashPaid: calc.payNow ? calc.finalCashPaid : 0
+            }
+          : {
+              date: calc.date,
+              pondId: calc.pondId,
+              pondName: calc.pondName,
+              digMode: calc.digMode,
+              workerIds: calc.workerIds,
+              workerNames: calc.workerNames,
+              fuelPerPerson: calc.fuelPerPerson,
+              fuelTotal: calc.fuelTotal,
+              cuSenGrossExpr: calc.cuGrossExpr,
+              cuSenGross: calc.cuGross,
+              cuSenTareExpr: calc.cuTareExpr,
+              cuSenTare: calc.cuTare,
+              cuSenNet: calc.cuNet,
+              cuSenPrice: calc.cuPrice,
+              senGiongGrossExpr: calc.giongGrossExpr,
+              senGiongGross: calc.giongGross,
+              senGiongTareExpr: calc.giongTareExpr,
+              senGiongTare: calc.giongTare,
+              senGiongNet: calc.giongNet,
+              senGiongPrice: calc.giongPrice,
+              senTotal: calc.senTotal,
+              totalPay: calc.totalPay,
+              status: targetStatus,
+              deductions: calc.payNow ? calc.slipDeductions : [],
+              totalDeducted: calc.payNow ? calc.totalDebtSum : 0,
+              totalChangeHeld: calc.payNow ? calc.totalHoldSum : 0,
+              totalChangePaid: calc.payNow ? calc.totalPayoutSum : 0,
+              finalCashPaid: calc.payNow ? calc.finalCashPaid : 0,
+              paidDate,
+              note: calc.note,
+              createdAt: now
+            };
+
+        const buildDebtLogsForSlip = (targetSlipId) => {
+          if (!calc.payNow) return [];
+          let seq = 0;
+          const logs = [];
+          for (const ded of calc.slipDeductions) {
+            if (ded.kind === 'debt') {
+              logs.push({
+                workerId: ded.workerId,
+                workerName: ded.workerName,
+                date: paidDate,
+                type: 'tra_no_tu_phieu',
+                amount: ded.amount,
+                slipId: targetSlipId,
+                note: `Trừ tiền lẻ vào nợ cũ — phiếu ngày ${fmtDateVN(calc.date)} (${calc.pondName})`,
+                createdAt: now + (seq++)
+              });
+            } else if (ded.kind === 'hold') {
+              logs.push({
+                workerId: ded.workerId,
+                workerName: ded.workerName,
+                date: paidDate,
+                type: 'giu_tien_le',
+                amount: ded.amount,
+                slipId: targetSlipId,
+                note: `Giữ tiền lẻ (kho giữ hộ) — phiếu ngày ${fmtDateVN(calc.date)} (${calc.pondName})`,
+                createdAt: now + (seq++)
+              });
+            } else if (ded.kind === 'payout') {
+              logs.push({
+                workerId: ded.workerId,
+                workerName: ded.workerName,
+                date: paidDate,
+                type: 'tra_tien_le_tu_phieu',
+                amount: ded.amount,
+                slipId: targetSlipId,
+                note: `Trả kèm tiền lẻ cũ cùng phiếu ngày ${fmtDateVN(calc.date)} (${calc.pondName})`,
+                createdAt: now + (seq++)
+              });
+            }
+          }
+          return logs;
+        };
+
+        const targetWorkerDebt = {};
+        for (const [wid, delta] of Object.entries(calc.workerDebtDelta)) {
+          if (delta === 0) continue;
+          const w = state.workers.find(x => x.id === wid);
+          if (w) targetWorkerDebt[wid] = Math.round(Number(w.debt) || 0) + delta;
+        }
+
+        if (useLocalFallback) {
+          if (existingSlip) {
+            Object.assign(existingSlip, slipDocData);
+            slipId = existingSlip.id;
+          } else {
+            slipId = 'loc_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+            state.weighings.push({ id: slipId, ...slipDocData });
+          }
+          for (const [wid, nextDebt] of Object.entries(targetWorkerDebt)) {
+            const w = state.workers.find(x => x.id === wid);
+            if (w) w.debt = nextDebt;
+          }
+          for (const log of buildDebtLogsForSlip(slipId)) {
+            const lid = 'loc_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+            state.debtLogs.push({ id: lid, ...log });
+          }
+          markCollectionDirty('weighings');
+          markCollectionDirty('workers');
+          markCollectionDirty('debtLogs');
+          saveLocalStore();
+          refreshAllUI();
+        } else {
+          if (!isCloudReady()) {
+            showToast('Đang kết nối đám mây, vui lòng thử lại sau giây lát!', 'error');
+            return;
+          }
+          const ops = [];
+          let slipRef = null;
+          if (existingSlip) {
+            slipId = existingSlip.id;
+            slipRef = docRef('weighings', slipId);
+            ops.push({ type: 'update', ref: slipRef, data: slipDocData });
+          } else {
+            slipRef = doc(colRef('weighings'));
+            slipId = slipRef.id;
+            ops.push({ type: 'set', ref: slipRef, data: slipDocData });
+          }
+          for (const [wid, delta] of Object.entries(calc.workerDebtDelta)) {
+            if (delta !== 0 && targetWorkerDebt[wid] !== undefined) {
+              ops.push({ type: 'update', ref: docRef('workers', wid), data: { debt: increment(delta) } });
+            }
+          }
+          const createdLogs = [];
+          for (const log of buildDebtLogsForSlip(slipId)) {
+            const logRef = doc(colRef('debtLogs'));
+            ops.push({ type: 'set', ref: logRef, data: log });
+            createdLogs.push({ id: logRef.id, ...log });
+          }
+          await runChunkedBatch(ops);
+
+          if (existingSlip) {
+            const liveS = state.weighings.find(x => x.id === slipId);
+            if (liveS) Object.assign(liveS, slipDocData);
+          } else if (!state.weighings.some(x => x.id === slipId)) {
+            state.weighings.push({ id: slipId, ...slipDocData });
+          }
+          for (const [wid, nextDebt] of Object.entries(targetWorkerDebt)) {
+            const wNow = state.workers.find(x => x.id === wid);
+            if (wNow) wNow.debt = nextDebt;
+          }
+          for (const cl of createdLogs) {
+            if (!state.debtLogs.some(x => x.id === cl.id)) state.debtLogs.push(cl);
+          }
+          markCollectionDirty('weighings');
+          markCollectionDirty('workers');
+          markCollectionDirty('debtLogs');
+          refreshAllUI();
+        }
+
+        closeModal('modal-ai-assistant');
+        if (state.activeModule !== 'harvest' || state.activeTab !== 'operations') {
+          switchModule('harvest', false);
+        }
+        setOpStage(targetStatus, calc.payNow ? paidDate : calc.date);
+        showToast(calc.payNow
+          ? `Đã lưu trọn gói & trả tiền (${fmtMoney(calc.finalCashPaid)} thực chi) cho ${calc.workerNames.join(' + ')}!`
+          : `Đã lưu cân & chốt bì (${fmtMoney(calc.totalPay)}) sang Chờ trả tiền!`);
+      });
+    }
+
+    // Lưu thanh toán cho 1 hoặc nhiều phiếu đang Chờ trả tiền (dùng chung quy trình FIFO với confirmPayment)
+    async function saveAiPayPendingNow() {
+      const d = aiSession.draft;
+      if (!d || !Array.isArray(d.slipIds) || d.slipIds.length === 0) return;
+
+      const liveSlips = d.slipIds
+        .map(id => state.weighings.find(x => x.id === id && x.status === 'cho_tra_tien'))
+        .filter(Boolean);
+      if (liveSlips.length !== d.slipIds.length) {
+        showToast('Có phiếu đã được trả tiền hoặc thay đổi trên thiết bị khác!', 'error');
+        closeModal('modal-ai-assistant');
+        return;
+      }
+
+      const calc = computeAiPayPendingBundle(d, liveSlips);
+      if (calc.errors.length > 0) {
+        showToast(calc.errors[0], 'error');
+        return;
+      }
+
+      // Đổ chính xác state.paySlips & state.payDeductions rồi gọi thẳng confirmPayment() để tái sử dụng 100% logic FIFO nguyên tử!
+      closeModal('modal-ai-assistant');
+      openPayModalDirect(liveSlips);
+      for (const wp of calc.workerPreviewList) {
+        const signed = wp.payoutPart > 0 ? -wp.payoutPart : (wp.debtPart + wp.holdPart);
+        if (signed !== 0) {
+          setPayDeduction(wp.wid, signed);
+        }
+      }
+      await confirmPayment();
+    }
+
+    window.openAiDraftInManualForm = function() {
+      applyAiDraftToForm(true);
+    };
+
+    window.applyAiDraftToForm = async function(forceManualForm = false) {
       const intent = aiSession.intent;
       const d = aiSession.draft;
-      if (!d || intent === 'unknown') return;
+      if (!d || intent === 'unknown' || intent === 'query') return;
+
+      if (!forceManualForm && aiSession.readyToFill && (intent === 'harvest_complete' || (intent === 'tare' && d.payNow))) {
+        await saveAiHarvestBundleNow();
+        return;
+      }
+      if (!forceManualForm && aiSession.readyToFill && intent === 'pay_pending') {
+        await saveAiPayPendingNow();
+        return;
+      }
 
       closeModal('modal-ai-assistant');
 
-      if (intent === 'weighing') {
+      if (intent === 'pay_pending') {
+        const liveSlips = (d.slipIds || [])
+          .map(id => state.weighings.find(x => x.id === id && x.status === 'cho_tra_tien'))
+          .filter(Boolean);
+        if (liveSlips.length === 0) {
+          showToast('Không còn phiếu chờ trả nào khớp!', 'error');
+          return;
+        }
+        if (state.activeModule !== 'harvest' || state.activeTab !== 'operations') {
+          switchModule('harvest', false);
+        }
+        openPayModalDirect(liveSlips);
+        const calc = computeAiPayPendingBundle(d, liveSlips);
+        for (const wp of calc.workerPreviewList) {
+          const signed = wp.payoutPart > 0 ? -wp.payoutPart : (wp.debtPart + wp.holdPart);
+          if (signed !== 0) setPayDeduction(wp.wid, signed);
+        }
+        showToast('AI đã điền sẵn phiếu Tính Tiền — kiểm tra rồi bấm Xác Nhận!');
+        return;
+      }
+
+      if (intent === 'weighing' || intent === 'harvest_complete') {
         if (state.activeModule !== 'harvest' || state.activeTab !== 'operations') {
           switchModule('harvest', false);
         }
@@ -20917,10 +21819,41 @@
         renderSalesOrderItems();
         updateSalesOrderPreview();
         setTimeout(() => flashAiFilledIds(filled), 80);
-        const hintBtn = d.targetStatus === 'cho_thu'
-          ? ' (bấm "Chốt Lên Xe Giao" nếu đã chuẩn)'
-          : (d.targetStatus === 'dat_hang' ? ' (bấm "Lưu Đặt" nếu đã chuẩn)' : '');
-        showToast(`AI đã điền sẵn Đơn Bán Hàng — kiểm tra lại số rồi lưu${hintBtn}!`);
+        showToast('AI đã điền sẵn Đơn Bán Hàng — kiểm tra lại số rồi lưu nhé!');
+        return;
+      }
+
+      if (intent === 'worker_debt_tx') {
+        if (!d.workerId || !state.workers.some(w => w.id === d.workerId)) return;
+        if (state.activeModule !== 'harvest' || state.activeTab !== 'workers') {
+          switchModule('harvest', false);
+          switchTab('workers');
+        }
+        openDebtTxModal(d.workerId, d.txType || 'muon');
+        if (d.date) document.getElementById('dtx-date').value = d.date;
+        if (d.amount > 0) setMoneyInputVal('dtx-amount', d.amount);
+        if (d.note) document.getElementById('dtx-note').value = String(d.note).trim();
+        updateDebtTxPreview();
+        setTimeout(() => flashAiFilledIds(['dtx-date', 'dtx-amount', 'dtx-note']), 80);
+        showToast('AI đã điền sẵn phiếu Sổ Nợ — kiểm tra rồi bấm Xác Nhận!');
+        return;
+      }
+
+      if (intent === 'customer_payment') {
+        if (!d.customerId || !state.customers.some(c => c.id === d.customerId)) return;
+        if (state.activeModule !== 'sales' || state.activeTab !== 'sales_customers') {
+          switchModule('sales', false);
+          switchTab('sales_customers');
+        }
+        openCustPayModal(d.customerId, null, 'goi_dau');
+        if (document.getElementById('modal-cust-pay')?.classList.contains('hidden')) return;
+        if (d.date) document.getElementById('cp-date').value = d.date;
+        if (d.method === 'tien_mat' || d.method === 'chuyen_khoan') document.getElementById('cp-method').value = d.method;
+        if (d.amount > 0) setMoneyInputVal('cp-lump-amount', d.amount);
+        if (d.note) document.getElementById('cp-note').value = String(d.note).trim();
+        updateCustPayPreview();
+        setTimeout(() => flashAiFilledIds(['cp-date', 'cp-method', 'cp-lump-amount', 'cp-note']), 80);
+        showToast('AI đã điền sẵn phiếu Thu Tiền — kiểm tra phân bổ rồi bấm Xác Nhận!');
       }
     };
 
