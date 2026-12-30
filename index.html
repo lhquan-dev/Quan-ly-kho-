@@ -20316,6 +20316,12 @@
         </div>`;
     }
 
+    window.copyAiQueryAnswer = function() {
+      const txt = String(aiSession.queryAnswer || '').trim();
+      if (!txt) return;
+      copyTextToClipboard(txt, 'Đã sao chép đầy đủ kết quả tra cứu — dán gửi Zalo được ngay!');
+    };
+
     window.clearAiRecentSaved = function() {
       aiSession.recentSaved = [];
       renderAiRecentSavedStrip();
@@ -20453,9 +20459,11 @@
         }
         const list = Array.from(byPond.values()).sort((a, b) => b.kg - a.kg);
         if (list.length === 0) return { verified: true, answer: `Không có phiếu thu hoạch nào đã chốt bì trong ${win.label}.` };
+        const sumKg = roundKg(list.reduce((a, x) => a + x.kg, 0));
+        const sumPay = list.reduce((a, x) => a + x.pay, 0);
         return {
           verified: true,
-          answer: `Năng suất theo hầm sen (${win.label}):\n${list.slice(0, 8).map(x => `• ${x.name}: ${fmtKg(x.kg)} kg (${x.cnt} phiếu • ${fmtMoney(x.pay)})`).join('\n')}`
+          answer: `Năng suất theo hầm sen (${win.label} • ${list.length} hầm • Tổng ${fmtKg(sumKg)} kg • ${fmtMoney(sumPay)}):\n${list.map((x, i) => `${i + 1}. ${x.name}: ${fmtKg(x.kg)} kg (${x.cnt} phiếu • ${fmtMoney(x.pay)})`).join('\n')}`
         };
       }
 
@@ -20465,14 +20473,14 @@
         const sumPay = waitPay.reduce((a, s) => a + (Number(s.totalPay) || 0), 0);
         const lines = [];
         if (waitBi.length > 0) {
-          lines.push(`1. Chờ cân bì (${waitBi.length} phiếu): ` + waitBi.slice(0, 5).map(s => `${getSlipWorkerNames(s).join('+')} (${fmtKg((Number(s.cuSenGross) || 0) + (Number(s.senGiongGross) || 0))}kg thô)`).join(', '));
+          lines.push(`1. Chờ cân bì (${waitBi.length} phiếu):`);
+          waitBi.forEach((s, i) => lines.push(`  ${i + 1}. ${getSlipWorkerNames(s).join(' + ')} (${getPondDisplayName(s)}, ${fmtShortDate(s.date)}): ${fmtKg((Number(s.cuSenGross) || 0) + (Number(s.senGiongGross) || 0))} kg thô`));
         } else {
           lines.push('1. Chờ cân bì: 0 phiếu.');
         }
         if (waitPay.length > 0) {
           lines.push(`2. Chờ trả tiền (${waitPay.length} phiếu • Tổng ${fmtMoney(sumPay)}):`);
-          waitPay.slice(0, 8).forEach(s => lines.push(`• ${getSlipWorkerNames(s).join(' + ')} (${getPondDisplayName(s)}, ${fmtShortDate(s.date)}): ${fmtMoney(s.totalPay)}`));
-          if (waitPay.length > 8) lines.push(`... và ${waitPay.length - 8} phiếu khác.`);
+          waitPay.forEach((s, i) => lines.push(`  ${i + 1}. ${getSlipWorkerNames(s).join(' + ')} (${getPondDisplayName(s)}, ${fmtShortDate(s.date)}): ${fmtMoney(s.totalPay)}`));
         } else {
           lines.push('2. Chờ trả tiền: 0 phiếu (đã thanh toán hết).');
         }
@@ -20484,11 +20492,11 @@
         const holders = state.workers.filter(w => getWorkerChangeHeld(w) > 0).sort((a, b) => getWorkerChangeHeld(b) - getWorkerChangeHeld(a));
         const sumDebt = debtors.reduce((a, w) => a + getWorkerDebtAmount(w), 0);
         const sumHeld = holders.reduce((a, w) => a + getWorkerChangeHeld(w), 0);
-        const topD = debtors.slice(0, 7).map(w => `• ${w.name}: nợ ${fmtMoney(getWorkerDebtAmount(w))}`).join('\n');
-        const topH = holders.slice(0, 5).map(w => `• ${w.name}: kho giữ ${fmtMoney(getWorkerChangeHeld(w))}`).join('\n');
+        const listD = debtors.map((w, i) => `  ${i + 1}. ${w.name}: nợ ${fmtMoney(getWorkerDebtAmount(w))}`).join('\n');
+        const listH = holders.map((w, i) => `  ${i + 1}. ${w.name}: kho giữ ${fmtMoney(getWorkerChangeHeld(w))}`).join('\n');
         return {
           verified: true,
-          answer: `Tổng công nợ thợ đào hiện tại:\n• Thợ đang nợ kho: ${fmtMoney(sumDebt)} (${debtors.length} người)${topD ? '\n' + topD : ''}\n• Tiền lẻ kho đang giữ hộ: ${fmtMoney(sumHeld)} (${holders.length} người)${topH ? '\n' + topH : ''}`
+          answer: `Tổng công nợ thợ đào hiện tại:\n• Thợ đang nợ kho: ${fmtMoney(sumDebt)} (${debtors.length} người)${listD ? '\n' + listD : ''}\n\n• Tiền lẻ kho đang giữ hộ: ${fmtMoney(sumHeld)} (${holders.length} người)${listH ? '\n' + listH : ''}`
         };
       }
 
@@ -20551,7 +20559,7 @@
           verified: true,
           answer: list.length === 0
             ? 'Hiện không có khách hàng nào đang nợ tiền kho (0đ)!'
-            : `Tổng khách đang nợ kho: ${fmtMoney(sum)} (${list.length} mối):\n${list.slice(0, 8).map((x, i) => `${i + 1}. ${x.name}: ${fmtMoney(x.debt)}${x.cnt ? ` (${x.cnt} đơn)` : ''}`).join('\n')}${list.length > 8 ? `\n... và ${list.length - 8} mối khác.` : ''}`
+            : `Tổng khách đang nợ kho: ${fmtMoney(sum)} (${list.length} mối):\n${list.map((x, i) => `${i + 1}. ${x.name}: ${fmtMoney(x.debt)}${x.cnt ? ` (${x.cnt} đơn)` : ''}`).join('\n')}`
         };
       }
 
@@ -20582,9 +20590,11 @@
         }
         const list = Object.values(agg).filter(x => x.kg > 0).sort((a, b) => b.kg - a.kg);
         if (list.length === 0) return { verified: true, answer: `Chưa có đơn hàng nào đã lên xe trong ${win.label}.` };
+        const sumKg = roundKg(list.reduce((a, x) => a + x.kg, 0));
+        const sumRev = list.reduce((a, x) => a + x.rev, 0);
         return {
           verified: true,
-          answer: `Sản lượng bán theo mặt hàng (${win.label}):\n${list.slice(0, 8).map(x => `• ${x.name}: ${fmtKg(x.kg)} kg${x.bags ? ` (${x.bags} bọc)` : ''} • ${fmtMoney(x.rev)}`).join('\n')}`
+          answer: `Sản lượng bán theo mặt hàng (${win.label} • ${list.length} loại • Tổng ${fmtKg(sumKg)} kg • ${fmtMoney(sumRev)}):\n${list.map((x, i) => `${i + 1}. ${x.name}: ${fmtKg(x.kg)} kg${x.bags ? ` (${x.bags} bọc)` : ''} • ${fmtMoney(x.rev)}`).join('\n')}`
         };
       }
 
@@ -20628,7 +20638,7 @@
           verified: true,
           answer: list.length === 0
             ? 'Kho hiện không nợ tiền cước nhà xe nào (0đ)!'
-            : `Tổng cước đang nợ nhà xe: ${fmtMoney(sum)}:\n${list.slice(0, 8).map(x => `• ${x.name}: ${fmtMoney(x.debt)} (${x.cnt} đơn)`).join('\n')}`
+            : `Tổng cước đang nợ nhà xe: ${fmtMoney(sum)} (${list.length} tuyến/xe):\n${list.map((x, i) => `${i + 1}. ${x.name}: ${fmtMoney(x.debt)} (${x.cnt} đơn)`).join('\n')}`
         };
       }
 
@@ -20663,7 +20673,7 @@
         if (missing.length === 0) return { verified: true, answer: `Ngày ${fmtDateVN(targetDay)}, tất cả ${state.customers.length} mối mua trong sổ đều đã lên đơn!` };
         return {
           verified: true,
-          answer: `Ngày ${fmtDateVN(targetDay)} có ${missing.length}/${state.customers.length} mối chưa có đơn:\n• ${missing.slice(0, 12).map(c => c.name).join(', ')}${missing.length > 12 ? ` ... (+${missing.length - 12} mối)` : ''}`
+          answer: `Ngày ${fmtDateVN(targetDay)} có ${missing.length}/${state.customers.length} mối chưa có đơn:\n${missing.map((c, i) => `${i + 1}. ${c.name}`).join('\n')}`
         };
       }
 
@@ -20749,7 +20759,7 @@
       aiSession.latencyMs = 1;
       renderAiQuickCommands();
       renderAiResultPanel();
-      speakAiFeedback(res.answer.replace(/\n/g, '. '));
+      speakAiFeedback(res.answer.split('\n').slice(0, 2).join('. '));
     };
 
     window.resetAiSession = function(keepToast = false) {
@@ -22111,7 +22121,7 @@
         renderAiResultPanel();
 
         if (norm.intent === 'query' && norm.queryAnswer) {
-          speakAiFeedback(norm.queryAnswer.replace(/\n/g, '. '));
+          speakAiFeedback(norm.queryAnswer.split('\n').slice(0, 2).join('. '));
         } else if (norm.followUpQuestion) {
           speakAiFeedback(norm.followUpQuestion);
         } else if (norm.assistantSummary) {
@@ -22193,11 +22203,16 @@
 
       if (act.intent === 'query') {
         return `
-          <div class="space-y-1.5">
-            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-xs sm:text-sm font-bold leading-relaxed whitespace-pre-line">
+          <div class="space-y-2">
+            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-xs sm:text-sm font-bold leading-relaxed whitespace-pre-line max-h-[45vh] overflow-y-auto modal-scroll">
               ${escapeHtml(act.queryAnswer || act.assistantSummary || 'Không tìm thấy số liệu phù hợp.')}
             </div>
-            ${act.queryVerifiedLocal ? `<div class="text-[10.5px] font-extrabold text-emerald-700 flex items-center gap-1">✓ Số liệu được tính trực tiếp 100% từ sổ kho hiện tại (không suy đoán)</div>` : ''}
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              ${act.queryVerifiedLocal ? `<div class="text-[10.5px] font-extrabold text-emerald-700 flex items-center gap-1">✓ Tính trực tiếp 100% từ sổ kho (đủ toàn bộ danh sách)</div>` : '<span></span>'}
+              <button type="button" onclick="copyAiQueryAnswer()" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-extrabold flex items-center gap-1 shadow-sm shrink-0">
+                <i data-lucide="copy" class="w-3 h-3"></i> Chép gửi Zalo
+              </button>
+            </div>
           </div>`;
       }
       if (act.intent === 'weighing') {
